@@ -9,11 +9,11 @@ japyak:
 		BuildAtProductionType: Plane
 		BuildPaletteOrder: 31
 		Prerequisites: ~afld, ~techlevel.medium
-		Description: powaerful japenese plane armed with missles and bullets created by the famouc DR. archer
+		Description: Powerful Japanese attack plane armed with missiles and bullets, created by the famous Dr. Archer Evans
 	Valued:
 		Cost: 1400
 	Tooltip:
-		Name: attack plane
+		Name: Attack Plane
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
@@ -59,7 +59,7 @@ japyak:
 		Offset: -853,0,0
 		StartColorAlpha: 128
 	SpawnActorOnDeath:
-		Actor: YAK.Husk
+		Actor: JAPYAK.Husk
 	LeavesTrails:
 		Offsets: -853,0,0
 		MovingInterval: 2
@@ -68,7 +68,7 @@ japyak:
 		Type: CenterPosition
 		RequiresCondition: enable-smoke
 	ProducibleWithLevel:
-		Prerequisites: #aircraft.upgraded
+		Prerequisites: aircraft.upgraded
 	Selectable:
 		DecorationBounds: 1280, 1194, 0, 85
 	Rearmable:
@@ -83,3 +83,144 @@ japyak:
 	WithProductionIconOverlay:
 		Types: Veterancy
 		Prerequisites: aircraft.upgraded
+
+JAPYAK.Husk:
+	Inherits: ^PlaneHusk
+	Tooltip:
+		Name: Attack Plane
+	Contrail:
+		Offset: -853,0,0
+	Aircraft:
+		TurnSpeed: 20
+		Speed: 149
+	LeavesTrails:
+		Offsets: -853,0,0
+		MovingInterval: 2
+		Image: smokey
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+	RevealsShroud:
+		MinRange: 9c0
+		Range: 11c0
+		Type: GroundPosition
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 9c0
+		Type: GroundPosition
+	RenderSprites:
+		Image: japyak
+
+ZERO:
+	Inherits: ^Plane
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Buildable:
+		Queue: Aircraft
+		BuildAtProductionType: Plane
+		BuildPaletteOrder: 32
+		Prerequisites: ~afld, ~aircraft.japan, ~techlevel.medium
+		Description: Agile Japanese fighter armed with\ndual 20mm wing cannons and nose MGs.\n  Strong vs Aircraft, Infantry, Light armor\n  Weak vs Heavy Tanks, AA Defenses
+	Valued:
+		Cost: 1200
+	Tooltip:
+		Name: Zero Fighter
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 7000
+	RevealsShroud:
+		MinRange: 10c0
+		Range: 12c0
+		Type: GroundPosition
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 10c0
+		Type: GroundPosition
+	Armament@PRIMARY:
+		Weapon: ZeroCannon
+		LocalOffset: 256,-298,0, 256,298,0
+		MuzzleSequence: muzzle
+		PauseOnCondition: !ammo
+	Armament@SECONDARY:
+		Name: secondary
+		Weapon: ZeroMG
+		LocalOffset: 426,-64,0, 426,64,0
+		MuzzleSequence: muzzle
+		PauseOnCondition: !ammo
+	AttackAircraft:
+		FacingTolerance: 80
+		PersistentTargeting: false
+		OpportunityFire: False
+	Aircraft:
+		CruiseAltitude: 2560
+		TurnSpeed: 24
+		Speed: 205
+		RepulsionSpeed: 40
+		MaximumPitch: 56
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+	AmmoPool:
+		Ammo: 24
+		ReloadDelay: 10
+		AmmoCondition: ammo
+	WithMuzzleOverlay:
+	Contrail@1:
+		Offset: -256,-683,0
+		StartColorAlpha: 128
+	Contrail@2:
+		Offset: -256,683,0
+		StartColorAlpha: 128
+	SpawnActorOnDeath:
+		Actor: ZERO.Husk
+	LeavesTrails:
+		Offsets: -768,0,0
+		MovingInterval: 2
+		Image: smokey
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+		RequiresCondition: enable-smoke
+	ProducibleWithLevel:
+		Prerequisites: aircraft.upgraded
+	Selectable:
+		Bounds: 1365, 1194, 0, 42
+		DecorationBounds: 1365, 1194, 0, 42
+	Rearmable:
+		RearmActors: afld, afld.ukraine
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		Margin: 4, 3
+		RequiresSelection: true
+		PipCount: 6
+	GrantConditionOnDamageState@SmokeTrail:
+		Condition: enable-smoke
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: aircraft.upgraded
+
+ZERO.Husk:
+	Inherits: ^PlaneHusk
+	Tooltip:
+		Name: Zero Fighter
+	Contrail@1:
+		Offset: -256,-683,0
+	Contrail@2:
+		Offset: -256,683,0
+	Aircraft:
+		TurnSpeed: 24
+		Speed: 165
+	LeavesTrails:
+		Offsets: -768,0,0
+		MovingInterval: 2
+		Image: smokey
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+	RevealsShroud:
+		MinRange: 9c0
+		Range: 11c0
+		Type: GroundPosition
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 9c0
+		Type: GroundPosition
+	RenderSprites:
+		Image: zero

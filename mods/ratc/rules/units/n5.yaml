@@ -6,7 +6,8 @@ n5:
 		BuildAtProductionType: Soldier
 		BuildPaletteOrder: 70
 		Prerequisites: ~barr, ~techlevel.low
-		Description: Chemical Trooper created by the famous Dr. Archer Evans
+		IconPalette: chrometd
+		Description: Chemical Trooper created by the famous Dr. Archer Evans\n  Strong vs Infantry, Buildings\n  Weak vs Vehicles, Aircraft
 	Valued:
 		Cost: 300
 	Tooltip:
@@ -19,9 +20,11 @@ n5:
 		Weapon: ChemsprayTD
 		LocalOffset: 341,0,254
 		MuzzleSequence: muzzle
+		MuzzlePalette: tdeffect
 	Armament@GARRISONED:
 		Name: garrisoned
 		Weapon: ChemsprayTD
+	WithMuzzleOverlay:
 	TakeCover:
 		ProneOffset: 160,0,-288
 	Explodes:

@@ -3,16 +3,17 @@
 
 japadog:
 	Inherits: ^BaseDog
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Buildable:
 		Queue: Infantry
 		BuildAtProductionType: Dog
 		BuildPaletteOrder: 40
 		Prerequisites: ~kenn, ~techlevel.infonly
-		Description: Genetically Engineered Flame-Dog created by the famous Dr. Archer Evans
+		Description: Genetically Engineered Flame-Dog created by the famous Dr. Archer Evans\n  Strong vs Infantry, Buildings\n  Weak vs Vehicles, Aircraft
 	Valued:
 		Cost: 350
 	Tooltip:
-		Name: Genentically Engineered Flame-Dog
+		Name: Genetically Engineered Flame-Dog
 		GenericName: Dog
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
@@ -24,7 +25,7 @@ japadog:
 	Mobile:
 		Speed: 110
 		Voice: Move
-		PauseOnCondition: attack-cooldown || eating
+		PauseOnCondition: eating
 	Guard:
 		Voice: Move
 	Passenger:
@@ -33,10 +34,12 @@ japadog:
 		Range: 5c512
 	Armament:
 		Weapon: flameshower
-		LocalOffset: 256,0,512
-	AttackLeap:
+		LocalOffset: 256,0,256
+		-ReloadingCondition:
+	-AttackLeap:
+	AttackFrontal:
 		Voice: Attack
-		PauseOnCondition: attacking || attack-cooldown
+		FacingTolerance: 0
 	AttackMove:
 		Voice: Move
 	GrantConditionOnAttack:
@@ -46,8 +49,6 @@ japadog:
 		Condition: run
 	AutoTarget:
 		InitialStance: AttackAnything
-	AutoTargetPriority@DEFAULT:
-		ValidTargets: Infantry
 	Targetable:
 		TargetTypes: GroundActor, Infantry
 	WithInfantryBody:

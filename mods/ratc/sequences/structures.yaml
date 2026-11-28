@@ -1,29 +1,18 @@
 gatlingaagun:
-	Inherits: agun
-		Defaults:
-		Filename: cram.shp
 	idle:
-		Filename: crammake.shp
+		Filename: gunmake.shp
 	make:
 		Filename: crammake.shp
 		Length: *
 		Offset: 0,-13
 	turret:
-		Facings: 32
-		UseClassicFacings: True
-		Offset: 0,-13
-	recoil:
-		Start: 32
+		Filename: cram.shp
 		Facings: 32
 		UseClassicFacings: True
 		Offset: 0,-13
 	damaged-turret:
-		Start: 64
-		Facings: 32
-		UseClassicFacings: True
-		Offset: 0,-13
-	damaged-recoil:
-		Start: 96
+		Filename: cram.shp
+		Start: 32
 		Facings: 32
 		UseClassicFacings: True
 		Offset: 0,-13

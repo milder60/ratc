@@ -9,6 +9,7 @@ flameshower:
 	ReloadDelay: 50
 	Burst: 15
 	BurstDelays: 1
+	Report: flamer2.aud
 	Projectile: Bullet
 		Speed: 300
 		TrailImage: fb4
@@ -28,10 +29,6 @@ flameshower:
 	Warhead@3Eff: CreateEffect
 		Explosions: small_napalm
 
-
-
-
-
 Atomic120mm:
 	Inherits: ^Cannon
 	ReloadDelay: 90
@@ -43,51 +40,84 @@ Atomic120mm:
 			Heavy: 115
 		InvalidTargets: Air
 
-
 ChemsprayTD:
 	Inherits: ^FireWeapon
-	Projectile: Bullet
-		Speed: 250
-		Image: chemall
-
-
-
-^FlamerTD:
-	ReloadDelay: 65
-	Range: 2c512
-	MinRange: 0c512
+	ReloadDelay: 55
+	Range: 3c512
+	Burst: 5
+	BurstDelays: 2
 	Report: flamer2.aud
-	TargetActorCenter: true
 	Projectile: Bullet
-		Speed: 250
+		Speed: 220
 		Image: chemall
+		Palette: ra2effect
+		Inaccuracy: 426
 	Warhead@1Dam: SpreadDamage
-		Spread: 426
-		Falloff: 100, 35, 10, 0
-		Damage: 1850
+		Spread: 384
+		Falloff: 100, 45, 20, 0
+		Damage: 2000
 		Versus:
-			None: 300
-			Wood: 100
-			Tree: 100
-			Light: 70
-			Heavy: 30
+			None: 200
+			Wood: 90
+			Tree: 90
+			Light: 65
+			Heavy: 35
 			Concrete: 30
-			Brick: 5
 		DamageTypes: Prone50Percent, TriggerProne, FireDeath
-		ValidRelationships: Enemy, Neutral
-		Delay: 5
 	Warhead@2Smu: LeaveSmudge
 		SmudgeType: Scorch
-		InvalidTargets: Vehicle, Building, Wall
+		InvalidTargets: Structure, Wall
+	-Warhead@3Eff:
 
+AAChainGun:
+	Inherits: ^AACannon
+	ReloadDelay: 4
+	Range: 9c512
+	Report: gun13.aud
+	Warhead@1Dam: SpreadDamage
+		Damage: 1200
 
+ZeroCannon:
+	Inherits: ^HeavyMG
+	ReloadDelay: 4
+	Range: 5c512
+	MinRange: 2c512
+	Report: gun13.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor, Air, AirborneActor
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 128
+		Damage: 3800
+		ValidTargets: GroundActor, WaterActor, Air, AirborneActor
+		Versus:
+			None: 100
+			Wood: 55
+			Light: 75
+			Heavy: 30
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
 
-#AAChainGun:
-#	Inherits: ChainGun
-#	ValidTargets: Air, AirborneActor
-#	Range: 8c0
-#	Warhead@1Dam: SpreadDamage
-#		Damage: 1200
+ZeroMG:
+	Inherits: ^HeavyMG
+	ReloadDelay: 3
+	Range: 5c512
+	MinRange: 2c512
+	Report: gun13.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor, Air, AirborneActor
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 128
+		Damage: 1800
+		ValidTargets: GroundActor, WaterActor, Air, AirborneActor
+		Versus:
+			None: 130
+			Wood: 40
+			Light: 65
+			Heavy: 15
+			Concrete: 15
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
 
 
 

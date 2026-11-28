@@ -14,7 +14,9 @@ jflametank:
 		Description: This is a Japanese Flame Tank
 	Armament:
 		Weapon: flameshower
-		LocalOffset: 256,0,512
+		Recoil: 0
+		LocalOffset: 512,0,256
+		-MuzzleSequence:
 
 
 scouttank:
@@ -24,12 +26,12 @@ scouttank:
 	Buildable:
 		Queue: Vehicle
 		BuildPaletteOrder: 120
-		Prerequisites:  ~techlevel.low, ~vehicles.soviet
-		Description: Fast tank, good for scouting.\n  Strong vs Light armor\n  Weak vs Infantry, Tanks, Aircraft \n created by the famous DR. Evans
+		Prerequisites: ~techlevel.low, ~vehicles.soviet
+		Description: Fast tank, good for scouting.\n  Strong vs Light armor\n  Weak vs Infantry, Tanks, Aircraft\n  Created by the famous Dr. Evans
 	Valued:
 		Cost: 800
 	Tooltip:
-		Name: scout Tank
+		Name: Scout Tank
 		GenericName: Tank
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true

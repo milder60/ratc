@@ -124,15 +124,61 @@ FACT:
 
 gatlingaagun:
 	Inherits: AGUN
+	Tooltip:
+		Name: Gatling AA Gun
 	Buildable:
 		Queue: Defense
 		BuildPaletteOrder: 90
 		Prerequisites: ~techlevel.medium, dome, ~structures.soviet
-		Description: Gatling Gun Anti-Aircraft Defense - Designed by Dr. Archer Evans
+		Description: Gatling Gun Anti-Aircraft Defense - Designed by Dr. Archer Evans\nRequires power to operate.\n  Strong vs Aircraft\n  Weak vs Ground units
 	Armament:
-		Weapon: ChainGun
-		LocalOffset: 520,100,450
+		Weapon: AAChainGun
+		LocalOffset: 520,0,450
 		MuzzleSequence: muzzle
+
+AFLD:
+	ProvidesPrerequisite@soviet:
+		Factions: soviet, russia, ukraine, japan, italy
+		Prerequisite: aircraft.soviet
+	ProvidesPrerequisite@japan:
+		Factions: japan
+		Prerequisite: aircraft.japan
+	ProvidesPrerequisite@japanstructure:
+		RequiresPrerequisites: structures.japan
+		Prerequisite: aircraft.japan
+
+WEAP:
+	ProvidesPrerequisite@soviet:
+		Factions: soviet, russia, ukraine, japan, italy
+		Prerequisite: vehicles.soviet
+	ProvidesPrerequisite@japan:
+		Factions: japan
+		Prerequisite: vehicles.japan
+	ProvidesPrerequisite@japanstructure:
+		RequiresPrerequisites: structures.japan
+		Prerequisite: vehicles.japan
+
+BARR:
+	ProvidesPrerequisite@soviet:
+		Factions: soviet, russia, ukraine, japan, italy
+		Prerequisite: infantry.soviet
+	ProvidesPrerequisite@japan:
+		Factions: japan
+		Prerequisite: infantry.japan
+	ProvidesPrerequisite@japanstructure:
+		RequiresPrerequisites: structures.japan
+		Prerequisite: infantry.japan
+
+SPEN:
+	ProvidesPrerequisite@soviet:
+		Factions: soviet, russia, ukraine, japan, italy
+		Prerequisite: ships.soviet
+	ProvidesPrerequisite@japan:
+		Factions: japan
+		Prerequisite: ships.japan
+	ProvidesPrerequisite@japanstructure:
+		RequiresPrerequisites: structures.japan
+		Prerequisite: ships.japan
 
 #newairfield:
 #	Inherits: AFLD

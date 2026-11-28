@@ -92,6 +92,10 @@ n5:
 		Start: 546
 		Length: 18
 		Tick: 80
+	die6:
+		Filename: electro.shp
+		Length: *
+		Tick: 80
 	die7:
 		Filename: n5.shp
 		Start: 494

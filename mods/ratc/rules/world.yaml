@@ -156,9 +156,21 @@
     Faction@randomsoviet:
         Name: Soviet
         InternalName: RandomSoviet
-        RandomFactionMembers: russia, ukraine, japan
+        RandomFactionMembers: russia, ukraine, japan, italy
         Side: Random
         Description: Random Soviet Country\nA random Soviet country will be chosen when the game starts.
+    PaletteFromFile@chrometd:
+        Name: chrometd
+        Filename: temperattd.pal
+        AllowModifiers: false
+    PaletteFromFile@tdeffect:
+        Name: tdeffect
+        Filename: temperattd.pal
+        ShadowIndex: 4
+    PaletteFromFile@ra2effect:
+        Name: ra2effect
+        Filename: animra2.pal
+        ShadowIndex: 4
     ResourceRenderer:
         ResourceTypes:
             Ore:
