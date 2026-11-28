@@ -58,5 +58,94 @@ explosion:
 		Length: *
 		Tick: 55
 		ZOffset: 1023
+	ice_burst:
+		Filename: iceburst.shp
+		Length: *
+		Tick: 55
+		ZOffset: 1023
+
+icetank:
+	idle:
+		Filename: icetank.shp
+		Facings: 32
+	turret:
+		Filename: icetank.shp
+		Start: 32
+		Facings: 32
+	icon:
+		Filename: icetank_icon.shp
+
+icebolt:
+	idle:
+		Filename: icebolt.shp
+		Length: *
+		Tick: 45
+		ZOffset: 1023
+
+canflag_badge:
+	idle:
+		Filename: canflag_badge.shp
+		Length: *
+		Tick: 160
+
+canflag_unit:
+	idle:
+		Filename: canflag_unit.shp
+		Length: 1
+
+jpnflag_unit:
+	idle:
+		Filename: jpnflag_unit.shp
+		Length: 1
+
+snowmobile:
+	idle:
+		Filename: snowmobile.shp
+		Facings: 32
+	muzzle:
+		Filename: minigun.shp
+		Length: 6
+		Facings: 8
+	icon:
+		Filename: snowmobile_icon.shp
+
+canharv:
+	idle:
+		Filename: canharv.shp
+		Facings: 32
+	turret:
+		Filename: canharv.shp
+		Start: 32
+		Facings: 32
+	icon:
+		Filename: canharv_icon.shp
+
+kodiak:
+	idle:
+		Filename: kodiak.shp
+		Facings: 32
+	turret:
+		Filename: kodiak.shp
+		Start: 32
+		Facings: 32
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+	icon:
+		Filename: kodiak_icon.shp
+
+shogunmech:
+	idle:
+		Filename: shogunmech.shp
+		Facings: 32
+	turret:
+		Filename: shogunmech.shp
+		Start: 32
+		Facings: 32
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+	icon:
+		Filename: shogunmech_icon.shp
 
 

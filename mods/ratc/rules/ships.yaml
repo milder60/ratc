@@ -1,0 +1,275 @@
+^Ship:
+	GrantConditionOnFaction@CANADA:
+		Factions: canada
+		Condition: is-canada
+		ResetOnOwnerChange: true
+	GrantConditionOnFaction@JAPAN:
+		Factions: japan
+		Condition: is-japan
+		ResetOnOwnerChange: true
+	WithDecoration@CANADAFLAG:
+		Image: canflag_unit
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 1, 1
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-canada
+	WithDecoration@JAPANFLAG:
+		Image: jpnflag_unit
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 1, 1
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-japan
+	ExternalCondition@FROZEN:
+		Condition: frozen
+	CryoFrozen:
+		RequiresCondition: frozen
+	WithColoredOverlay@FROZEN:
+		Color: 70D8FFB8
+		RequiresCondition: frozen
+	BelugaDisrupted:
+		Condition: beluga-disrupted
+	WithColoredOverlay@BELUGADISRUPTED:
+		Color: 40FFD066
+		RequiresCondition: beluga-disrupted
+	LeavesTrails@BELUGASMOKE:
+		Offsets: 0,0,128
+		Image: smokey
+		MovingInterval: 4
+		StationaryInterval: 10
+		TrailWhileStationary: True
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+		RequiresCondition: beluga-disrupted
+
+CA:
+	Buildable:
+		Prerequisites: ~syrd, atek, ~techlevel.high, ~!structures.canada
+
+ICEBREAKER:
+	Inherits: ^Ship
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Boat
+		BuildPaletteOrder: 52
+		Prerequisites: ~syrd, atek, ~ships.canada, ~techlevel.high
+		Description: Heavily armored Canadian Arctic Icebreaker Battleship.\nReinforced ram bow and twin long-range cryo-mortars blast\nships and coastal bases while freezing enemy defenders.\n  Strong vs Buildings, Coastal Units, Ships\n  Weak vs Submarines, Aircraft
+	Valued:
+		Cost: 2500
+	Tooltip:
+		Name: Icebreaker Battleship
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 92000
+	Armor:
+		Type: Heavy
+	Mobile:
+		TurnSpeed: 14
+		Speed: 54
+	RevealsShroud:
+		MinRange: 6c0
+		Range: 8c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 6c0
+	Turreted:
+		Offset: 512,0,128
+		TurnSpeed: 16
+	Armament:
+		Weapon: IcebreakerCryoMortar
+		LocalOffset: 480,-100,80, 480,100,80
+		Recoil: 140
+		RecoilRecovery: 30
+		MuzzleSequence: muzzle
+	AttackTurreted:
+		TargetFrozenActors: True
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	Selectable:
+		DecorationBounds: 1877, 1877
+
+SS:
+	Buildable:
+		Prerequisites: ~spen, ~techlevel.low, ~!structures.japan
+
+MSUB:
+	Buildable:
+		Prerequisites: ~spen, stek, ~techlevel.high, ~!structures.japan
+
+KUROSHIO:
+	Inherits: ^Submarine
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Submarine
+		BuildPaletteOrder: 32
+		Prerequisites: ~spen, ~ships.japan, ~techlevel.low
+		Description: Dr. Archer's hijacked prototype nuclear stealth submarine.\nFast submerged hunter firing upgraded twin nuclear torpedoes.\nCan detect other submarines.\n  Strong vs Naval units, Icebreakers\n  Weak vs Ground units, Aircraft\n  Special Ability: Submerge
+	Valued:
+		Cost: 1100
+	Tooltip:
+		Name: Kuroshio Nuclear Sub
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 30000
+	Armor:
+		Type: Light
+	Mobile:
+		TurnSpeed: 24
+		Speed: 88
+	RevealsShroud:
+		MinRange: 6c0
+		Range: 9c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 6c0
+	Armament:
+		Weapon: KuroshioNuclearTorp
+		LocalOffset: 0,-171,0, 0,171,0
+		FireDelay: 2
+	AttackFrontal:
+		FacingTolerance: 0
+	AutoTargetPriority@DEFAULT:
+		ValidTargets: WaterActor, Underwater
+		InvalidTargets: NoAutoTarget, Structure
+	AutoTargetPriority@ATTACKANYTHING:
+		ValidTargets: WaterActor, Underwater
+	DetectCloaked:
+		DetectionTypes: Underwater
+		Range: 6c0
+	RenderDetectionCircle:
+	Explodes:
+		Weapon: UnitExplodeSubmarine
+		EmptyWeapon: UnitExplodeSubmarine
+	Selectable:
+		DecorationBounds: 1621, 1621
+
+YAMATO:
+	Inherits: ^Ship
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Submarine
+		BuildPaletteOrder: 62
+		Prerequisites: ~spen, stek, ~ships.japan, ~techlevel.high
+		Description: Imperial Japanese heavy plasma dreadnought flagship.\nTwin triple-barrel plasma turrets unleash devastating long-range\nartillery salvos against ships and coastal fortresses.\n  Strong vs Buildings, Coastal Units, Ships\n  Weak vs Submarines, Aircraft
+	Valued:
+		Cost: 2500
+	Tooltip:
+		Name: Yamato Dreadnought
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 96000
+	Armor:
+		Type: Heavy
+	Mobile:
+		TurnSpeed: 12
+		Speed: 52
+	RevealsShroud:
+		MinRange: 6c0
+		Range: 8c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 6c0
+	Turreted@PRIMARY:
+		Turret: primary
+		Offset: 680,0,128
+		TurnSpeed: 14
+	Turreted@SECONDARY:
+		Turret: secondary
+		Offset: -768,0,128
+		TurnSpeed: 14
+	Armament@PRIMARY:
+		Turret: primary
+		Weapon: YamatoPlasmaSalvo
+		LocalOffset: 480,-120,80, 480,0,80, 480,120,80
+		Recoil: 140
+		RecoilRecovery: 30
+		MuzzleSequence: muzzle
+	Armament@SECONDARY:
+		Name: secondary
+		Turret: secondary
+		Weapon: YamatoPlasmaSalvo
+		LocalOffset: 480,-120,80, 480,0,80, 480,120,80
+		Recoil: 140
+		RecoilRecovery: 30
+		MuzzleSequence: muzzle
+	AttackTurreted:
+		Turrets: primary, secondary
+		TargetFrozenActors: True
+	WithMuzzleOverlay:
+	WithSpriteTurret@PRIMARY:
+		Turret: primary
+	WithSpriteTurret@SECONDARY:
+		Turret: secondary
+	Selectable:
+		DecorationBounds: 1877, 1877
+
+BELUGA:
+	Inherits: ^Ship
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	-GrantConditionOnFaction@CANADA:
+	-GrantConditionOnFaction@JAPAN:
+	-WithDecoration@CANADAFLAG:
+	-WithDecoration@JAPANFLAG:
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Submarine
+		BuildPaletteOrder: 25
+		Prerequisites: ~spen, ~ships.japan, ~techlevel.low
+		Description: Specially trained by Dr. Archer.\nCheap, fast single-use ramming beluga whale.\nContact with an enemy sea unit permanently halves its speed\n(stacks: 50%, 25%, 13%...). Detects submarines via sonar.\n  Strong vs Slowing Battleships, Cruisers, Icebreakers\n  Weak vs Heavy Firepower (Single-Use)
+	Valued:
+		Cost: 350
+	Tooltip:
+		Name: Beluga Disruptor
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 9500
+	Armor:
+		Type: None
+	Mobile:
+		TurnSpeed: 32
+		Speed: 138
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 7c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	DetectCloaked:
+		DetectionTypes: Underwater
+		Range: 5c0
+	RenderDetectionCircle:
+	Armament:
+		Weapon: BelugaRamTrigger
+	AttackFrontal:
+		FacingTolerance: 128
+	AutoTargetPriority@DEFAULT:
+		ValidTargets: WaterActor, Underwater
+		InvalidTargets: NoAutoTarget, Structure
+	AutoTargetPriority@ATTACKANYTHING:
+		ValidTargets: WaterActor, Underwater
+	GrantConditionOnAttack:
+		Condition: rammed
+	KillsSelf@RAM:
+		RequiresCondition: rammed
+	-Explodes:
+	Explodes@BELUGA:
+		Weapon: BelugaDisruptBlast
+		EmptyWeapon: BelugaDisruptBlast
+		DamageSource: Self
+	WithMoveAnimation:
+		MoveSequence: move
+		ValidMovementTypes: Horizontal
+	Selectable:
+		DecorationBounds: 1280, 1280

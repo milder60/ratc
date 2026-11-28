@@ -23,6 +23,18 @@ jdrone:
 		Facings: 32
 		InterpolatedFacings: 64
 
+enhancedsoldier:
+	idle:
+		Filename: enhanced.shp
+		Facings: 32
+		InterpolatedFacings: 64
+	muzzle:
+		Filename: minigun.shp
+		Length: 6
+		Facings: 8
+	icon:
+		Filename: enhanced_icon.shp
+
 zero:
 	idle:
 		Filename: zero.shp
@@ -42,3 +54,29 @@ kamikaze:
 		InterpolatedFacings: 64
 	icon:
 		Filename: kamikaze_icon.shp
+
+avroarrow:
+	idle:
+		Filename: avroarrow.shp
+		Facings: 32
+		InterpolatedFacings: 64
+	muzzle:
+		Filename: minigun.shp
+		Length: 6
+		Facings: 8
+	icon:
+		Filename: avroarrow_icon.shp
+
+blizzard:
+	idle:
+		Filename: blizzard.shp
+		Facings: 32
+	rotor:
+		Filename: lrotor.shp
+		Length: 4
+	slow-rotor:
+		Filename: lrotor.shp
+		Start: 4
+		Length: 8
+	icon:
+		Filename: blizzard_icon.shp

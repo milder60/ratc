@@ -1,0 +1,22 @@
+OwenVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: owen_sel1,owen_sel2,owen_sel3
+		Move: owen_mov1,owen_mov2,owen_mov3
+		Action: owen_mov1,owen_atk1
+		Attack: owen_atk1,owen_atk2
+		Demolish: owen_dem1
+		Die: owen_die1,owen_die2
+		Burned: owen_die1,owen_die2
+		Zapped: owen_die1,owen_die2
+
+MountieVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: mnt_sel1,mnt_sel2,mnt_sel3
+		Move: mnt_act1,mnt_act2,mnt_act3
+		Action: mnt_act1,mnt_act2,mnt_act3
+		Attack: mnt_atk1,mnt_atk2
+		Die: mnt_die1
+		Burned: mnt_die1
+		Zapped: mnt_die1

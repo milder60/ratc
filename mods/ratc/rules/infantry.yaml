@@ -1,3 +1,28 @@
+^Infantry:
+	ExternalCondition@FROZEN:
+		Condition: frozen
+	CryoFrozen:
+		RequiresCondition: frozen
+	WithColoredOverlay@FROZEN:
+		Color: 70D8FFB8
+		RequiresCondition: frozen
+
+E7:
+	Buildable:
+		Prerequisites: ~tent, atek, ~techlevel.high, ~!structures.canada
+
+MECH:
+	Buildable:
+		Prerequisites: ~tent, fix, ~techlevel.medium, ~!structures.canada
+
+SPY:
+	Buildable:
+		Prerequisites: ~!infantry.england, dome, ~tent, ~techlevel.medium, ~!structures.canada
+
+SPY.England:
+	Buildable:
+		Prerequisites: ~infantry.england, dome, ~tent, ~techlevel.medium, ~!structures.canada
+
 THF:
 	Buildable:
 		Prerequisites: ~barr, dome, ~techlevel.medium, ~!structures.japan
@@ -150,7 +175,6 @@ ARCHER:
 	WithProductionIconOverlay:
 		Types: Veterancy
 		Prerequisites: barracks.upgraded
-
 ROBOTARCHER:
 	Inherits: ^Soldier
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
@@ -168,6 +192,8 @@ ROBOTARCHER:
 		AddToArmyValue: true
 	Health:
 		HP: 8800
+	Armor:
+		Type: Light
 	Mobile:
 		Speed: 54
 	RevealsShroud:
@@ -195,6 +221,188 @@ ROBOTARCHER:
 		Weapon: UnitExplodeSmall
 		EmptyWeapon: UnitExplodeSmall
 		Chance: 35
+	ProducibleWithLevel:
+		Prerequisites: barracks.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: barracks.upgraded
+GENERALOWEN:
+	Inherits: ^Soldier
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 120
+		Prerequisites: ~tent, ~infantry.canada, atek, ~techlevel.high
+		BuildLimit: 1
+		Description: Dr. Archer's muscular brother and Canada's elite hero commando.\nArmed with high-powered dual pistols and C4 explosives.\nMaximum 1 can be trained.\n  Strong vs Infantry, Buildings\n  Weak vs Vehicles, Aircraft\n  Special Ability: Destroy Building with C4
+	Valued:
+		Cost: 1500
+	Tooltip:
+		Name: General Owen
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 11000
+	Mobile:
+		Speed: 76
+		Voice: Move
+	Guard:
+		Voice: Move
+	RevealsShroud:
+		Range: 7c0
+	Demolition:
+		DetonationDelay: 45
+		Voice: Action
+	Passenger:
+		CustomPipType: red
+		Voice: Move
+	Armament@PRIMARY:
+		Weapon: OwenPistols
+		LocalOffset: 0,0,0, 0,0,0
+	Armament@SECONDARY:
+		Weapon: OwenPistols
+		LocalOffset: 0,0,0, 0,0,0
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: OwenPistols
+		MuzzleSequence: garrison-muzzle
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+		StandSequences: stand, stand2
+		RequiresCondition: !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: parachute
+		RequiresCondition: parachute
+		Palette: player-noshadow
+		IsPlayerPalette: true
+	Voiced:
+		VoiceSet: OwenVoice
+	ProducibleWithLevel:
+		Prerequisites: barracks.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: barracks.upgraded
+
+POLARBEAR:
+	Inherits: ^Soldier
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 45
+		Prerequisites: ~tent, ~infantry.canada, ~techlevel.low
+		Description: Cyber-armored Canadian Arctic Polar Bear.\nImmune to freezing, detects spies and Dr. Archer's stealth,\nand mauls enemy infantry in close combat.\n  Strong vs Infantry, Stealth Units\n  Weak vs Heavy Tanks, Aircraft
+	Valued:
+		Cost: 400
+	Tooltip:
+		Name: Battle Polar Bear
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Selectable:
+		Bounds: 640, 768, 0, -128
+		DecorationBounds: 640, 768, 0, -128
+	Health:
+		HP: 11000
+	Armor:
+		Type: Light
+	Mobile:
+		Speed: 110
+		Voice: Move
+	Guard:
+		Voice: Move
+	Passenger:
+		Voice: Move
+	RevealsShroud:
+		Range: 6c0
+	DetectCloaked:
+		Range: 5c512
+		DetectionTypes: Cloak, ArcherStealth
+	RenderDetectionCircle:
+	IgnoresDisguise:
+	-ExternalCondition@FROZEN:
+	-CryoFrozen:
+	-WithColoredOverlay@FROZEN:
+	Armament:
+		Weapon: PolarBearMaul
+		LocalOffset: 256,0,128
+	AttackFrontal:
+		Voice: Attack
+		FacingTolerance: 64
+	AttackMove:
+		Voice: Move
+	-TakeCover:
+	GrantConditionWhileAiming:
+		Condition: run
+	SpeedMultiplier:
+		Modifier: 140
+		RequiresCondition: run
+	AutoTarget:
+		InitialStance: AttackAnything
+	AutoTargetPriority@DEFAULT:
+		ValidTargets: Infantry, GroundActor
+	Targetable:
+		TargetTypes: GroundActor, Infantry
+	WithInfantryBody:
+		MoveSequence: walk
+		StandSequences: stand
+		DefaultAttackSequence: attack
+		RequiresCondition: !run && !parachute
+	WithInfantryBody@RUN:
+		MoveSequence: run
+		DefaultAttackSequence: attack
+		RequiresCondition: run && !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: stand
+		RequiresCondition: parachute
+		Palette: player-noshadow
+		IsPlayerPalette: true
+	Voiced:
+		VoiceSet: DogVoice
+	ProducibleWithLevel:
+		Prerequisites: barracks.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: barracks.upgraded
+
+MOUNTIE:
+	Inherits: ^Soldier
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 105
+		Prerequisites: ~tent, dome, ~infantry.canada, ~techlevel.medium
+		Description: Elite Royal Canadian Mountie sharpshooter.\nLong-range scoped sniper rifle picks off enemy infantry,\nRobot Soldiers, and Dr. Archer from extreme distance.\n  Strong vs Infantry, Heroes\n  Weak vs Vehicles, Aircraft
+	Valued:
+		Cost: 600
+	Tooltip:
+		Name: Mountie Sniper
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 7000
+	Mobile:
+		Speed: 64
+	RevealsShroud:
+		Range: 9c0
+	Armament@PRIMARY:
+		Weapon: MountieSniper
+		LocalOffset: 256,0,256
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: MountieSniper
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+		StandSequences: stand, stand2
+		RequiresCondition: !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: parachute
+		RequiresCondition: parachute
+		Palette: player-noshadow
+		IsPlayerPalette: true
+	Voiced:
+		VoiceSet: MountieVoice
 	ProducibleWithLevel:
 		Prerequisites: barracks.upgraded
 	WithProductionIconOverlay:

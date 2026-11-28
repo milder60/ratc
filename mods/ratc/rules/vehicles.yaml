@@ -1,3 +1,46 @@
+^Vehicle:
+	GrantConditionOnFaction@CANADA:
+		Factions: canada
+		Condition: is-canada
+		ResetOnOwnerChange: true
+	GrantConditionOnFaction@JAPAN:
+		Factions: japan
+		Condition: is-japan
+		ResetOnOwnerChange: true
+	WithDecoration@CANADAFLAG:
+		Image: canflag_unit
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 1, 1
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-canada
+	WithDecoration@JAPANFLAG:
+		Image: jpnflag_unit
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 1, 1
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-japan
+	ExternalCondition@FROZEN:
+		Condition: frozen
+	CryoFrozen:
+		RequiresCondition: frozen
+	WithColoredOverlay@FROZEN:
+		Color: 70D8FFB8
+		RequiresCondition: frozen
+
+JEEP:
+	Buildable:
+		Prerequisites: ~vehicles.allies, ~techlevel.low, ~!structures.canada
+
+HARV:
+	Buildable:
+		Prerequisites: proc, ~techlevel.infonly, ~!structures.canada
+
 FTRK:
 	Buildable:
 		Prerequisites: ~vehicles.soviet, ~techlevel.low, ~!structures.japan
@@ -168,6 +211,8 @@ TELEHARV:
 		Locomotor: heavywheeled
 	-WithHarvestAnimation:
 	-WithDockingAnimation:
+	-WithHarvesterSpriteBody:
+	WithFacingSpriteBody:
 	ChronoResourceDelivery:
 		CheckTeleportDelay: 5
 		WarpSound: chrotnk1.aud
@@ -216,6 +261,236 @@ DRONETRUCK:
 		Prerequisites: vehicles.upgraded
 	Selectable:
 		DecorationBounds: 1536, 1536
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: vehicles.upgraded
+
+ICETANK:
+	Inherits: ^TrackedVehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 230
+		Prerequisites: fix, ~vehicles.canada, ~techlevel.medium
+		Description: Canadian cryogenic assault tank.\nFires liquid-nitrogen blasts that freeze enemy units solid\nfor 4 seconds and inflict severe frostbite on human troops.\n  Strong vs Infantry, Stopping Enemy Armor\n  Weak vs Aircraft, Long-Range Artillery
+	Valued:
+		Cost: 1350
+	Tooltip:
+		Name: Ice Tank
+		GenericName: Tank
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 52000
+	Armor:
+		Type: Heavy
+	Mobile:
+		Speed: 72
+	RevealsShroud:
+		MinRange: 4c0
+		Range: 6c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 4c0
+	Turreted:
+		TurnSpeed: 24
+	Armament:
+		Weapon: CryoCannon
+		Recoil: 85
+		RecoilRecovery: 25
+		LocalOffset: 768,0,256
+	AttackTurreted:
+	WithSpriteTurret:
+	ProducibleWithLevel:
+		Prerequisites: vehicles.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: vehicles.upgraded
+
+SNOWMOBILE:
+	Inherits: ^Vehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@CARGOPIPS: ^CargoPips
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 130
+		Prerequisites: ~vehicles.canada, ~techlevel.low
+		Description: Fast Canadian arctic recon skiff.\nArmed with twin MGs and stealth-detecting radar\nthat reveals Dr. Archer and cloaked units. Carries 1 infantry.\n  Strong vs Infantry, Stealth Units\n  Weak vs Heavy Tanks, Aircraft
+	Valued:
+		Cost: 550
+	Tooltip:
+		Name: Arctic Snowmobile
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 19000
+	Armor:
+		Type: Light
+	Mobile:
+		TurnSpeed: 44
+		Speed: 175
+		Locomotor: lighttracked
+		PauseOnCondition: notmobile || being-captured
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 8c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	DetectCloaked:
+		Range: 6c0
+		DetectionTypes: Cloak, ArcherStealth
+	RenderDetectionCircle:
+	Armament:
+		Weapon: SnowmobileTwinMG
+		LocalOffset: 256,-96,128, 256,96,128
+		MuzzleSequence: muzzle
+	AttackFrontal:
+		FacingTolerance: 64
+	WithMuzzleOverlay:
+	Cargo:
+		Types: Infantry
+		MaxWeight: 1
+		LoadingCondition: notmobile
+	ProducibleWithLevel:
+		Prerequisites: vehicles.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: vehicles.upgraded
+
+CANHARV:
+	Inherits: HARV
+	Inherits@AUTOTARGET: ^AutoTargetGround
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 112
+		Prerequisites: proc, ~vehicles.canada, ~techlevel.infonly
+		Description: Heavy armored Canadian ore rig equipped with a\ndefensive roof-mounted cryo-turret that freezes raiders\nwho ambush your supply lines.\n  Collects Ore & Gems; Self-Defense Cryo Turret
+	Valued:
+		Cost: 1350
+	Tooltip:
+		Name: Armored Ore Rig
+		GenericName: Harvester
+	Health:
+		HP: 68000
+	Harvester:
+		Capacity: 22
+	Mobile:
+		Speed: 76
+		Locomotor: heavywheeled
+	-WithHarvestAnimation:
+	-WithDockingAnimation:
+	-WithHarvesterSpriteBody:
+	WithFacingSpriteBody:
+	Turreted:
+		TurnSpeed: 28
+		Offset: 160,0,64
+	Armament:
+		Weapon: CryoCannon.Light
+		LocalOffset: 384,0,220
+	AttackTurreted:
+	WithSpriteTurret:
+
+KODIAK:
+	Inherits: ^TrackedVehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 325
+		Prerequisites: fix, atek, ~vehicles.canada, ~techlevel.high
+		Description: Heavy Canadian dual-cannon arctic battle tank.\nDeals DOUBLE SHATTER DAMAGE against targets frozen by\nIce Tanks, Ice Turrets, Blizzard Choppers, or Icebreakers!\n  Strong vs Frozen Targets, Heavy Armor, Buildings\n  Weak vs Aircraft
+	Valued:
+		Cost: 1950
+	Tooltip:
+		Name: Kodiak Shatter Tank
+		GenericName: Tank
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 88000
+	Armor:
+		Type: Heavy
+	Mobile:
+		Speed: 56
+		Locomotor: heavytracked
+	RevealsShroud:
+		MinRange: 4c0
+		Range: 6c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 4c0
+	Turreted:
+		TurnSpeed: 12
+	Armament:
+		Weapon: KodiakShatterCannon
+		LocalOffset: 800,140,256, 800,-140,256
+		Recoil: 140
+		RecoilRecovery: 28
+		MuzzleSequence: muzzle
+	AttackTurreted:
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	Selectable:
+		DecorationBounds: 1877, 1621, 0, -170
+	ProducibleWithLevel:
+		Prerequisites: vehicles.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: vehicles.upgraded
+
+SHOGUNMECH:
+	Inherits: ^TrackedVehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 330
+		Prerequisites: fix, stek, ~vehicles.japan, ~techlevel.high
+		Description: Sleek bipedal Japanese samurai assault mech.\nArmed with twin shoulder plasma cannons and anti-air/ground\nmicro-rockets. Steps over walls and crushes infantry.\n  Strong vs Heavy Armor, Infantry, Buildings, Aircraft\n  Weak vs Massed Artillery
+	Valued:
+		Cost: 2100
+	Tooltip:
+		Name: Shogun Assault Mech
+		GenericName: Mech
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 92000
+	Armor:
+		Type: Heavy
+	Mobile:
+		Speed: 58
+		Locomotor: heavytracked
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 7c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	Turreted:
+		TurnSpeed: 18
+	Armament@PRIMARY:
+		Weapon: ShogunPlasmaCannon
+		LocalOffset: 768,384,320, 768,-384,320
+		Recoil: 110
+		RecoilRecovery: 28
+		MuzzleSequence: muzzle
+	Armament@SECONDARY:
+		Name: secondary
+		Weapon: ShogunMicroRockets
+		LocalOffset: -180,256,420, -180,-256,420
+		LocalYaw: -80,80
+		MuzzleSequence: muzzle
+	AttackTurreted:
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	Selectable:
+		DecorationBounds: 1621, 1621, 0, -120
+	ProducibleWithLevel:
+		Prerequisites: vehicles.upgraded
 	WithProductionIconOverlay:
 		Types: Veterancy
 		Prerequisites: vehicles.upgraded

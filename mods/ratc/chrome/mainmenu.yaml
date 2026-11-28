@@ -385,15 +385,8 @@ Container@MAINMENU:
 							Text: < Prev
 							Font: Bold
 							Key: left
-						Button@STORY_PAUSE_BUTTON:
-							X: 150
-							Y: 638
-							Width: 110
-							Height: 34
-							Text: Pause
-							Font: Bold
 						Button@STORY_NEXT_BUTTON:
-							X: 270
+							X: 150
 							Y: 638
 							Width: 165
 							Height: 34
@@ -401,14 +394,14 @@ Container@MAINMENU:
 							Font: Bold
 							Key: right
 						Label@STORY_HINT:
-							X: 445
+							X: 330
 							Y: 644
-							Width: 335
+							Width: 445
 							Height: 22
 							Align: Center
 							Font: Small
 							TextColor: 99AAB8
-							Text: Click image or use arrow keys to navigate
+							Text: Click slide or press arrow keys to advance  •  ESC to skip
 						Button@STORY_SKIP_BUTTON:
 							X: 790
 							Y: 638

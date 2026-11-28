@@ -43,6 +43,80 @@ healflag:
 	icon:
 		Filename: healflag_icon.shp
 
+iceturret:
+	idle:
+		Filename: iceturret.shp
+	turret:
+		Filename: iceturret.shp
+		Start: 1
+		Facings: 32
+	make:
+		Filename: iceturretmake.shp
+		Length: *
+	bib:
+		TilesetFilenames:
+			SNOW: mbAGUN.sno
+			INTERIOR: mbAGUN.int
+			TEMPERAT: mbAGUN.tem
+			DESERT: mbAGUN.des
+		Length: *
+	icon:
+		Filename: iceturret_icon.shp
+
+aurora:
+	idle:
+		Filename: aurora.shp
+		Length: 8
+		Tick: 110
+		Offset: 0,-6
+	make:
+		Filename: auroramake.shp
+		Length: *
+		Offset: 0,-6
+	bib:
+		TilesetFilenames:
+			SNOW: mbAGUN.sno
+			INTERIOR: mbAGUN.int
+			TEMPERAT: mbAGUN.tem
+			DESERT: mbAGUN.des
+		Length: *
+	icon:
+		Filename: aurora_icon.shp
+
+helios:
+	idle:
+		Filename: helios.shp
+		Length: 8
+		Tick: 105
+		Offset: 0,-6
+	make:
+		Filename: heliosmake.shp
+		Length: *
+		Offset: 0,-6
+	bib:
+		TilesetFilenames:
+			SNOW: mbAGUN.sno
+			INTERIOR: mbAGUN.int
+			TEMPERAT: mbAGUN.tem
+			DESERT: mbAGUN.des
+		Length: *
+	icon:
+		Filename: helios_icon.shp
+
+icemslo:
+	Inherits: mslo
+	icon:
+		Filename: icemslo_icon.shp
+		TilesetFilenames:
+
+icon:
+	iceicbm:
+		Filename: iceicbm_icon.shp
+
+beacon:
+	iceicbm:
+		Filename: iceicbm_icon.shp
+
 
 #newairfield:
 #	Defaults:

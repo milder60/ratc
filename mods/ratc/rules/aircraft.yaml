@@ -1,3 +1,36 @@
+^Plane:
+	ReturnToBaseWhenOutOfAmmo:
+	GrantConditionOnFaction@CANADA:
+		Factions: canada
+		Condition: is-canada
+		ResetOnOwnerChange: true
+	GrantConditionOnFaction@JAPAN:
+		Factions: japan
+		Condition: is-japan
+		ResetOnOwnerChange: true
+	WithDecoration@CANADAFLAG:
+		Image: canflag_unit
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 1, 1
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-canada
+	WithDecoration@JAPANFLAG:
+		Image: jpnflag_unit
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 1, 1
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-japan
+
+HELI:
+	Buildable:
+		Prerequisites: ~hpad, atek, ~techlevel.high, ~!structures.canada
+
 YAK:
 	Buildable:
 		Prerequisites: ~afld, ~techlevel.medium, ~!structures.japan
@@ -363,3 +396,278 @@ JDRONE:
 	-ActorLostNotification:
 	-Repairable:
 	-Huntable:
+
+ENHANCEDSOLDIER:
+	Inherits: ^Helicopter
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	-GrantConditionOnFaction@CANADA:
+	-GrantConditionOnFaction@JAPAN:
+	-WithDecoration@CANADAFLAG:
+	-WithDecoration@JAPANFLAG:
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 115
+		Prerequisites: ~tent, ~infantry.canada, atek, ~techlevel.high
+		Description: Super-muscular Canadian late-game jetpack super-soldier\nmodeled after General Owen. Flies over terrain and attacks\nboth ground and air targets.\n  Strong vs Infantry, Aircraft, Light armor\n  Weak vs Heavy Tanks, Anti-Air Defenses
+	Valued:
+		Cost: 850
+	Tooltip:
+		Name: Enhanced Soldier
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 9500
+	RevealsShroud:
+		MinRange: 6c0
+		Range: 8c0
+		Type: GroundPosition
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 6c0
+		Type: GroundPosition
+	Armament@PRIMARY:
+		Weapon: JetpackPulseRifle
+		LocalOffset: 256,64,0
+		MuzzleSequence: muzzle
+	AttackAircraft:
+		FacingTolerance: 80
+		PersistentTargeting: false
+		OpportunityFire: true
+	Aircraft:
+		CruiseAltitude: 1536
+		TurnSpeed: 28
+		Speed: 108
+		RepulsionSpeed: 40
+		MaximumPitch: 40
+		CanHover: True
+		IdleBehavior: None
+		TakeOffOnResupply: false
+	WithMuzzleOverlay:
+	-EjectOnDeath:
+	-SpawnActorOnDeath:
+	-Explodes:
+	Explodes@JETPACK:
+		Weapon: UnitExplodeSmall
+		EmptyWeapon: UnitExplodeSmall
+	ProducibleWithLevel:
+		Prerequisites: barracks.upgraded
+	Selectable:
+		Bounds: 900, 900
+		DecorationBounds: 900, 900
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: barracks.upgraded
+
+AVROARROW:
+	Inherits: ^Helicopter
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Buildable:
+		Queue: Aircraft
+		BuildAtProductionType: Helicopter
+		BuildPaletteOrder: 36
+		Prerequisites: ~hpad, ~aircraft.canada, ~techlevel.medium
+		Description: Legendary Canadian supersonic delta-wing interceptor.\nBlistering speed with twin AA missiles and nose cannon to\nhunt down Zero Fighters, Kamikazes, and Drones.\n  Strong vs Aircraft, Light Armor\n  Weak vs Heavy Anti-Air Defenses
+	Valued:
+		Cost: 1550
+	Tooltip:
+		Name: Avro Arrow Interceptor
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 10500
+	RevealsShroud:
+		MinRange: 11c0
+		Range: 13c0
+		Type: GroundPosition
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 11c0
+		Type: GroundPosition
+	Armament@PRIMARY:
+		Weapon: AvroAAMissile
+		LocalOffset: 0,-420,-40, 0,420,-40
+		PauseOnCondition: !ammo
+	Armament@SECONDARY:
+		Name: secondary
+		Weapon: AvroCannon
+		LocalOffset: 420,0,-40
+		MuzzleSequence: muzzle
+		PauseOnCondition: !ammo
+	AttackAircraft:
+		FacingTolerance: 80
+		PersistentTargeting: false
+		OpportunityFire: False
+	Aircraft:
+		CruiseAltitude: 2560
+		TurnSpeed: 24
+		Speed: 245
+		RepulsionSpeed: 40
+		MaximumPitch: 56
+	AutoTarget:
+		InitialStance: AttackAnything
+		InitialStanceAI: AttackAnything
+	AmmoPool:
+		Ammo: 12
+		ReloadDelay: 10
+		AmmoCondition: ammo
+	WithMuzzleOverlay:
+	Contrail@1:
+		Offset: -420,-640,0
+		StartColorAlpha: 135
+	Contrail@2:
+		Offset: -420,640,0
+		StartColorAlpha: 135
+	SpawnActorOnDeath:
+		Actor: AVROARROW.Husk
+	LeavesTrails:
+		Offsets: -640,0,0
+		MovingInterval: 2
+		Image: smokey
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+		RequiresCondition: enable-smoke
+	ProducibleWithLevel:
+		Prerequisites: aircraft.upgraded
+	Selectable:
+		Bounds: 1365, 1194, 0, 42
+		DecorationBounds: 1365, 1194, 0, 42
+	Rearmable:
+		RearmActors: hpad
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		Margin: 4, 3
+		RequiresSelection: true
+		PipCount: 6
+	GrantConditionOnDamageState@SmokeTrail:
+		Condition: enable-smoke
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: aircraft.upgraded
+
+BLIZZARD:
+	Inherits: ^Helicopter
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Aircraft
+		BuildAtProductionType: Helicopter
+		BuildPaletteOrder: 42
+		Prerequisites: ~hpad, atek, ~aircraft.canada, ~techlevel.high
+		Description: Canadian arctic cryo-attack helicopter.\nDrops wide-area Liquid-Nitrogen Blizzard Bombs that\nflash-freeze enemy tank columns and defenses for 4 seconds.\n  Strong vs Vehicle Clusters, Infantry, Base Defenses\n  Weak vs Anti-Air Fighters, AA Guns
+	Valued:
+		Cost: 2100
+	Tooltip:
+		Name: Blizzard Chopper
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 14500
+	RevealsShroud:
+		MinRange: 10c0
+		Range: 12c0
+		Type: GroundPosition
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 10c0
+		Type: GroundPosition
+	Armament@PRIMARY:
+		Weapon: BlizzardCryoBomb
+		LocalOffset: 0,-280,-85, 0,280,-85
+		PauseOnCondition: !ammo
+	AttackAircraft:
+		FacingTolerance: 80
+		PersistentTargeting: false
+		AttackType: Hover
+		OpportunityFire: False
+	Aircraft:
+		TurnSpeed: 18
+		Speed: 155
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+	WithIdleOverlay@ROTORAIR:
+		Offset: 0,0,85
+		Sequence: rotor
+		RequiresCondition: airborne
+	WithIdleOverlay@ROTORGROUND:
+		Offset: 0,0,85
+		Sequence: slow-rotor
+		RequiresCondition: !airborne
+	AmmoPool:
+		Ammo: 6
+		AmmoCondition: ammo
+	SpawnActorOnDeath:
+		Actor: BLIZZARD.Husk
+	LeavesTrails:
+		Offsets: -427,0,0
+		Image: smokey
+		MovingInterval: 3
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+		RequiresCondition: enable-smoke
+		TrailWhileStationary: True
+	ProducibleWithLevel:
+		Prerequisites: aircraft.upgraded
+	Rearmable:
+		RearmActors: hpad
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		Margin: 4, 3
+		RequiresSelection: true
+	GrantConditionOnDamageState@SmokeTrail:
+		Condition: enable-smoke
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: aircraft.upgraded
+
+AVROARROW.Husk:
+	Inherits: ^PlaneHusk
+	Tooltip:
+		Name: Avro Arrow Interceptor
+	Contrail@1:
+		Offset: -420,-640,0
+	Contrail@2:
+		Offset: -420,640,0
+	Aircraft:
+		TurnSpeed: 24
+		Speed: 180
+	LeavesTrails:
+		Offsets: -640,0,0
+		MovingInterval: 2
+		Image: smokey
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+	RevealsShroud:
+		MinRange: 9c0
+		Range: 11c0
+		Type: GroundPosition
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 9c0
+		Type: GroundPosition
+	RenderSprites:
+		Image: avroarrow
+
+BLIZZARD.Husk:
+	Inherits: ^HelicopterHusk
+	Tooltip:
+		Name: Blizzard Chopper
+	Aircraft:
+		TurnSpeed: 18
+		Speed: 120
+	LeavesTrails:
+		Offsets: -427,0,0
+		Image: smokey
+		MovingInterval: 3
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+	RevealsShroud:
+		MinRange: 9c0
+		Range: 11c0
+		Type: GroundPosition
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 9c0
+		Type: GroundPosition
+	RenderSprites:
+		Image: blizzard

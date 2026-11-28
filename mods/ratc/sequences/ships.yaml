@@ -1,0 +1,47 @@
+icebreaker:
+	idle:
+		Filename: icebreaker.shp
+		Facings: 32
+	turret:
+		Filename: icebreaker.shp
+		Start: 32
+		Facings: 32
+	muzzle:
+		Filename: gunfire2.shp
+		Length: 5
+	icon:
+		Filename: icebreaker_icon.shp
+
+kuroshio:
+	idle:
+		Filename: kuroshio.shp
+		Facings: 32
+	icon:
+		Filename: kuroshio_icon.shp
+
+yamato:
+	idle:
+		Filename: yamato.shp
+		Facings: 32
+	turret:
+		Filename: yamato.shp
+		Start: 32
+		Facings: 32
+	muzzle:
+		Filename: gunfire2.shp
+		Length: 5
+	icon:
+		Filename: yamato_icon.shp
+
+beluga:
+	idle:
+		Filename: beluga.shp
+		Facings: 32
+	move:
+		Filename: beluga.shp
+		Start: 32
+		Length: 4
+		Facings: 32
+		Tick: 95
+	icon:
+		Filename: beluga_icon.shp

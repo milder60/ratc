@@ -164,6 +164,477 @@ ZeroCannon:
 			Concrete: 28
 		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
 
+CryoCannon.Light:
+	Inherits: CryoCannon
+	ReloadDelay: 75
+	Range: 4c512
+	Warhead@1Freeze: GrantExternalCondition
+		Condition: frozen
+		Duration: 80
+		Range: 1c0
+		ValidTargets: GroundActor, WaterActor
+	Warhead@2FrostDmg: SpreadDamage
+		Spread: 384
+		Damage: 1920
+		ValidTargets: Infantry
+
+SnowmobileTwinMG:
+	Inherits: ^HeavyMG
+	ReloadDelay: 16
+	Burst: 2
+	BurstDelays: 3
+	Range: 5c512
+	Report: gun13.aud
+	Warhead@1Dam: SpreadDamage
+		Spread: 128
+		Damage: 1550
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 135
+			Wood: 60
+			Light: 80
+			Heavy: 30
+			Concrete: 22
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
+
+KodiakShatterCannon:
+	Inherits: ^Cannon
+	ReloadDelay: 72
+	Range: 5c768
+	Burst: 2
+	BurstDelays: 6
+	Report: cannon1.aud
+	InvalidTargets: Air
+	Projectile: Bullet
+		Speed: 720
+		Image: 120mm
+	-Warhead@1Dam:
+	Warhead@1Shatter: CryoShatterDamage
+		Spread: 256
+		Damage: 5600
+		FrozenMultiplier: 200
+		ShatterImage: explosion
+		ShatterSequence: ice_burst
+		ShatterSound: iceblast.wav
+		ValidTargets: GroundActor, WaterActor, Trees
+		Versus:
+			None: 45
+			Wood: 90
+			Light: 100
+			Heavy: 115
+			Concrete: 95
+		InvalidTargets: Air
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+
+AvroAAMissile:
+	Inherits: RedEye
+	ReloadDelay: 28
+	Range: 8c0
+	Burst: 2
+	BurstDelays: 4
+	ValidTargets: Air, AirborneActor
+	Warhead@1Dam: SpreadDamage
+		Damage: 4800
+		ValidTargets: Air, AirborneActor
+
+AvroCannon:
+	Inherits: ^HeavyMG
+	ReloadDelay: 5
+	Range: 6c0
+	Report: gun13.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor, Air, AirborneActor
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 128
+		Damage: 2900
+		ValidTargets: GroundActor, WaterActor, Air, AirborneActor
+		Versus:
+			None: 110
+			Wood: 55
+			Light: 90
+			Heavy: 40
+			Concrete: 30
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
+
+BlizzardCryoBomb:
+	ReloadDelay: 55
+	Range: 5c512
+	Report: iceblast.wav
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: Bullet
+		Speed: 420
+		Image: icebolt
+		TrailImage: icebolt
+		TrailInterval: 2
+		Blockable: false
+	Warhead@1Freeze: GrantExternalCondition
+		Condition: frozen
+		Duration: 110
+		Range: 2c512
+		ValidTargets: GroundActor, WaterActor
+	Warhead@2FrostDmg: SpreadDamage
+		Spread: 1c256
+		Damage: 3840
+		Falloff: 100, 70, 40, 0
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 120
+			Wood: 45
+			Light: 45
+			Heavy: 35
+			Concrete: 30
+		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
+	Warhead@3Eff: CreateEffect
+		Explosions: ice_burst
+		ImpactSounds: iceblast.wav
+		ValidTargets: Ground, GroundActor, WaterActor, Trees
+
+ShogunPlasmaCannon:
+	Inherits: ^Cannon
+	ReloadDelay: 62
+	Range: 6c0
+	Burst: 2
+	BurstDelays: 5
+	Report: cannon1.aud
+	InvalidTargets: Air
+	Projectile: Bullet
+		Speed: 680
+		Image: atomicshell
+		TrailImage: atomicshell
+		TrailInterval: 2
+	-Warhead@1Dam:
+	Warhead@1Dam: SpreadDamage
+		Spread: 320
+		Damage: 5800
+		Falloff: 100, 65, 30, 0
+		ValidTargets: GroundActor, WaterActor, Trees
+		Versus:
+			None: 85
+			Wood: 95
+			Light: 105
+			Heavy: 115
+			Concrete: 95
+		InvalidTargets: Air
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath
+	Warhead@3Eff: CreateEffect
+		Explosions: small_napalm
+		ImpactSounds: kaboom15.aud
+		ValidTargets: Ground, GroundActor, WaterActor, Trees
+
+ShogunMicroRockets:
+	Inherits: RedEye
+	ReloadDelay: 52
+	Range: 7c0
+	Burst: 4
+	BurstDelays: 3
+	ValidTargets: Ground, Water, GroundActor, WaterActor, Air, AirborneActor
+	Warhead@1Dam: SpreadDamage
+		Spread: 192
+		Damage: 2400
+		ValidTargets: GroundActor, WaterActor, Air, AirborneActor
+		Versus:
+			None: 120
+			Wood: 75
+			Light: 95
+			Heavy: 55
+			Concrete: 45
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+
+HeliosSolarBeam:
+	ReloadDelay: 68
+	Range: 8c512
+	Report: tesla1.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: LaserZap
+		Width: 56
+		Duration: 12
+		Color: FFDD55
+		SecondaryBeam: true
+		SecondaryBeamWidth: 128
+		SecondaryBeamColor: FF3311A8
+		HitAnim: explosion
+		HitAnimSequence: small_napalm
+		ZOffset: 2047
+	Warhead@1Dam: SpreadDamage
+		Spread: 448
+		Damage: 16500
+		Falloff: 100, 65, 35, 0
+		ValidTargets: GroundActor, WaterActor, Trees
+		Versus:
+			None: 130
+			Wood: 105
+			Light: 110
+			Heavy: 115
+			Concrete: 90
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath
+	Warhead@2Smu: LeaveSmudge
+		SmudgeType: Scorch
+		InvalidTargets: Structure, Wall, Vehicle, Husk, Trees
+
+KuroshioNuclearTorp:
+	Inherits: TorpTube
+	ReloadDelay: 88
+	Range: 10c0
+	Burst: 2
+	BurstDelays: 12
+	Projectile: Missile
+		Speed: 98
+		RangeLimit: 11c512
+	Warhead@1Dam: SpreadDamage
+		Spread: 512
+		Damage: 20500
+		ValidTargets: WaterActor, Underwater, Bridge
+
+YamatoPlasmaSalvo:
+	Inherits: ^Artillery
+	ReloadDelay: 110
+	MinRange: 3c0
+	Range: 15c0
+	Burst: 3
+	BurstDelays: 8
+	Report: turret1.aud
+	InvalidTargets: Air
+	Projectile: Bullet
+		Speed: 390
+		Image: atomicshell
+		TrailImage: fb4
+		TrailInterval: 2
+		LaunchAngle: 90
+		Inaccuracy: 720
+		Blockable: false
+	-Warhead@1Dam:
+	Warhead@1Dam: SpreadDamage
+		Spread: 640
+		Damage: 9200
+		Falloff: 100, 70, 40, 15, 0
+		ValidTargets: GroundActor, WaterActor, Trees
+		Versus:
+			None: 105
+			Wood: 105
+			Light: 105
+			Heavy: 115
+			Concrete: 105
+		InvalidTargets: Air
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath
+	Warhead@3Eff: CreateEffect
+		Explosions: med_explosion
+		ImpactSounds: kaboom22.aud
+		ValidTargets: Ground, GroundActor, WaterActor, Trees
+	Warhead@4EffWater: CreateEffect
+		Explosions: large_splash
+		ImpactSounds: splash9.aud
+		ValidTargets: Water
+
+BelugaRamTrigger:
+	ReloadDelay: 1
+	Range: 1c768
+	Report: beluga_screech.wav
+	ValidTargets: WaterActor, Underwater
+	InvalidTargets: Structure
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: TargetDamage
+		Damage: 1
+		ValidTargets: WaterActor, Underwater
+		InvalidTargets: Structure
+
+BelugaDisruptBlast:
+	ValidTargets: Water, WaterActor, Underwater
+	Warhead@1Slow: BelugaDisrupt
+		Range: 2c256
+		MaxTargets: 1
+		ValidTargets: WaterActor, Underwater
+		InvalidTargets: Structure
+		ValidRelationships: Enemy, Neutral
+	Warhead@2Dam: SpreadDamage
+		Spread: 512
+		Damage: 3500
+		ValidTargets: WaterActor, Underwater
+		InvalidTargets: Structure
+		ValidRelationships: Enemy, Neutral
+		Versus:
+			None: 100
+			Wood: 80
+			Light: 100
+			Heavy: 75
+			Concrete: 50
+		DamageTypes: ExplosionDeath
+	Warhead@3Eff: CreateEffect
+		Explosions: large_splash
+		ImpactSounds: beluga_screech.wav
+		ValidTargets: Water, WaterActor, Underwater
+
+IceICBM:
+	ValidTargets: Ground, Water, GroundActor, WaterActor, Underwater, AirborneActor, Trees
+	Warhead@1KillHumans: SpreadDamage
+		Range: 0c0, 4c0, 7c512, 8c512
+		Falloff: 100, 100, 100, 0
+		Damage: 100000
+		ValidTargets: Infantry
+		Versus:
+			None: 100
+			Wood: 0
+			Light: 0
+			Heavy: 0
+			Concrete: 0
+		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
+	Warhead@2FreezeAll: GrantExternalCondition
+		Condition: frozen
+		Duration: 1125
+		Range: 8c0
+		ValidTargets: GroundActor, WaterActor, Underwater, Structure, Defense, Vehicle, Ship, Infantry
+	Warhead@3Eff_impact: CreateEffect
+		Explosions: ice_burst
+		ImpactSounds: iceblast.wav
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, GroundActor, WaterActor, Trees
+	Warhead@4Eff_boom: CreateEffect
+		Explosions: nuke
+		ImpactSounds: kaboom1.aud
+		ImpactActors: false
+		Delay: 3
+		ValidTargets: Ground, Water, Air, GroundActor, WaterActor, Trees
+	Warhead@5Eff_ring1: CreateEffect
+		Explosions: ice_burst
+		ImpactSounds: iceblast.wav
+		ImpactActors: false
+		Delay: 8
+		ValidTargets: Ground, Water, Air, GroundActor, WaterActor, Trees
+	Warhead@6Eff_ring2: CreateEffect
+		Explosions: ice_burst
+		ImpactSounds: iceblast.wav
+		ImpactActors: false
+		Delay: 16
+		ValidTargets: Ground, Water, Air, GroundActor, WaterActor, Trees
+	Warhead@7Shake: ShakeScreen
+		Duration: 24
+		Intensity: 6
+		Multiplier: 1,1
+
+PolarBearMaul:
+	ReloadDelay: 22
+	Range: 1c512
+	Report: dogg5p.aud
+	ValidTargets: Infantry, GroundActor
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 192
+		Damage: 9500
+		ValidTargets: Infantry, GroundActor
+		Versus:
+			None: 140
+			Wood: 30
+			Light: 45
+			Heavy: 15
+			Concrete: 10
+		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
+
+MountieSniper:
+	ReloadDelay: 48
+	Range: 8c512
+	Report: gun27.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 64
+		Damage: 9500
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 150
+			Wood: 12
+			Light: 35
+			Heavy: 8
+			Concrete: 5
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
+
+AuroraPrismBeam:
+	ReloadDelay: 62
+	Range: 8c0
+	Report: tesla1.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: LaserZap
+		Width: 46
+		Duration: 12
+		Color: 55FFBE
+		SecondaryBeam: true
+		SecondaryBeamWidth: 112
+		SecondaryBeamColor: AA50FFA8
+		HitAnim: explosion
+		HitAnimSequence: ice_burst
+		ZOffset: 2047
+	Warhead@1Dam: SpreadDamage
+		Spread: 128
+		Damage: 12000
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 125
+			Wood: 95
+			Light: 110
+			Heavy: 105
+			Concrete: 85
+		DamageTypes: Prone50Percent, TriggerProne, ElectroDeath
+	Warhead@2Chain: AuroraChain
+		MaxBounces: 3
+		ChainRange: 4c0
+		Damage: 6500
+		BeamColor: 55FFBE
+		GlowColor: AA50FFA8
+		BeamWidth: 36
+		GlowWidth: 88
+		BeamDuration: 12
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 125
+			Wood: 90
+			Light: 105
+			Heavy: 95
+			Concrete: 80
+		DamageTypes: Prone50Percent, TriggerProne, ElectroDeath
+
+IcebreakerCryoMortar:
+	Inherits: ^Artillery
+	ReloadDelay: 95
+	MinRange: 3c0
+	Range: 14c0
+	Burst: 2
+	BurstDelays: 12
+	Report: turret1.aud
+	InvalidTargets: Air
+	Projectile: Bullet
+		Speed: 360
+		Image: icebolt
+		TrailImage: icebolt
+		TrailInterval: 2
+		LaunchAngle: 95
+		Inaccuracy: 640
+		Blockable: false
+	-Warhead@1Dam:
+	Warhead@1Freeze: GrantExternalCondition
+		Condition: frozen
+		Duration: 100
+		Range: 2c0
+		ValidTargets: GroundActor, WaterActor
+	Warhead@2Dam: SpreadDamage
+		Spread: 768
+		Damage: 16200
+		Falloff: 100, 70, 40, 15, 0
+		ValidTargets: GroundActor, WaterActor, Trees
+		Versus:
+			None: 110
+			Wood: 100
+			Light: 100
+			Heavy: 110
+			Concrete: 95
+		InvalidTargets: Air
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@3Eff: CreateEffect
+		Explosions: ice_burst
+		ImpactSounds: iceblast.wav
+		ValidTargets: Ground, GroundActor, WaterActor, Trees
+
 ZeroMG:
 	Inherits: ^HeavyMG
 	ReloadDelay: 3
@@ -332,5 +803,68 @@ DroneGun:
 	Warhead@1Dam: SpreadDamage
 		Damage: 4400
 
+OwenPistols:
+	Inherits: Colt45
+	Warhead@1Dam: SpreadDamage
+		Damage: 5500
 
+CryoCannon:
+	ReloadDelay: 65
+	Range: 5c512
+	Report: iceblast.wav
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: Bullet
+		Speed: 480
+		Image: icebolt
+		TrailImage: icebolt
+		TrailInterval: 2
+		Blockable: false
+	Warhead@1Freeze: GrantExternalCondition
+		Condition: frozen
+		Duration: 100
+		Range: 1c256
+		ValidTargets: GroundActor, WaterActor
+	Warhead@2FrostDmg: SpreadDamage
+		Spread: 512
+		Damage: 2880
+		Falloff: 100, 65, 30, 0
+		ValidTargets: Infantry
+		Versus:
+			None: 100
+			Wood: 0
+			Light: 0
+			Heavy: 0
+			Concrete: 0
+		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
+	Warhead@3Eff: CreateEffect
+		Explosions: ice_burst
+		ImpactSounds: iceblast.wav
+		ValidTargets: Ground, GroundActor, WaterActor, Trees
+
+CryoCannon.Turret:
+	Inherits: CryoCannon
+	ReloadDelay: 55
+	Range: 6c512
+
+JetpackPulseRifle:
+	Inherits: ^HeavyMG
+	ReloadDelay: 18
+	Burst: 2
+	BurstDelays: 4
+	Range: 5c512
+	Report: gun13.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor, Air, AirborneActor
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 128
+		Damage: 1450
+		ValidTargets: GroundActor, WaterActor, Air, AirborneActor
+		Versus:
+			None: 125
+			Wood: 65
+			Light: 90
+			Heavy: 42
+			Concrete: 38
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
 

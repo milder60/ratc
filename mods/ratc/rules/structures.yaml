@@ -1,4 +1,30 @@
 
+^Building:
+	ExternalCondition@FROZEN:
+		Condition: frozen
+	CryoFrozen:
+		RequiresCondition: frozen
+	WithColoredOverlay@FROZEN:
+		Color: 70D8FFB8
+		RequiresCondition: frozen
+	GrantConditionOnFaction@CANADA:
+		Factions: canada
+		Condition: is-canada
+		ResetOnOwnerChange: true
+	WithDecoration@CANADAFLAG:
+		Image: canflag_badge
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 4, 4
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-canada
+
+^DisableOnLowPowerOrPowerDown:
+	GrantCondition@IDISABLE:
+		RequiresCondition: lowpower || powerdown || frozen
+
 FACT:
 	Inherits: ^Building
 	Selectable:
@@ -19,7 +45,7 @@ FACT:
 		Factions: allies
 		Prerequisite: structures.alliesvanilla
 	ProvidesPrerequisite@england:
-		Factions: england
+		Factions: england, canada
 		Prerequisite: structures.england
 	ProvidesPrerequisite@france:
 		Factions: france
@@ -57,6 +83,7 @@ FACT:
 		Range: 4c0
 	Production:
 		Produces: Building, Defense
+		PauseOnCondition: frozen
 	Valued:
 		Cost: 2000
 	Tooltip:
@@ -176,6 +203,127 @@ HEALFLAG:
 		ValidTargets: Heal, Repair
 	-SpawnActorsOnSell:
 
+ICETURRET:
+	Inherits: ^Defense
+	Inherits@IDISABLE: ^DisableOnLowPowerOrPowerDown
+	Inherits@AUTOTARGET: ^AutoTargetGround
+	Buildable:
+		Queue: Defense
+		BuildPaletteOrder: 75
+		Prerequisites: dome, ~structures.canada, ~techlevel.medium
+		Description: Canadian cryogenic base defense turret.\nFreezes approaching enemy units solid for 4 seconds\nand deals frostbite damage to living creatures.\nRequires power to operate.\n  Strong vs Infantry, Stopping Enemy Armor\n  Weak vs Aircraft, Artillery
+	Valued:
+		Cost: 900
+	Tooltip:
+		Name: Ice Turret
+	Building:
+		Footprint: x
+		Dimensions: 1,1
+	Health:
+		HP: 42000
+	Armor:
+		Type: Heavy
+	Power:
+		Amount: -35
+	RevealsShroud:
+		MinRange: 6c0
+		Range: 7c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 28
+	Armament:
+		Weapon: CryoCannon.Turret
+		LocalOffset: 768,0,320
+		PauseOnCondition: disabled
+	AttackTurreted:
+		PauseOnCondition: build-incomplete || disabled
+	WithSpriteTurret:
+	WithBuildingBib:
+		HasMinibib: true
+
+AURORA:
+	Inherits: ^Defense
+	Inherits@IDISABLE: ^DisableOnLowPowerOrPowerDown
+	Inherits@AUTOTARGET: ^AutoTargetGround
+	Buildable:
+		Queue: Defense
+		BuildPaletteOrder: 95
+		Prerequisites: atek, ~structures.canada, ~techlevel.high
+		Description: Advanced Canadian Aurora Borealis prism spire.\nFires shimmering Northern Lights energy beams that split\nand chain across up to 3 nearby enemy units.\nRequires heavy power to operate.\n  Strong vs Infantry, Vehicles, Grouped Forces\n  Weak vs Aircraft, Long-Range Artillery
+	Valued:
+		Cost: 1650
+	Tooltip:
+		Name: Aurora Prism Tower
+	Building:
+		Footprint: x
+		Dimensions: 1,1
+	Health:
+		HP: 48000
+	Armor:
+		Type: Heavy
+	Power:
+		Amount: -100
+	RevealsShroud:
+		MinRange: 7c0
+		Range: 9c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 7c0
+	Armament:
+		Weapon: AuroraPrismBeam
+		LocalOffset: 0,0,1024
+		PauseOnCondition: disabled
+	AttackOmni:
+		PauseOnCondition: build-incomplete || disabled
+	WithBuildingBib:
+		HasMinibib: true
+
+TSLA:
+	Buildable:
+		Prerequisites: weap, ~structures.soviet, ~techlevel.medium, ~!structures.japan
+
+HELIOS:
+	Inherits: ^Defense
+	Inherits@IDISABLE: ^DisableOnLowPowerOrPowerDown
+	Inherits@AUTOTARGET: ^AutoTargetGround
+	Buildable:
+		Queue: Defense
+		BuildPaletteOrder: 82
+		Prerequisites: weap, ~structures.japan, ~techlevel.medium
+		Description: Sleek Japanese solar-plasma defense spire.\nFires superheated golden-crimson plasma beams that melt\nthrough heavy armor and scorch surrounding enemies.\nCan detect cloaked units. Requires heavy power.\n  Strong vs Heavy Armor, Infantry, Grouped Forces\n  Weak vs Aircraft, Long-Range Artillery
+	Valued:
+		Cost: 1450
+	Tooltip:
+		Name: Helios Plasma Spire
+	Building:
+		Footprint: x
+		Dimensions: 1,1
+	Health:
+		HP: 46000
+	Armor:
+		Type: Heavy
+	Power:
+		Amount: -100
+	RevealsShroud:
+		MinRange: 7c0
+		Range: 9c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 7c0
+	DetectCloaked:
+		Range: 6c0
+		RequiresCondition: !disabled
+	Armament:
+		Weapon: HeliosSolarBeam
+		LocalOffset: 0,0,1024
+		PauseOnCondition: disabled
+	AttackOmni:
+		PauseOnCondition: build-incomplete || disabled
+	WithBuildingBib:
+		HasMinibib: true
+
 AFLD:
 	ProvidesPrerequisite@soviet:
 		Factions: soviet, russia, ukraine, japan
@@ -191,6 +339,9 @@ WEAP:
 	ProvidesPrerequisite@allies:
 		Factions: allies, england, france, germany, canada
 		Prerequisite: vehicles.allies
+	ProvidesPrerequisite@england:
+		Factions: england, canada
+		Prerequisite: vehicles.england
 	ProvidesPrerequisite@canada:
 		Factions: canada
 		Prerequisite: vehicles.canada
@@ -208,6 +359,9 @@ TENT:
 	ProvidesPrerequisite@allies:
 		Factions: allies, england, france, germany, canada
 		Prerequisite: infantry.allies
+	ProvidesPrerequisite@england:
+		Factions: england, canada
+		Prerequisite: infantry.england
 	ProvidesPrerequisite@canada:
 		Factions: canada
 		Prerequisite: infantry.canada
@@ -216,6 +370,9 @@ HPAD:
 	ProvidesPrerequisite@allies:
 		Factions: allies, england, france, germany, canada
 		Prerequisite: aircraft.allies
+	ProvidesPrerequisite@england:
+		Factions: england, canada
+		Prerequisite: aircraft.england
 	ProvidesPrerequisite@canada:
 		Factions: canada
 		Prerequisite: aircraft.canada
@@ -224,6 +381,9 @@ SYRD:
 	ProvidesPrerequisite@allies:
 		Factions: allies, england, france, germany, canada
 		Prerequisite: ships.allies
+	ProvidesPrerequisite@england:
+		Factions: england, canada
+		Prerequisite: ships.england
 	ProvidesPrerequisite@canada:
 		Factions: canada
 		Prerequisite: ships.canada
@@ -249,6 +409,91 @@ SPEN:
 	ProvidesPrerequisite@japanstructure:
 		RequiresPrerequisites: structures.japan
 		Prerequisite: ships.japan
+
+WEAP:
+	Production:
+		PauseOnCondition: frozen
+
+TENT:
+	Production:
+		PauseOnCondition: frozen
+
+BARR:
+	Production:
+		PauseOnCondition: frozen
+
+HPAD:
+	Production:
+		PauseOnCondition: frozen
+
+AFLD:
+	Production:
+		PauseOnCondition: frozen
+
+SYRD:
+	Production:
+		PauseOnCondition: frozen
+
+SPEN:
+	Production:
+		PauseOnCondition: frozen
+
+KENN:
+	Production:
+		PauseOnCondition: frozen
+
+POWR:
+	Power:
+		RequiresCondition: !frozen
+
+APWR:
+	Power:
+		RequiresCondition: !frozen
+
+MSLO:
+	Buildable:
+		Prerequisites: techcenter, ~techlevel.unrestricted, ~!structures.canada
+
+ICEMSLO:
+	Inherits: MSLO
+	Tooltip:
+		Name: Cryo Missile Silo
+	Buildable:
+		Queue: Defense
+		BuildPaletteOrder: 140
+		Prerequisites: techcenter, ~structures.canada, ~techlevel.unrestricted
+		BuildLimit: 1
+		Description: Canadian cryogenic ICBM silo.\nLaunches an Ice ICBM with nuke-scale radius that kills\nall human troops and freezes all machines & buildings\nsolid in place for 45 seconds.\nRequires power to operate. Maximum 1 can be built.\n  Special Ability: Ice ICBM
+	NukePower:
+		PauseOnCondition: disabled
+		Cursor: nuke
+		Icon: iceicbm
+		ChargeInterval: 13500
+		Name: Ice ICBM
+		Description: Launches a massive cryogenic Ice ICBM.\nKills all human units and freezes all machines\nand buildings in place for 45 seconds.
+		BeginChargeSpeechNotification: AbombPrepping
+		EndChargeSpeechNotification: AbombReady
+		SelectTargetSpeechNotification: SelectTarget
+		InsufficientPowerSpeechNotification: InsufficientPower
+		IncomingSpeechNotification: AbombLaunchDetected
+		SelectTargetTextNotification: Select target.
+		InsufficientPowerTextNotification: Insufficient power.
+		BeginChargeTextNotification: Ice ICBM prepping.
+		EndChargeTextNotification: Ice ICBM ready.
+		IncomingTextNotification: Ice ICBM launch detected.
+		MissileWeapon: IceICBM
+		MissileImage: atomic
+		MissileDelay: 5
+		SpawnOffset: 1c0,427,0
+		DisplayTimerRelationships: Ally, Neutral, Enemy
+		DisplayBeacon: True
+		DisplayRadarPing: True
+		BeaconPoster: iceicbm
+		CameraRange: 10c0
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		SupportPowerPaletteOrder: 70
 
 #newairfield:
 #	Inherits: AFLD

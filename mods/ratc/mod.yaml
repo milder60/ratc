@@ -68,6 +68,7 @@ Rules:
     ratc|rules/vehicles.yaml
     ratc|rules/aircraft.yaml
     ratc|rules/infantry.yaml
+    ratc|rules/ships.yaml
     ratc|rules/units/n5.yaml
 
 
@@ -84,6 +85,7 @@ Sequences:
     ratc|sequences/aircraft.yaml
     ratc|sequences/infantry.yaml
     ratc|sequences/structures.yaml
+    ratc|sequences/ships.yaml
     ratc|sequences/units/n5.yaml
 
 
@@ -177,6 +179,7 @@ Weapons:
 
 Voices:
     ra|audio/voices.yaml
+    ratc|audio/voices.yaml
 
 Notifications:
     ra|audio/notifications.yaml

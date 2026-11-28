@@ -3,10 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using OpenRA;
 using OpenRA.Activities;
+using OpenRA.Effects;
+using OpenRA.GameRules;
+using OpenRA.Graphics;
 using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.Activities;
 using OpenRA.Mods.Common.Effects;
+using OpenRA.Mods.Common.Graphics;
 using OpenRA.Mods.Common.Traits;
+using OpenRA.Mods.Common.Warheads;
 using OpenRA.Mods.Common.Widgets;
 using OpenRA.Primitives;
 using OpenRA.Traits;
@@ -569,6 +574,335 @@ namespace OpenRA.Mods.Ratc.Traits
 			return false;
 		}
 	}
+
+	// =========================================================================
+	// 3. CryoFrozen: Completely freezes movement AND weapon fire while active
+	// =========================================================================
+	[Desc("Completely immobilizes and prevents weapon firing while enabled (used by Canadian Cryo weapons).")]
+	public class CryoFrozenInfo : ConditionalTraitInfo
+	{
+		public override object Create(ActorInitializer init) { return new CryoFrozen(this); }
+	}
+
+	public class CryoFrozen : ConditionalTrait<CryoFrozenInfo>, ISpeedModifier, IRangeModifier, IReloadModifier, ITick
+	{
+		bool wasFrozen;
+
+		public CryoFrozen(CryoFrozenInfo info)
+			: base(info) { }
+
+		int ISpeedModifier.GetSpeedModifier() { return IsTraitDisabled ? 100 : 0; }
+
+		int IRangeModifier.GetRangeModifier() { return IsTraitDisabled ? 100 : 0; }
+
+		int IReloadModifier.GetReloadModifier() { return IsTraitDisabled ? 100 : 10000; }
+
+		void ITick.Tick(Actor self)
+		{
+			var frozen = !IsTraitDisabled;
+			if (frozen)
+			{
+				if (!wasFrozen || self.CurrentActivity != null)
+					self.CancelActivity();
+			}
+
+			wasFrozen = frozen;
+		}
+	}
+
+	// =========================================================================
+	// 3b. ReturnToBaseWhenOutOfAmmo: Ensures all rearmable air units return home
+	// =========================================================================
+	[Desc("Automatically orders any rearmable aircraft to return to base whenever all its AmmoPools are empty.")]
+	public class ReturnToBaseWhenOutOfAmmoInfo : TraitInfo
+	{
+		public override object Create(ActorInitializer init) { return new ReturnToBaseWhenOutOfAmmo(init.Self); }
+	}
+
+	public class ReturnToBaseWhenOutOfAmmo : ITick
+	{
+		readonly AmmoPool[] ammoPools;
+		readonly Rearmable rearmable;
+		readonly Aircraft aircraft;
+		int checkTicks;
+
+		public ReturnToBaseWhenOutOfAmmo(Actor self)
+		{
+			ammoPools = self.TraitsImplementing<AmmoPool>().ToArray();
+			rearmable = self.TraitOrDefault<Rearmable>();
+			aircraft = self.TraitOrDefault<Aircraft>();
+		}
+
+		void ITick.Tick(Actor self)
+		{
+			if (rearmable == null || aircraft == null || ammoPools.Length == 0)
+				return;
+
+			if (!self.IsInWorld || self.IsDead)
+				return;
+
+			if (++checkTicks < 5)
+				return;
+			checkTicks = 0;
+
+			// Only trigger when ALL ammo pools are completely empty
+			if (ammoPools.Any(p => p.HasAmmo))
+				return;
+
+			// Already returning to base or resupplying/landed at a rearm pad
+			var act = self.CurrentActivity;
+			if (act is ReturnToBase || act is Resupply || act is Land)
+				return;
+
+			if (aircraft.AtLandAltitude)
+				return;
+
+			self.QueueActivity(false, new ReturnToBase(self));
+		}
+	}
+
+	// =========================================================================
+	// 3c. BelugaDisrupted: Permanently halves a sea unit's speed per hit (stacking!)
+	// =========================================================================
+	[Desc("Tracks permanent stacking 50% speed reduction hits inflicted by Japanese Beluga Disruptors.")]
+	public class BelugaDisruptedInfo : TraitInfo
+	{
+		[GrantedConditionReference]
+		[Desc("Condition granted once this ship has been hit at least once by a Beluga Disruptor.")]
+		public readonly string Condition = "beluga-disrupted";
+
+		[Desc("Minimum speed percentage floor after repeated hits.")]
+		public readonly int MinSpeedPercent = 6;
+
+		public override object Create(ActorInitializer init) { return new BelugaDisrupted(init.Self, this); }
+	}
+
+	public class BelugaDisrupted : ISpeedModifier, ISync
+	{
+		readonly Actor self;
+		readonly BelugaDisruptedInfo info;
+
+		[Sync]
+		int hitCount;
+		int conditionToken = Actor.InvalidConditionToken;
+
+		public BelugaDisrupted(Actor self, BelugaDisruptedInfo info)
+		{
+			this.self = self;
+			this.info = info;
+		}
+
+		public void ApplyHit()
+		{
+			hitCount++;
+			if (conditionToken == Actor.InvalidConditionToken && !string.IsNullOrEmpty(info.Condition))
+				conditionToken = self.GrantCondition(info.Condition);
+		}
+
+		int ISpeedModifier.GetSpeedModifier()
+		{
+			if (hitCount <= 0)
+				return 100;
+
+			// Each Beluga hit permanently cuts remaining speed by 50%: 100 -> 50 -> 25 -> 13 -> 6
+			var pct = (int)Math.Round(100.0 * Math.Pow(0.5, hitCount));
+			return Math.Max(info.MinSpeedPercent, pct);
+		}
+	}
+}
+
+namespace OpenRA.Mods.Ratc.Warheads
+{
+	using OpenRA.Mods.Ratc.Traits;
+
+	// =========================================================================
+	// 4. CryoShatterDamageWarhead: Bonus shatter damage vs frozen targets
+	// =========================================================================
+	[Desc("SpreadDamage warhead that inflicts bonus shatter damage to actors currently frozen by CryoFrozen.")]
+	public class CryoShatterDamageWarhead : SpreadDamageWarhead
+	{
+		[Desc("Percentage damage multiplier applied when the target is frozen (200 = double damage).")]
+		public readonly int FrozenMultiplier = 200;
+
+		[Desc("Optional explosion image played when shattering a frozen target.")]
+		public readonly string ShatterImage = "explosion";
+
+		[Desc("Optional explosion sequence played when shattering a frozen target.")]
+		public readonly string ShatterSequence = "ice_burst";
+
+		[Desc("Optional sound played when shattering a frozen target.")]
+		public readonly string ShatterSound = "iceblast.wav";
+
+		protected override void InflictDamage(Actor victim, Actor firedBy, HitShape shape, WarheadArgs args)
+		{
+			var isFrozen = victim.TraitsImplementing<CryoFrozen>().Any(t => !t.IsTraitDisabled);
+			var mods = args.DamageModifiers.Append(DamageVersus(victim, shape, args));
+			if (isFrozen)
+			{
+				mods = mods.Append(FrozenMultiplier);
+				var vpos = victim.CenterPosition;
+				if (!string.IsNullOrEmpty(ShatterImage) && !string.IsNullOrEmpty(ShatterSequence))
+					victim.World.AddFrameEndTask(w => w.Add(new SpriteEffect(vpos, w, ShatterImage, ShatterSequence, "effect")));
+				if (!string.IsNullOrEmpty(ShatterSound))
+					Game.Sound.Play(SoundType.World, ShatterSound, vpos);
+			}
+
+			var damage = OpenRA.Mods.Common.Util.ApplyPercentageModifiers(Damage, mods);
+			victim.InflictDamage(firedBy, new Damage(damage, DamageTypes));
+		}
+	}
+
+	// =========================================================================
+	// 5. AuroraChainWarhead: Chains shimmering Aurora prism beams to nearby foes
+	// =========================================================================
+	[Desc("Chains secondary prism beams from the impact position to nearby enemy actors.")]
+	public class AuroraChainWarhead : DamageWarhead
+	{
+		[Desc("Maximum number of nearby enemy targets to chain beams to.")]
+		public readonly int MaxBounces = 3;
+
+		[Desc("Search radius around impact point to chain secondary beams.")]
+		public readonly WDist ChainRange = WDist.FromCells(4);
+
+		[Desc("Primary core color of the chained aurora beam.")]
+		public readonly Color BeamColor = Color.FromArgb(255, 80, 255, 190);
+
+		[Desc("Outer glow color of the chained aurora beam.")]
+		public readonly Color GlowColor = Color.FromArgb(160, 170, 80, 255);
+
+		[Desc("Core beam width.")]
+		public readonly WDist BeamWidth = new(40);
+
+		[Desc("Outer glow beam width.")]
+		public readonly WDist GlowWidth = new(96);
+
+		[Desc("Duration in ticks of the chained aurora beam visual.")]
+		public readonly int BeamDuration = 12;
+
+		protected override void DoImpact(WPos pos, Actor firedBy, WarheadArgs args)
+		{
+			if (firedBy == null || firedBy.Disposed)
+				return;
+
+			var world = firedBy.World;
+			var candidates = world.FindActorsOnCircle(pos, ChainRange)
+				.Where(a => !a.IsDead && a.IsInWorld && IsValidAgainst(a, firedBy))
+				.Select(a => new { Actor = a, DistSq = (a.CenterPosition - pos).HorizontalLengthSquared })
+				.OrderBy(x => x.DistSq)
+				.ToList();
+
+			// Skip the primary struck actor (closest within ~0.5 cells of impact) so beams visibly split outward
+			var bounces = 0;
+			foreach (var c in candidates)
+			{
+				if (c.DistSq < 384L * 384L)
+					continue;
+
+				var victim = c.Actor;
+				var shape = (HitShape)victim.EnabledTargetablePositions.MinByOrDefault(t =>
+					t is HitShape h ? h.DistanceFromEdge(victim, pos) : WDist.MaxValue);
+				if (shape == null)
+					continue;
+
+				InflictDamage(victim, firedBy, shape, args);
+
+				var beamStart = pos;
+				var beamEnd = victim.CenterPosition;
+				world.AddFrameEndTask(w => w.Add(new AuroraBeamEffect(
+					beamStart, beamEnd, BeamDuration, BeamWidth, BeamColor, GlowWidth, GlowColor)));
+
+				if (++bounces >= MaxBounces)
+					break;
+			}
+		}
+	}
+
+	public class AuroraBeamEffect : IEffect
+	{
+		readonly WPos source;
+		readonly WPos target;
+		readonly int duration;
+		readonly WDist width;
+		readonly Color color;
+		readonly WDist glowWidth;
+		readonly Color glowColor;
+		int ticks;
+
+		public AuroraBeamEffect(WPos source, WPos target, int duration, WDist width, Color color, WDist glowWidth, Color glowColor)
+		{
+			this.source = source;
+			this.target = target;
+			this.duration = Math.Max(1, duration);
+			this.width = width;
+			this.color = color;
+			this.glowWidth = glowWidth;
+			this.glowColor = glowColor;
+		}
+
+		public void Tick(World world)
+		{
+			if (++ticks >= duration)
+				world.AddFrameEndTask(w => w.Remove(this));
+		}
+
+		public IEnumerable<IRenderable> Render(WorldRenderer wr)
+		{
+			if (wr.World.FogObscures(source) && wr.World.FogObscures(target))
+				yield break;
+
+			var remain = Math.Max(0, duration - ticks);
+			var c1 = Color.FromArgb(remain * color.A / duration, color);
+			var c2 = Color.FromArgb(remain * glowColor.A / duration, glowColor);
+
+			yield return new BeamRenderable(source, 2047, target - source, BeamRenderableShape.Cylindrical, width, c1);
+			yield return new BeamRenderable(source, 2046, target - source, BeamRenderableShape.Cylindrical, glowWidth, c2);
+		}
+	}
+
+	// =========================================================================
+	// 6. BelugaDisruptWarhead: Permanently slows contacted sea unit by 50% (stacks!)
+	// =========================================================================
+	[Desc("Permanently reduces the speed of the contacted enemy sea unit by 50% (stacking on each hit).")]
+	public class BelugaDisruptWarhead : Warhead
+	{
+		[Desc("Search radius around ram point to apply permanent speed disruption.")]
+		public readonly WDist Range = new(1792);
+
+		[Desc("Maximum number of sea units disrupted per single Beluga ram (1 = single-target contact).")]
+		public readonly int MaxTargets = 1;
+
+		public override void DoImpact(in Target target, WarheadArgs args)
+		{
+			var firedBy = args.SourceActor;
+			if (firedBy == null)
+				return;
+
+			// Strict single-unit contact: if we directly hit a target actor with BelugaDisrupted, affect ONLY that actor!
+			if (target.Type == TargetType.Actor && target.Actor != firedBy && !target.Actor.IsDead && target.Actor.IsInWorld && IsValidAgainst(target.Actor, firedBy))
+			{
+				var direct = target.Actor.TraitOrDefault<BelugaDisrupted>();
+				if (direct != null)
+				{
+					direct.ApplyHit();
+					return;
+				}
+			}
+
+			var world = firedBy.World;
+			var pos = target.Type != TargetType.Invalid ? target.CenterPosition : firedBy.CenterPosition;
+
+			var victims = world.FindActorsOnCircle(pos, Range)
+				.Where(a => a != firedBy && !a.IsDead && a.IsInWorld && IsValidAgainst(a, firedBy))
+				.Select(a => new { Actor = a, Trait = a.TraitOrDefault<BelugaDisrupted>(), DistSq = (a.CenterPosition - pos).HorizontalLengthSquared })
+				.Where(x => x.Trait != null)
+				.OrderBy(x => x.DistSq)
+				.Take(MaxTargets)
+				.ToList();
+
+			foreach (var v in victims)
+				v.Trait.ApplyHit();
+		}
+	}
 }
 
 namespace OpenRA.Mods.Ratc.Widgets.Logic
@@ -586,15 +920,13 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 
 		static bool hasShownOnLaunch;
 
-		const int TicksPerSlide = 225; // ~9 seconds at 40ms UI tick
-
 		static readonly StorySlide[] Slides =
 		{
 			new()
 			{
 				Collection = "storyslides-a",
 				Image = "slide1",
-				Chapter = "ACT I OF VI  //  BETRAYAL IN CANADA",
+				Chapter = "ACT I OF VII  //  BETRAYAL IN CANADA",
 				Headline = "FRAMED BY OTTAWA",
 				Body = "Dr. Archer Evans was a brilliant scientist working on advanced energy and defense research in Canada. When officials deemed his breakthroughs too controversial, the Canadian government moved to silence him—framing him for a crime he never committed."
 			},
@@ -602,7 +934,7 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 			{
 				Collection = "storyslides-a",
 				Image = "slide2",
-				Chapter = "ACT II OF VI  //  PACIFIC EXILE",
+				Chapter = "ACT II OF VII  //  PACIFIC EXILE",
 				Headline = "ESCAPE BY NUCLEAR SUBMARINE",
 				Body = "Refusing to rot in a secret Canadian prison, Dr. Archer hijacked a prototype nuclear submarine and vanished beneath the icy Pacific. Surfacing in Tokyo, he offered his unmatched genius to Japan—vowing to help them prepare for total war."
 			},
@@ -610,40 +942,47 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 			{
 				Collection = "storyslides-a",
 				Image = "slide3",
-				Chapter = "ACT III OF VI  //  GROUND DIVISION",
-				Headline = "INSTRUMENTS OF VENGEANCE",
-				Body = "First came the Japanese Flame Tank—reborn from a banned Canadian geothermal plasma experiment Ottawa tried to bury. Beside it roll Atomic Archer Tanks firing colourful delayed-detonation shells and AA missiles, backed by cybernetic Robot Soldiers."
+				Chapter = "ACT III OF VII  //  BROTHER AGAINST BROTHER",
+				Headline = "GENERAL OWEN TAKES COMMAND",
+				Body = "Furious at the escape, Canada sent the one man relentless enough to hunt Dr. Archer down—his own brother, General Owen. Incredibly muscular, fiercely disciplined, and leading Canada's British-heritage forces, Ice Tanks, Ice Turrets, and Jetpack Enhanced Soldiers, Owen marches to bring Archer back."
 			},
 			new()
 			{
 				Collection = "storyslides-a",
 				Image = "slide4",
-				Chapter = "ACT IV OF VI  //  IMPERIAL AIR CORPS",
+				Chapter = "ACT IV OF VII  //  GROUND DIVISION",
+				Headline = "INSTRUMENTS OF VENGEANCE",
+				Body = "First came the Japanese Flame Tank—reborn from a banned Canadian geothermal plasma experiment Ottawa tried to bury. Beside it roll Atomic Archer Tanks firing colourful delayed-detonation shells and AA missiles, backed by cybernetic Robot Soldiers."
+			},
+			new()
+			{
+				Collection = "storyslides-b",
+				Image = "slide5",
+				Chapter = "ACT V OF VII  //  IMPERIAL AIR CORPS",
 				Headline = "SKIES OF FIRE",
 				Body = "Above the Pacific theater, Japan deploys an elite new air wing. Agile Zero Fighters and rotary-cannon Gatling Planes dominate the skies, while fast Kamikaze Planes deliver sudden, fiery tactical strikes behind enemy lines."
 			},
 			new()
 			{
 				Collection = "storyslides-b",
-				Image = "slide5",
-				Chapter = "ACT V OF VI  //  ARCHER R&D PROTOTYPES",
+				Image = "slide6",
+				Chapter = "ACT VI OF VII  //  ARCHER R&D PROTOTYPES",
 				Headline = "THE FUTURE OF WAR",
 				Body = "Dr. Archer's newest prototypes now enter combat: futuristic Chrono Ore Trucks that warp straight back to the refinery, modern Drone Trucks launching triple attack swarms, and Healing Battle Flags that mend friendly units in the field."
 			},
 			new()
 			{
 				Collection = "storyslides-b",
-				Image = "slide6",
-				Chapter = "ACT VI OF VI  //  FINAL DIRECTIVE",
+				Image = "slide7",
+				Chapter = "ACT VII OF VII  //  FINAL DIRECTIVE",
 				Headline = "RED ALERT: THE REVENGE OF DR. ARCHER",
-				Body = "Canada rallies its Allied forces across the north while Japan's high-tech war machine stands ready to strike. Commander, take your place at the console—Red Alert: The Revenge of Dr. Archer begins now."
+				Body = "Two brothers. Two high-tech nations on a collision course. General Owen's Canadian forces brace in the north while Dr. Archer's Japanese war machine prepares to strike. Commander—Red Alert: The Revenge of Dr. Archer begins now."
 			}
 		};
 
 		bool isVisible;
-		bool paused;
 		int currentSlide;
-		int tickCounter;
+		ISound storyMusic;
 
 		[ObjectCreator.UseCtor]
 		public StorySlideshowLogic(Widget widget)
@@ -652,6 +991,7 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 			{
 				hasShownOnLaunch = true;
 				isVisible = true;
+				StartStoryMusic();
 			}
 
 			widget.IsVisible = () => isVisible;
@@ -667,9 +1007,8 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 				replayButton.OnClick = () =>
 				{
 					currentSlide = 0;
-					tickCounter = 0;
-					paused = false;
 					isVisible = true;
+					StartStoryMusic();
 				};
 			}
 
@@ -681,6 +1020,10 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 			if (clickArea != null)
 				clickArea.OnMouseUp = _ => NextSlide();
 
+			var textBg = widget.GetOrNull<ColorBlockWidget>("STORY_TEXT_BG");
+			if (textBg != null)
+				textBg.OnMouseUp = _ => NextSlide();
+
 			widget.Get<LabelWidget>("STORY_CHAPTER").GetText = () => Slides[currentSlide].Chapter;
 			widget.Get<LabelWidget>("STORY_HEADLINE").GetText = () => Slides[currentSlide].Headline;
 			widget.Get<LabelWidget>("STORY_BODY").GetText = () => Slides[currentSlide].Body;
@@ -688,15 +1031,11 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 
 			var progress = widget.GetOrNull<ProgressBarWidget>("STORY_PROGRESS");
 			if (progress != null)
-				progress.GetPercentage = () => Math.Clamp(tickCounter * 100 / TicksPerSlide, 0, 100);
+				progress.GetPercentage = () => Math.Clamp((currentSlide + 1) * 100 / Slides.Length, 0, 100);
 
 			var prevBtn = widget.Get<ButtonWidget>("STORY_PREV_BUTTON");
 			prevBtn.IsDisabled = () => currentSlide <= 0;
 			prevBtn.OnClick = PrevSlide;
-
-			var pauseBtn = widget.Get<ButtonWidget>("STORY_PAUSE_BUTTON");
-			pauseBtn.GetText = () => paused ? "Resume" : "Pause";
-			pauseBtn.OnClick = () => paused = !paused;
 
 			var nextBtn = widget.Get<ButtonWidget>("STORY_NEXT_BUTTON");
 			nextBtn.GetText = () => currentSlide >= Slides.Length - 1 ? "Enter Game >" : "Next >";
@@ -708,40 +1047,58 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 			var ticker = widget.Get<LogicTickerWidget>("STORY_TICKER");
 			ticker.OnTick = () =>
 			{
-				if (!isVisible || paused)
+				if (!isVisible)
 					return;
 
-				tickCounter++;
-				if (tickCounter >= TicksPerSlide)
-					NextSlide();
+				if (Game.Sound.MusicPlaying)
+					Game.Sound.PauseMusic();
 			};
 		}
 
 		void PrevSlide()
 		{
 			if (currentSlide > 0)
-			{
 				currentSlide--;
-				tickCounter = 0;
-			}
 		}
 
 		void NextSlide()
 		{
 			if (currentSlide < Slides.Length - 1)
-			{
 				currentSlide++;
-				tickCounter = 0;
-			}
 			else
 				Dismiss();
+		}
+
+		void StartStoryMusic()
+		{
+			StopStoryMusic(false);
+			Game.Sound.PauseMusic();
+			storyMusic = Game.Sound.PlayLooped(SoundType.UI, "story_theme.wav");
+		}
+
+		void StopStoryMusic(bool resumeMenuMusic)
+		{
+			if (storyMusic != null)
+			{
+				Game.Sound.StopSound(storyMusic);
+				storyMusic = null;
+			}
+
+			if (resumeMenuMusic)
+				Game.Sound.PlayMusic();
 		}
 
 		void Dismiss()
 		{
 			isVisible = false;
-			tickCounter = 0;
+			StopStoryMusic(true);
 			Game.RunAfterTick(Ui.ResetTooltips);
+		}
+
+		protected override void Dispose(bool disposing)
+		{
+			StopStoryMusic(false);
+			base.Dispose(disposing);
 		}
 	}
 }

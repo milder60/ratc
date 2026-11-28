@@ -48,6 +48,7 @@ storyslides-b:
 	Regions:
 		slide5: 0, 0, 960, 440
 		slide6: 960, 0, 960, 440
+		slide7: 0, 440, 960, 440
 
 flags:
 	Inherits: ^Glyphs
@@ -71,9 +72,43 @@ sidebar-canada:
 	Regions:
 		radar: 514, 68, 222, 222
 		background-top: 0, 185, 238, 262
-		background-moneybin: 0, 54, 238, 28
-		background-iconbg: 12, 275, 190, 47
+		background-moneybin: 0, 85, 238, 28
+		background-iconbg: 12, 227, 190, 47
 		background-iconrow: 0, 116, 238, 47
 		background-bottom: 0, 166, 238, 8
-		background-supportoverlay: 77, 324, 64, 48
+		background-supportoverlay: 12, 324, 64, 48
+
+sidebar-button-canada:
+	Inherits: sidebar-button-allies
+sidebar-button-canada-hover:
+	Inherits: sidebar-button-allies-hover
+sidebar-button-canada-pressed:
+	Inherits: sidebar-button-allies-pressed
+sidebar-button-canada-highlighted:
+	Inherits: sidebar-button-allies-highlighted
+sidebar-button-canada-highlighted-hover:
+	Inherits: sidebar-button-allies-highlighted-hover
+sidebar-button-canada-highlighted-pressed:
+	Inherits: sidebar-button-allies-highlighted-pressed
+sidebar-button-canada-disabled:
+	Inherits: sidebar-button-allies-disabled
+sidebar-button-canada-highlighted-disabled:
+	Inherits: sidebar-button-allies-highlighted-disabled
+
+command-button-canada:
+	Inherits: command-button-allies
+command-button-canada-hover:
+	Inherits: command-button-allies-hover
+command-button-canada-pressed:
+	Inherits: command-button-allies-pressed
+command-button-canada-highlighted:
+	Inherits: command-button-allies-highlighted
+command-button-canada-highlighted-hover:
+	Inherits: command-button-allies-highlighted-hover
+command-button-canada-highlighted-pressed:
+	Inherits: command-button-allies-highlighted-pressed
+command-button-canada-disabled:
+	Inherits: command-button-allies-disabled
+command-button-canada-highlighted-disabled:
+	Inherits: command-button-allies-highlighted-disabled
 

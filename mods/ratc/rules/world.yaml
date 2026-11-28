@@ -102,63 +102,66 @@
         Side: Allies
         Selectable: False
     Faction@1:
-        Name: England
+        Name: UK
         InternalName: england
         Side: Allies
-        Description: England: Counterintelligence\nSpecial Unit: British Spy\nSpecial Unit: Mobile Gap Generator
+        Description: UK: Counterintelligence\nSpecial Unit: British Spy\nSpecial Unit: Mobile Gap Generator
     Faction@2:
         Name: France
         InternalName: france
         Side: Allies
+        Selectable: False
         Description: France: Deception\nSpecial Ability: Can build fake structures\nSpecial Unit: Phase Transport
     Faction@3:
         Name: Germany
         InternalName: germany
-        Side: Allies
+        Side: Axis
         Description: Germany: Technology\nSpecial Ability: Advanced Chronoshift\nSpecial Unit: Chrono Tank
     Faction@4:
         Name: Soviet
         InternalName: soviet
-        Side: Soviet
+        Side: Axis
         Selectable: False
     Faction@5:
         Name: Russia
         InternalName: russia
-        Side: Soviet
+        Side: Axis
+        Selectable: False
         Description: Russia: Tesla Weapons\nSpecial Unit: Tesla Tank\nSpecial Unit: Shock Trooper
     Faction@6:
         Name: Ukraine
         InternalName: ukraine
-        Side: Soviet
+        Side: Axis
+        Selectable: False
         Description: Ukraine: Demolitions\nSpecial Ability: Parabombs\nSpecial Unit: Demolition Truck
     Faction@japan:
         Name: Japan
         InternalName: japan
-        Side: Soviet
-        Description: Japan: High-Tech Warfare led by Dr. Archer\nHero Unit: Dr. Archer (Stealth Commando)\nSpecial Units: Robot Soldier, Drone Truck, Chrono Ore Truck, Healing Flag, Atomic Tank, Zero Fighter, Kamikaze Plane
+        Side: Axis
+        Description: Japan: High-Tech Warfare led by Dr. Archer\nHero Unit: Dr. Archer (Stealth Commando)\nSpecial Units: Robot Soldier, Shogun Mech, Atomic Tank, Flame Tank, Drone Truck, Chrono Ore Truck, Zero Fighter, Kamikaze, Helios Spire, Beluga Disruptor, Kuroshio Sub, Yamato Dreadnought
     Faction@canada:
         Name: Canada
         InternalName: canada
         Side: Allies
-        Description: Canada: Northern Allied Coalition\nFramed Dr. Archer and drove him into exile—now bracing for his revenge!
+        Description: Canada: Cryo & Arctic Northern Task Force\nHero Unit: General Owen (Dr. Archer's Brother)\nSpecial Units: Ice Tank, Kodiak Shatter Tank, Arctic Snowmobile, Armored Ore Rig, Battle Polar Bear, Mountie Sniper, Enhanced Soldier, Avro Arrow, Blizzard Chopper, Ice Turret, Aurora Prism Tower, Icebreaker Battleship
     Faction@random:
         Name: Any
         InternalName: Random
-        RandomFactionMembers: RandomAllies, RandomSoviet
+        RandomFactionMembers: RandomAllies, RandomAxis
         Side: Random
         Description: Random Country\nA random country will be chosen when the game starts.
     Faction@randomallies:
         Name: Allies
         InternalName: RandomAllies
-        RandomFactionMembers: england, france, germany, canada
+        RandomFactionMembers: england, canada
         Side: Random
-        Description: Random Allied Country\nA random Allied country will be chosen when the game starts.
+        Description: Random Allied Country\nUK or Canada will be chosen when the game starts.
     Faction@randomsoviet:
-        Name: Soviet
-        InternalName: RandomSoviet
-        RandomFactionMembers: russia, ukraine, japan
+        Name: Axis
+        InternalName: RandomAxis
+        RandomFactionMembers: germany, japan
         Side: Random
-        Description: Random Soviet Country\nA random Soviet country will be chosen when the game starts.
+        Description: Random Axis Country\nGermany or Japan will be chosen when the game starts.
     PaletteFromFile@chrometd:
         Name: chrometd
         Filename: temperattd.pal
@@ -256,9 +259,17 @@ World:
     StartingUnits@lightallies:
         Class: light
         ClassName: options-starting-units.light-support
-        Factions: allies, england, france, germany, canada
+        Factions: allies, england, france, germany
         BaseActor: mcv
         SupportActors: e1,e1,e1,e3,e3,jeep,1tnk
+        InnerSupportRadius: 3
+        OuterSupportRadius: 5
+    StartingUnits@lightcanada:
+        Class: light
+        ClassName: options-starting-units.light-support
+        Factions: canada
+        BaseActor: mcv
+        SupportActors: e1,e1,e1,e3,e3,snowmobile,1tnk
         InnerSupportRadius: 3
         OuterSupportRadius: 5
     StartingUnits@lightsoviet:
@@ -280,9 +291,17 @@ World:
     StartingUnits@heavyallies:
         Class: heavy
         ClassName: options-starting-units.heavy-support
-        Factions: allies, england, france, germany, canada
+        Factions: allies, england, france, germany
         BaseActor: mcv
         SupportActors: e1,e1,e1,e3,e3,jeep,1tnk,2tnk,2tnk,2tnk
+        InnerSupportRadius: 3
+        OuterSupportRadius: 5
+    StartingUnits@heavycanada:
+        Class: heavy
+        ClassName: options-starting-units.heavy-support
+        Factions: canada
+        BaseActor: mcv
+        SupportActors: e1,e1,e1,e3,e3,snowmobile,1tnk,icetank,2tnk,2tnk
         InnerSupportRadius: 3
         OuterSupportRadius: 5
     StartingUnits@heavysoviet:

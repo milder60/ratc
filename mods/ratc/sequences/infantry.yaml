@@ -208,3 +208,79 @@ robotarcher:
 		ZOffset: -511
 	icon:
 		Filename: robotarcher_icon.shp
+
+generalowen:
+	Inherits: archer
+	Defaults:
+		Filename: owen.shp
+	icon:
+		Filename: owen_icon.shp
+
+mountie:
+	Inherits: archer
+	Defaults:
+		Filename: mountie.shp
+	icon:
+		Filename: mountie_icon.shp
+
+polarbear:
+	Defaults:
+		Filename: polarbear.shp
+	stand:
+		Facings: 8
+	walk:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Tick: 85
+	run:
+		Start: 56
+		Length: 6
+		Facings: 8
+		Tick: 70
+	attack:
+		Start: 104
+		Length: 5
+		Facings: 8
+		Tick: 75
+	idle1:
+		Start: 0
+		Length: 1
+		Tick: 120
+	idle2:
+		Start: 0
+		Length: 1
+		Tick: 120
+	die1:
+		Start: 144
+		Length: 8
+		Tick: 80
+	die2:
+		Start: 144
+		Length: 8
+		Tick: 80
+	die3:
+		Start: 144
+		Length: 8
+		Tick: 80
+	die4:
+		Start: 144
+		Length: 8
+		Tick: 80
+	die5:
+		Start: 144
+		Length: 8
+		Tick: 80
+	die6:
+		Filename: electdog.shp
+		Length: *
+		Tick: 80
+	die-crushed:
+		Filename: corpse1.tem
+		TilesetFilenames:
+			SNOW: corpse1.sno
+		Length: 6
+		Tick: 1600
+		ZOffset: -511
+	icon:
+		Filename: polarbear_icon.shp
