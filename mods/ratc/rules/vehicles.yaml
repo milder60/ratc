@@ -1,17 +1,37 @@
+FTRK:
+	Buildable:
+		Prerequisites: ~vehicles.soviet, ~techlevel.low, ~!structures.japan
+
+1TNK:
+	Buildable:
+		Prerequisites: ~vehicles.allies, ~techlevel.low, ~!structures.japan
+
+3TNK:
+	Buildable:
+		Prerequisites: fix, ~vehicles.soviet, ~techlevel.medium, ~!structures.japan
+
+4TNK:
+	Buildable:
+		Prerequisites: fix, stek, ~vehicles.soviet, ~techlevel.high, ~!structures.japan
+
 ^BaseHeavyTank:
 	Inherits: 3TNK
 
 jflametank:
 	Inherits: ^BaseHeavyTank
 	Valued:
-		Cost: 1000
+		Cost: 1200
 	Tooltip:
-		Name: Japanese Flame Tank created by the famous Dr. Archer Evans
+		Name: Japanese Flame Tank
+	Health:
+		HP: 66000
+	Mobile:
+		Speed: 66
 	Buildable:
 		Queue: Vehicle
 		BuildPaletteOrder: 40
 		Prerequisites: ~vehicles.soviet
-		Description: This is a Japanese Flame Tank
+		Description: Born from a banned Canadian geothermal plasma experiment\nthat Ottawa tried to bury. Dr. Archer perfected it in Japan\nas a twin-nozzle thermal siege tank.\n  Strong vs Infantry, Buildings\n  Weak vs Heavy Tanks, Aircraft
 	Armament:
 		Weapon: flameshower
 		Recoil: 0
@@ -27,20 +47,20 @@ scouttank:
 		Queue: Vehicle
 		BuildPaletteOrder: 120
 		Prerequisites: ~techlevel.low, ~vehicles.soviet
-		Description: Fast tank, good for scouting.\n  Strong vs Light armor\n  Weak vs Infantry, Tanks, Aircraft\n  Created by the famous Dr. Evans
+		Description: Fast tank, good for scouting.\n  Strong vs Light armor\n  Weak vs Infantry, Tanks, Aircraft\n  Created by the famous Dr. Archer Evans
 	Valued:
-		Cost: 800
+		Cost: 750
 	Tooltip:
 		Name: Scout Tank
 		GenericName: Tank
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 26560
+		HP: 28600
 	Armor:
 		Type: Heavy
 	Mobile:
-		Speed: 145
+		Speed: 125
 	RevealsShroud:
 		MinRange: 4c0
 		Range: 5c0
@@ -50,7 +70,7 @@ scouttank:
 	Turreted:
 		TurnSpeed: 36
 	Armament:
-		Weapon: 25mm
+		Weapon: Scout25mm
 		Recoil: 90
 		RecoilRecovery: 25
 		LocalOffset: 768,0,90
@@ -64,7 +84,6 @@ scouttank:
 		Types: Veterancy
 		Prerequisites: vehicles.upgraded
 
-
 ^BaseMammothTank:
 	Inherits: 4TNK
 
@@ -74,20 +93,20 @@ jarchertank:
 		Queue: Vehicle
 		BuildPaletteOrder: 320
 		Prerequisites: fix, stek, ~vehicles.soviet, ~techlevel.high
-		Description: Atomic Tank created by famous scientist Dr. Archer Evans
+		Description: Heavy Atomic Tank engineered by Dr. Archer Evans.\nFires colourful plasma-atomic shells that detonate 1.5s\nafter impact, plus shoulder missiles to defend against air.\n  Strong vs Vehicles, Buildings, Aircraft\n  Weak vs Nothing
 	Valued:
-		Cost: 2000
+		Cost: 2200
 	Tooltip:
-		Name: Atomic Archer Tank created by the famous Dr. Archer Evans
+		Name: Atomic Archer Tank
 		GenericName: Tank
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 90000
+		HP: 99000
 	Armor:
 		Type: Heavy
 	Mobile:
-		Speed: 47
+		Speed: 48
 		Locomotor: heavytracked
 	RevealsShroud:
 		MinRange: 4c0
@@ -98,14 +117,14 @@ jarchertank:
 	Turreted:
 		TurnSpeed: 8
 	Armament@PRIMARY:
-		Weapon: Atomic120mm
+		Weapon: AtomicDelayedShell
 		LocalOffset: 900,180,340, 900,-180,340
 		Recoil: 171
 		RecoilRecovery: 30
 		MuzzleSequence: muzzle
 	Armament@SECONDARY:
 		Name: secondary
-		Weapon: MammothTusk
+		Weapon: AtomicAAMissile
 		LocalOffset: -85,384,340, -85,-384,340
 		LocalYaw: -100,100
 		Recoil: 43
@@ -128,5 +147,75 @@ jarchertank:
 		Types: Veterancy
 		Prerequisites: vehicles.upgraded
 
+TELEHARV:
+	Inherits: HARV
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 115
+		Prerequisites: proc, stek, ~vehicles.japan, ~techlevel.high
+		Description: Futuristic Japanese chrono hover-harvester engineered by\nDr. Archer. Automatically teleports back to the Ore Refinery\nonce full of Ore or Gems.\n  Unarmed
+	Valued:
+		Cost: 1450
+	Tooltip:
+		Name: Chrono Ore Truck
+		GenericName: Harvester
+	Health:
+		HP: 66000
+	Harvester:
+		Capacity: 22
+	Mobile:
+		Speed: 79
+		Locomotor: heavywheeled
+	-WithHarvestAnimation:
+	-WithDockingAnimation:
+	ChronoResourceDelivery:
+		CheckTeleportDelay: 5
+		WarpSound: chrotnk1.aud
 
-
+DRONETRUCK:
+	Inherits: ^Vehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 335
+		Prerequisites: stek, ~vehicles.japan, ~techlevel.high
+		Description: Modern autonomous drone carrier engineered by Dr. Archer.\nLaunches 3 attack drones that strike targets and\nautomatically return to the truck to reload.\n  Strong vs Infantry, Light armor, Buildings\n  Weak vs Anti-Air, Heavy Tanks
+	Valued:
+		Cost: 1650
+	Tooltip:
+		Name: Drone Truck
+		GenericName: Vehicle
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 44000
+	Armor:
+		Type: Light
+	Mobile:
+		Speed: 84
+		Locomotor: heavywheeled
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 7c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	AttackOmni:
+	Armament:
+		Weapon: DroneCarrierLauncher
+	DroneCarrierMaster:
+		Actors: jdrone, jdrone, jdrone
+		RearmTicks: 40
+		RespawnTicks: 225
+		MaxSlaveDistance: 20c0
+		LaunchOffset: 0,0,512
+		LaunchSound: missile1.aud
+	RenderRangeCircle:
+	ProducibleWithLevel:
+		Prerequisites: vehicles.upgraded
+	Selectable:
+		DecorationBounds: 1536, 1536
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: vehicles.upgraded

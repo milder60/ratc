@@ -6,8 +6,8 @@ flamethrower:
 
 flameshower:
 	Inherits: ^FireWeapon
-	ReloadDelay: 50
-	Burst: 15
+	ReloadDelay: 48
+	Burst: 16
 	BurstDelays: 1
 	Report: flamer2.aud
 	Projectile: Bullet
@@ -15,30 +15,81 @@ flameshower:
 		TrailImage: fb4
 		Image: fb3
 		LaunchAngle: 62
-		Inaccuracy: 853
+		Inaccuracy: 768
 	Warhead@1Dam: SpreadDamage
-		Spread: 401
-		Damage: 1200
+		Spread: 384
+		Damage: 1150
 		Versus:
-			None: 70
-			Wood: 80
-			Tree: 80
-			Light: 40
-			Heavy: 25
-			Concrete: 10
+			None: 100
+			Wood: 95
+			Tree: 95
+			Light: 55
+			Heavy: 35
+			Concrete: 22
 	Warhead@3Eff: CreateEffect
 		Explosions: small_napalm
 
-Atomic120mm:
-	Inherits: ^Cannon
-	ReloadDelay: 90
-	Burst: 3
-	InvalidTargets: Air, Infantry
+Scout25mm:
+	Inherits: 25mm
 	Warhead@1Dam: SpreadDamage
-		Damage: 6000
+		Damage: 2750
+
+AtomicDelayedShell:
+	Inherits: ^Cannon
+	ReloadDelay: 85
+	Range: 5c512
+	Burst: 4
+	BurstDelays: 4
+	Report: cannon1.aud
+	InvalidTargets: Air
+	Projectile: Bullet
+		Speed: 560
+		Image: atomicshell
+		TrailImage: atomicshell
+		TrailInterval: 2
+		LaunchAngle: 52
+		Inaccuracy: 580
+	-Warhead@1Dam:
+	-Warhead@2Smu:
+	-Warhead@3Eff:
+	-Warhead@4EffWater:
+	Warhead@1Pulse: CreateEffect
+		Explosions: atomic_pulse
+		ImpactActors: false
+	Warhead@2Dam: SpreadDamage
+		Delay: 30
+		Spread: 640
+		Damage: 4200
+		Falloff: 100, 65, 35, 0
+		ValidTargets: GroundActor, WaterActor, Trees
 		Versus:
+			None: 95
+			Wood: 95
+			Light: 100
 			Heavy: 115
+			Concrete: 90
 		InvalidTargets: Air
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@3Eff: CreateEffect
+		Delay: 30
+		Explosions: atomic_burst
+		ImpactSounds: kaboom22.aud
+		ImpactActors: false
+	Warhead@4Smu: LeaveSmudge
+		Delay: 30
+		SmudgeType: Crater
+		InvalidTargets: Vehicle, Structure, Wall, Husk, Trees
+
+AtomicAAMissile:
+	Inherits: RedEye
+	ReloadDelay: 55
+	Range: 7c512
+	Burst: 2
+	BurstDelays: 5
+	ValidTargets: Air, AirborneActor
+	Warhead@1Dam: SpreadDamage
+		Damage: 3600
+		ValidTargets: Air, AirborneActor
 
 ChemsprayTD:
 	Inherits: ^FireWeapon
@@ -72,10 +123,25 @@ ChemsprayTD:
 AAChainGun:
 	Inherits: ^AACannon
 	ReloadDelay: 4
-	Range: 9c512
+	Range: 10c512
 	Report: gun13.aud
 	Warhead@1Dam: SpreadDamage
-		Damage: 1200
+		Damage: 1350
+
+GatlingPlaneGun:
+	Inherits: ChainGun.Yak
+	ReloadDelay: 3
+	Range: 5c0
+	MinRange: 2c512
+	Warhead@1Dam: SpreadDamage
+		Damage: 4400
+
+MiniMaverick:
+	Inherits: Maverick
+	ReloadDelay: 40
+	Burst: 2
+	Warhead@1Dam: SpreadDamage
+		Damage: 4000
 
 ZeroCannon:
 	Inherits: ^HeavyMG
@@ -88,14 +154,14 @@ ZeroCannon:
 		Blockable: false
 	Warhead@1Dam: SpreadDamage
 		Spread: 128
-		Damage: 3800
+		Damage: 3400
 		ValidTargets: GroundActor, WaterActor, Air, AirborneActor
 		Versus:
 			None: 100
-			Wood: 55
-			Light: 75
-			Heavy: 30
-			Concrete: 25
+			Wood: 60
+			Light: 85
+			Heavy: 35
+			Concrete: 28
 		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
 
 ZeroMG:
@@ -112,12 +178,159 @@ ZeroMG:
 		Damage: 1800
 		ValidTargets: GroundActor, WaterActor, Air, AirborneActor
 		Versus:
-			None: 130
-			Wood: 40
-			Light: 65
-			Heavy: 15
-			Concrete: 15
+			None: 125
+			Wood: 45
+			Light: 75
+			Heavy: 20
+			Concrete: 16
 		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
+
+KamikazeDetonate:
+	ReloadDelay: 1
+	Range: 1c768
+	ValidTargets: GroundActor, WaterActor, AirborneActor
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: TargetDamage
+		Damage: 1
+		ValidTargets: GroundActor, WaterActor, AirborneActor
+
+KamikazeBlast:
+	ValidTargets: Ground, GroundActor, Trees, Water, WaterActor, Underwater, Air, AirborneActor
+	Warhead@1Dam_impact: SpreadDamage
+		Spread: 1c0
+		Damage: 15000
+		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		ValidTargets: GroundActor, Trees, WaterActor, Underwater, AirborneActor
+		Versus:
+			Wood: 30
+			Concrete: 30
+		AffectsParent: true
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@2Res_impact: DestroyResource
+		Size: 1
+	Warhead@3Eff_impact: CreateEffect
+		Explosions: nuke
+		ImpactSounds: kaboom1.aud
+		ImpactActors: false
+	Warhead@4Dam_wave1: SpreadDamage
+		Spread: 2c0
+		Damage: 6000
+		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		Delay: 5
+		ValidTargets: GroundActor, Trees, WaterActor, Underwater, AirborneActor
+		Versus:
+			Wood: 50
+			Concrete: 30
+		AffectsParent: true
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@5Eff_wave1: CreateEffect
+		Explosions: large_explosion
+		ImpactSounds: kaboom22.aud
+		Delay: 5
+		ImpactActors: false
+	Warhead@6Dam_wave2: SpreadDamage
+		Spread: 3c0
+		Damage: 6000
+		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		Delay: 10
+		ValidTargets: GroundActor, Trees, WaterActor, Underwater, AirborneActor
+		Versus:
+			Wood: 50
+			Tree: 200
+			Concrete: 25
+		AffectsParent: true
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@7Dam_wave3: SpreadDamage
+		Spread: 4c0
+		Damage: 6000
+		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		Delay: 15
+		ValidTargets: GroundActor, Trees, WaterActor, Underwater
+		Versus:
+			Tree: 300
+			Concrete: 25
+		AffectsParent: true
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@8Smu: LeaveSmudge
+		SmudgeType: Crater
+		ValidTargets: Ground, Infantry
+		Size: 2
+	Warhead@9Shake: ShakeScreen
+		Duration: 18
+		Intensity: 5
+		Multiplier: 1,1
+
+RobotLaser:
+	ReloadDelay: 18
+	Range: 6c0
+	Report: robotlaser.wav
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: LaserZap
+		Width: 28
+		Duration: 6
+		Color: FF2020
+		SecondaryBeam: true
+		SecondaryBeamWidth: 58
+		SecondaryBeamColor: FF000085
+		HitAnim: explosion
+		HitAnimSequence: piffs
+		ZOffset: 2047
+	Warhead@1Dam: SpreadDamage
+		Spread: 64
+		Damage: 2200
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 130
+			Wood: 80
+			Light: 95
+			Heavy: 55
+			Concrete: 45
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath
+
+RobotAAMissile:
+	Inherits: RedEye
+	ReloadDelay: 75
+	Range: 8c0
+	Warhead@1Dam: SpreadDamage
+		Damage: 3500
+
+FlagHeal:
+	ReloadDelay: 80
+	Range: 7c512
+	Report: heal2.aud
+	ValidTargets: Heal, Repair
+	Projectile: LaserZap
+		Width: 18
+		Duration: 8
+		Color: 66FF99
+		SecondaryBeam: true
+		SecondaryBeamWidth: 40
+		SecondaryBeamColor: 00FF4455
+		ZOffset: 2047
+	Warhead@1Dam: TargetDamage
+		Damage: -4000
+		ValidRelationships: Ally
+		ValidTargets: Heal, Repair
+		DebugOverlayColor: 00FF00
+
+DroneCarrierLauncher:
+	ReloadDelay: 15
+	Range: 11c0
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: TargetDamage
+		Damage: 0
+		ValidTargets: GroundActor, WaterActor
+
+DroneGun:
+	Inherits: ChainGun.Yak
+	ReloadDelay: 3
+	Range: 5c0
+	MinRange: 2c0
+	Warhead@1Dam: SpreadDamage
+		Damage: 4400
 
 
 

@@ -13,7 +13,7 @@ FACT:
 		Prerequisites: ~disabled
 		Description: Produces structures.
 	ProvidesPrerequisite@allies:
-		Factions: allies, england, france, germany
+		Factions: allies, england, france, germany, canada
 		Prerequisite: structures.allies
 	ProvidesPrerequisite@alliesvanilla:
 		Factions: allies
@@ -27,8 +27,11 @@ FACT:
 	ProvidesPrerequisite@germany:
 		Factions: germany
 		Prerequisite: structures.germany
+	ProvidesPrerequisite@canada:
+		Factions: canada
+		Prerequisite: structures.canada
 	ProvidesPrerequisite@soviet:
-		Factions: soviet, russia, ukraine, japan, italy
+		Factions: soviet, russia, ukraine, japan
 		Prerequisite: structures.soviet
 	ProvidesPrerequisite@sovietvanilla:
 		Factions: soviet
@@ -39,9 +42,6 @@ FACT:
 	ProvidesPrerequisite@japan:
 		Factions: japan
 		Prerequisite: structures.japan
-	ProvidesPrerequisite@italy:
-		Factions: italy
-		Prerequisite: structures.italy
 	ProvidesPrerequisite@ukraine:
 		Factions: ukraine
 		Prerequisite: structures.ukraine
@@ -136,9 +136,49 @@ gatlingaagun:
 		LocalOffset: 520,0,450
 		MuzzleSequence: muzzle
 
+HEALFLAG:
+	Inherits: ^Defense
+	Buildable:
+		Queue: Defense
+		BuildPaletteOrder: 55
+		Prerequisites: barr, ~structures.japan, ~techlevel.low
+		Description: Plantable Japanese medical battle standard.\nHeals nearby friendly units one by one at Medic speed\nwithin a SAM-sized radius.
+	Valued:
+		Cost: 500
+	Tooltip:
+		Name: Healing Flag
+	Building:
+		Footprint: x
+		Dimensions: 1,1
+	Health:
+		HP: 25000
+	Armor:
+		Type: Wood
+	Power:
+		Amount: 0
+	RevealsShroud:
+		MinRange: 6c0
+		Range: 8c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 6c0
+	AttackOmni:
+		PauseOnCondition: build-incomplete
+	Armament:
+		Weapon: FlagHeal
+		LocalOffset: 0,0,768
+		Cursor: heal
+		OutsideRangeCursor: heal
+		TargetRelationships: Ally
+		ForceTargetRelationships: None
+	AutoTarget:
+	AutoTargetPriority@DEFAULT:
+		ValidTargets: Heal, Repair
+	-SpawnActorsOnSell:
+
 AFLD:
 	ProvidesPrerequisite@soviet:
-		Factions: soviet, russia, ukraine, japan, italy
+		Factions: soviet, russia, ukraine, japan
 		Prerequisite: aircraft.soviet
 	ProvidesPrerequisite@japan:
 		Factions: japan
@@ -148,8 +188,14 @@ AFLD:
 		Prerequisite: aircraft.japan
 
 WEAP:
+	ProvidesPrerequisite@allies:
+		Factions: allies, england, france, germany, canada
+		Prerequisite: vehicles.allies
+	ProvidesPrerequisite@canada:
+		Factions: canada
+		Prerequisite: vehicles.canada
 	ProvidesPrerequisite@soviet:
-		Factions: soviet, russia, ukraine, japan, italy
+		Factions: soviet, russia, ukraine, japan
 		Prerequisite: vehicles.soviet
 	ProvidesPrerequisite@japan:
 		Factions: japan
@@ -158,9 +204,33 @@ WEAP:
 		RequiresPrerequisites: structures.japan
 		Prerequisite: vehicles.japan
 
+TENT:
+	ProvidesPrerequisite@allies:
+		Factions: allies, england, france, germany, canada
+		Prerequisite: infantry.allies
+	ProvidesPrerequisite@canada:
+		Factions: canada
+		Prerequisite: infantry.canada
+
+HPAD:
+	ProvidesPrerequisite@allies:
+		Factions: allies, england, france, germany, canada
+		Prerequisite: aircraft.allies
+	ProvidesPrerequisite@canada:
+		Factions: canada
+		Prerequisite: aircraft.canada
+
+SYRD:
+	ProvidesPrerequisite@allies:
+		Factions: allies, england, france, germany, canada
+		Prerequisite: ships.allies
+	ProvidesPrerequisite@canada:
+		Factions: canada
+		Prerequisite: ships.canada
+
 BARR:
 	ProvidesPrerequisite@soviet:
-		Factions: soviet, russia, ukraine, japan, italy
+		Factions: soviet, russia, ukraine, japan
 		Prerequisite: infantry.soviet
 	ProvidesPrerequisite@japan:
 		Factions: japan
@@ -171,7 +241,7 @@ BARR:
 
 SPEN:
 	ProvidesPrerequisite@soviet:
-		Factions: soviet, russia, ukraine, japan, italy
+		Factions: soviet, russia, ukraine, japan
 		Prerequisite: ships.soviet
 	ProvidesPrerequisite@japan:
 		Factions: japan

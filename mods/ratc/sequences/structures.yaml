@@ -30,6 +30,19 @@ gatlingaagun:
 	icon:
 		Filename: gatlingaa_icon.shp
 
+healflag:
+	idle:
+		Filename: healflag.shp
+		Length: 8
+		Tick: 140
+		Offset: 0,-8
+	make:
+		Filename: healflagmake.shp
+		Length: *
+		Offset: 0,-8
+	icon:
+		Filename: healflag_icon.shp
+
 
 #newairfield:
 #	Defaults:

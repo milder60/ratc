@@ -1,9 +1,9 @@
 Metadata:
-    Title: Red Alert Japan and Italy
+    Title: Red Alert: The Revenge of Dr. Archer
     Version: release-20231010
     Website: https://www.openra.net
     WebIcon32: https://www.openra.net/images/icons/ra_32x32.png
-    WindowTitle: OpenRA - Red Alert
+    WindowTitle: OpenRA - Red Alert: The Revenge of Dr. Archer
 
 PackageFormats: Mix
 
@@ -103,6 +103,7 @@ Chrome:
 Assemblies:
     ^BinDir|OpenRA.Mods.Common.dll
     ^BinDir|OpenRA.Mods.Cnc.dll
+    ratc|OpenRA.Mods.Ratc.dll
 
 ChromeLayout:
     common|chrome/ingame.yaml
@@ -123,7 +124,7 @@ ChromeLayout:
     common|chrome/ingame-debug-hpf.yaml
     common|chrome/ingame-debuginfo.yaml
     common|chrome/ingame-infochat.yaml
-    common|chrome/mainmenu.yaml
+    ratc|chrome/mainmenu.yaml
     common|chrome/mainmenu-prompts.yaml
     common|chrome/settings.yaml
     common|chrome/settings-display.yaml
@@ -198,7 +199,7 @@ LoadScreen: LogoStripeLoadScreen
     Image: ratc|uibits/loadscreen.png
     Image2x: ratc|uibits/loadscreen-2x.png
     Image3x: ratc|uibits/loadscreen-3x.png
-    Text: Filling Crates..., Charging Capacitors..., Reticulating Splines..., Planting Trees..., Building Bridges..., Aging Empires..., Compiling EVA..., Constructing Pylons..., Activating Skynet..., Splitting Atoms...
+    Text: Consulting Dr. Archer..., Calibrating Stealth Suit..., Fueling Zero Fighters..., Arming Kamikaze Planes..., Charging Capacitors..., Reticulating Splines..., Compiling EVA..., Splitting Atoms...
 
 ServerTraits:
     LobbyCommands

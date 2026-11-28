@@ -93,7 +93,10 @@ n5:
 		Length: 18
 		Tick: 80
 	die6:
-		Filename: electro.shp
+		Filename: electro.tem
+		TilesetFilenames:
+			SNOW: electro.sno
+		Frames: 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
 		Length: *
 		Tick: 80
 	die7:

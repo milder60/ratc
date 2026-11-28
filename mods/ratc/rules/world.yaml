@@ -135,12 +135,12 @@
         Name: Japan
         InternalName: japan
         Side: Soviet
-        Description: Japan rules the world\nSpecial Unit: Japanese Tank\nSpecial Unit: Japanese Sp
-    Faction@italy:
-        Name: Italy
-        InternalName: italy
-        Side: Soviet
-        Description: Italy never backs down\nSpecial Unit: Pizza Tank\nSpecial Unit: Pasta Sp
+        Description: Japan: High-Tech Warfare led by Dr. Archer\nHero Unit: Dr. Archer (Stealth Commando)\nSpecial Units: Robot Soldier, Drone Truck, Chrono Ore Truck, Healing Flag, Atomic Tank, Zero Fighter, Kamikaze Plane
+    Faction@canada:
+        Name: Canada
+        InternalName: canada
+        Side: Allies
+        Description: Canada: Northern Allied Coalition\nFramed Dr. Archer and drove him into exile—now bracing for his revenge!
     Faction@random:
         Name: Any
         InternalName: Random
@@ -150,13 +150,13 @@
     Faction@randomallies:
         Name: Allies
         InternalName: RandomAllies
-        RandomFactionMembers: england, france, germany
+        RandomFactionMembers: england, france, germany, canada
         Side: Random
         Description: Random Allied Country\nA random Allied country will be chosen when the game starts.
     Faction@randomsoviet:
         Name: Soviet
         InternalName: RandomSoviet
-        RandomFactionMembers: russia, ukraine, japan, italy
+        RandomFactionMembers: russia, ukraine, japan
         Side: Random
         Description: Random Soviet Country\nA random Soviet country will be chosen when the game starts.
     PaletteFromFile@chrometd:
@@ -251,12 +251,12 @@ World:
     StartingUnits@mcvonly:
         Class: none
         ClassName: options-starting-units.mcv-only
-        Factions: allies, england, france, germany, soviet, russia, ukraine, japan, italy
+        Factions: allies, england, france, germany, canada, soviet, russia, ukraine, japan
         BaseActor: mcv
     StartingUnits@lightallies:
         Class: light
         ClassName: options-starting-units.light-support
-        Factions: allies, england, france, germany
+        Factions: allies, england, france, germany, canada
         BaseActor: mcv
         SupportActors: e1,e1,e1,e3,e3,jeep,1tnk
         InnerSupportRadius: 3
@@ -264,15 +264,23 @@ World:
     StartingUnits@lightsoviet:
         Class: light
         ClassName: options-starting-units.light-support
-        Factions: soviet, russia, ukraine, japan, italy
+        Factions: soviet, russia, ukraine
         BaseActor: mcv
         SupportActors: e1,e1,e1,e3,e3,apc,ftrk
+        InnerSupportRadius: 3
+        OuterSupportRadius: 5
+    StartingUnits@lightjapan:
+        Class: light
+        ClassName: options-starting-units.light-support
+        Factions: japan
+        BaseActor: mcv
+        SupportActors: e1,e1,e1,e3,e3,apc,scouttank
         InnerSupportRadius: 3
         OuterSupportRadius: 5
     StartingUnits@heavyallies:
         Class: heavy
         ClassName: options-starting-units.heavy-support
-        Factions: allies, england, france, germany
+        Factions: allies, england, france, germany, canada
         BaseActor: mcv
         SupportActors: e1,e1,e1,e3,e3,jeep,1tnk,2tnk,2tnk,2tnk
         InnerSupportRadius: 3
@@ -280,9 +288,17 @@ World:
     StartingUnits@heavysoviet:
         Class: heavy
         ClassName: options-starting-units.heavy-support
-        Factions: soviet, russia, ukraine, japan, italy
+        Factions: soviet, russia, ukraine
         BaseActor: mcv
         SupportActors: e1,e1,e1,e3,e3,apc,ftrk,3tnk,3tnk
+        InnerSupportRadius: 3
+        OuterSupportRadius: 5
+    StartingUnits@heavyjapan:
+        Class: heavy
+        ClassName: options-starting-units.heavy-support
+        Factions: japan
+        BaseActor: mcv
+        SupportActors: e1,e1,e1,e3,e3,apc,scouttank,jflametank,jflametank
         InnerSupportRadius: 3
         OuterSupportRadius: 5
     MapStartingLocations:

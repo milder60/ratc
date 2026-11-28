@@ -6,11 +6,54 @@
 ^Sidebar:
 	Image: uibits/sidebar.png
 
+^LoadScreen:
+	Image: uibits/loadscreen.png
+	Image2x: uibits/loadscreen-2x.png
+	Image3x: uibits/loadscreen-3x.png
+
+logos:
+	Inherits: ^LoadScreen
+	Regions:
+		logo: 0, 0, 256, 256
+
+sidebar-soviet:
+	Inherits: ^Sidebar
+	Regions:
+		radar: 290, 290, 222, 222
+		background-top: 0, 185, 238, 262
+		background-moneybin: 0, 54, 238, 28
+		background-iconbg: 12, 275, 190, 47
+		background-iconrow: 0, 116, 238, 47
+		background-bottom: 0, 166, 238, 8
+		background-supportoverlay: 77, 324, 64, 48
+
+titlescreen:
+	Image: uibits/titlescreen.png
+	Image2x: uibits/titlescreen-2x.png
+	Regions:
+		bg: 0, 0, 1280, 720
+
+storyslides-a:
+	Image: uibits/story_slides_a.png
+	Image2x: uibits/story_slides_a-2x.png
+	Regions:
+		slide1: 0, 0, 960, 440
+		slide2: 960, 0, 960, 440
+		slide3: 0, 440, 960, 440
+		slide4: 960, 440, 960, 440
+
+storyslides-b:
+	Image: uibits/story_slides_b.png
+	Image2x: uibits/story_slides_b-2x.png
+	Regions:
+		slide5: 0, 0, 960, 440
+		slide6: 960, 0, 960, 440
+
 flags:
 	Inherits: ^Glyphs
 	Regions:
 		japan: 226, 129, 30, 15
-		italy: 226, 113, 30, 15
+		canada: 226, 113, 30, 15
 
 sidebar-japan:
 	Inherits: ^Sidebar
@@ -23,7 +66,7 @@ sidebar-japan:
 		background-bottom: 0, 166, 238, 8
 		background-supportoverlay: 77, 324, 64, 48
 
-sidebar-italy:
+sidebar-canada:
 	Inherits: ^Sidebar
 	Regions:
 		radar: 514, 68, 222, 222

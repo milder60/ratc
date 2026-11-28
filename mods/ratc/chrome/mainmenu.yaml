@@ -1,0 +1,419 @@
+Container@MAINMENU:
+	Logic: MainMenuLogic
+	Children:
+		LogicKeyListener@GLOBAL_KEYHANDLER:
+			Logic: MusicHotkeyLogic, ScreenshotHotkeyLogic, MuteHotkeyLogic
+				StopMusicKey: StopMusic
+				PauseMusicKey: PauseMusic
+				PrevMusicKey: PrevMusic
+				NextMusicKey: NextMusic
+				TakeScreenshotKey: TakeScreenshot
+				MuteAudioKey: ToggleMute
+		ColorBlock@TITLE_BACKDROP:
+			Color: 0C0812
+			X: 0
+			Y: 0
+			Width: WINDOW_RIGHT
+			Height: WINDOW_BOTTOM
+		Image@TITLE_ART:
+			X: (WINDOW_RIGHT - 1280) / 2
+			Y: (WINDOW_BOTTOM - 720) / 2
+			ImageCollection: titlescreen
+			ImageName: bg
+		Background@BORDER:
+			Background: mainmenu-border
+			X: 0 - 15
+			Y: 0 - 15
+			Width: WINDOW_RIGHT + 30
+			Height: WINDOW_BOTTOM + 30
+		Image@LOGO:
+			Visible: false
+			X: WINDOW_RIGHT - 296
+			Y: 30
+			ImageCollection: logos
+			ImageName: logo
+		Label@VERSION_LABEL:
+			X: 25
+			Y: WINDOW_BOTTOM - 38
+			Width: 260
+			Height: 25
+			Align: Left
+			Font: Regular
+			Shadow: true
+		Container@MENUS:
+			X: 30
+			Y: 30
+			Width: 200
+			Height: 315
+			Children:
+				Background@MAIN_MENU:
+					Width: PARENT_RIGHT
+					Height: PARENT_BOTTOM
+					Children:
+						Label@MAINMENU_LABEL_TITLE:
+							X: 0
+							Y: 22
+							Width: 200
+							Height: 30
+							Text: Dr. Archer
+							Align: Center
+							Font: Bold
+						Button@SINGLEPLAYER_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Y: 60
+							Width: 140
+							Height: 30
+							Text: Singleplayer
+							Font: Bold
+						Button@MULTIPLAYER_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Y: 100
+							Width: 140
+							Height: 30
+							Text: Multiplayer
+							Font: Bold
+						Button@SETTINGS_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Y: 140
+							Width: 140
+							Height: 30
+							Text: Settings
+							Font: Bold
+						Button@EXTRAS_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Y: 180
+							Width: 140
+							Height: 30
+							Text: Extras
+							Font: Bold
+						Button@CONTENT_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Y: 220
+							Width: 140
+							Height: 30
+							Text: Manage Content
+							Font: Bold
+						Button@QUIT_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Y: 260
+							Width: 140
+							Height: 30
+							Text: Quit
+							Font: Bold
+				Background@SINGLEPLAYER_MENU:
+					Width: PARENT_RIGHT
+					Height: PARENT_BOTTOM
+					Children:
+						Label@SINGLEPLAYER_MENU_TITLE:
+							X: 0
+							Y: 20
+							Width: 200
+							Height: 30
+							Text: Singleplayer
+							Align: Center
+							Font: Bold
+						Button@SKIRMISH_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Y: 60
+							Width: 140
+							Height: 30
+							Text: Skirmish
+							Font: Bold
+						Button@MISSIONS_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Y: 100
+							Width: 140
+							Height: 30
+							Text: Missions
+							Font: Bold
+						Button@LOAD_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Y: 140
+							Width: 140
+							Height: 30
+							Text: Load
+							Font: Bold
+						Button@BACK_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Key: escape
+							Y: 260
+							Width: 140
+							Height: 30
+							Text: Back
+							Font: Bold
+				Background@EXTRAS_MENU:
+					Width: PARENT_RIGHT
+					Height: PARENT_BOTTOM
+					Children:
+						Label@EXTRAS_MENU_TITLE:
+							X: 0
+							Y: 20
+							Width: 200
+							Height: 30
+							Text: Extras
+							Align: Center
+							Font: Bold
+						Button@REPLAYS_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Y: 60
+							Width: 140
+							Height: 30
+							Text: Replays
+							Font: Bold
+						Button@MUSIC_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Y: 100
+							Width: 140
+							Height: 30
+							Text: Music
+							Font: Bold
+						Button@MAP_EDITOR_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Y: 140
+							Width: 140
+							Height: 30
+							Text: Map Editor
+							Font: Bold
+						Button@ASSETBROWSER_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Y: 180
+							Width: 140
+							Height: 30
+							Text: Asset Browser
+							Font: Bold
+						Button@CREDITS_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Y: 220
+							Width: 140
+							Height: 30
+							Text: Credits
+							Font: Bold
+						Button@BACK_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Key: escape
+							Y: 260
+							Width: 140
+							Height: 30
+							Text: Back
+							Font: Bold
+				Background@MAP_EDITOR_MENU:
+					Width: PARENT_RIGHT
+					Height: PARENT_BOTTOM
+					Children:
+						Label@MAP_EDITOR_MENU_TITLE:
+							X: 0
+							Y: 20
+							Width: 200
+							Height: 30
+							Text: Map Editor
+							Align: Center
+							Font: Bold
+						Button@NEW_MAP_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Y: 60
+							Width: 140
+							Height: 30
+							Text: New Map
+							Font: Bold
+						Button@LOAD_MAP_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Y: 100
+							Width: 140
+							Height: 30
+							Text: Load Map
+							Font: Bold
+						Button@BACK_BUTTON:
+							X: PARENT_RIGHT / 2 - WIDTH / 2
+							Key: escape
+							Y: 260
+							Width: 140
+							Height: 30
+							Text: Back
+							Font: Bold
+		Container@PERFORMANCE_INFO:
+			Logic: PerfDebugLogic
+			Children:
+				Label@PERF_TEXT:
+					X: 30
+					Y: WINDOW_BOTTOM - 70
+					Width: 170
+					Height: 40
+					Contrast: true
+				Background@GRAPH_BG:
+					ClickThrough: true
+					Background: dialog4
+					X: WINDOW_RIGHT - 240
+					Y: WINDOW_BOTTOM - 240
+					Width: 210
+					Height: 210
+					Children:
+						PerfGraph@GRAPH:
+							X: 5
+							Y: 5
+							Width: 200
+							Height: 200
+		Background@NEWS_BG:
+			Visible: false
+			X: (WINDOW_RIGHT - WIDTH) / 2
+			Y: 35
+			Width: 430
+			Height: 55
+			Children:
+				DropDownButton@NEWS_BUTTON:
+					Background: newsbutton
+					X: 15
+					Y: 15
+					Width: 400
+					Height: 25
+					Text: Battlefield News
+					Font: Bold
+		Container@UPDATE_NOTICE:
+			Visible: false
+			X: (WINDOW_RIGHT - WIDTH) / 2
+			Y: 95
+			Width: 128
+			Children:
+				Label@A:
+					Width: PARENT_RIGHT
+					Height: 25
+					Align: Center
+					Shadow: true
+					Text: You are running an outdated version of OpenRA.
+				Label@B:
+					Y: 20
+					Width: PARENT_RIGHT
+					Height: 25
+					Align: Center
+					Shadow: true
+					Text: Download the latest version from www.openra.net
+		Container@PLAYER_PROFILE_CONTAINER:
+			X: 30
+			Y: WINDOW_BOTTOM - 90
+		Button@REPLAY_STORY_BUTTON:
+			X: WINDOW_RIGHT - 175
+			Y: WINDOW_BOTTOM - 54
+			Width: 145
+			Height: 30
+			Text: Replay Story
+			Font: Bold
+		Container@STORY_SLIDESHOW:
+			Logic: StorySlideshowLogic
+			Width: WINDOW_RIGHT
+			Height: WINDOW_BOTTOM
+			Children:
+				LogicTicker@STORY_TICKER:
+				ColorBlock@STORY_BACKDROP:
+					Color: 07050CEB
+					X: 0
+					Y: 0
+					Width: WINDOW_RIGHT
+					Height: WINDOW_BOTTOM
+				Background@STORY_CARD:
+					Background: dialog2
+					X: (WINDOW_RIGHT - 1000) / 2
+					Y: (WINDOW_BOTTOM - 688) / 2
+					Width: 1000
+					Height: 688
+					Children:
+						Label@STORY_CHAPTER:
+							X: 22
+							Y: 14
+							Width: 500
+							Height: 20
+							Align: Left
+							Font: Bold
+							TextColor: FF6666
+							Shadow: true
+						Label@STORY_HEADLINE:
+							X: 22
+							Y: 34
+							Width: 820
+							Height: 30
+							Align: Left
+							Font: BigBold
+							TextColor: FFDF88
+							Shadow: true
+						Label@STORY_COUNTER:
+							X: 840
+							Y: 26
+							Width: 138
+							Height: 28
+							Align: Right
+							Font: MediumBold
+							TextColor: 99DDEE
+							Shadow: true
+						Image@STORY_IMAGE:
+							X: 20
+							Y: 72
+							Width: 960
+							Height: 440
+							ImageCollection: storyslides-a
+							ImageName: slide1
+						ColorBlock@STORY_CLICK_AREA:
+							X: 20
+							Y: 72
+							Width: 960
+							Height: 440
+							Color: 00000000
+						ProgressBar@STORY_PROGRESS:
+							X: 20
+							Y: 518
+							Width: 960
+							Height: 10
+						ColorBlock@STORY_TEXT_BG:
+							X: 20
+							Y: 534
+							Width: 960
+							Height: 94
+							Color: 0A0C14DD
+						Label@STORY_BODY:
+							X: 34
+							Y: 540
+							Width: 932
+							Height: 82
+							Align: Left
+							VAlign: Middle
+							Font: Regular
+							WordWrap: true
+							Shadow: true
+							TextColor: F2F5FA
+						Button@STORY_PREV_BUTTON:
+							X: 20
+							Y: 638
+							Width: 120
+							Height: 34
+							Text: < Prev
+							Font: Bold
+							Key: left
+						Button@STORY_PAUSE_BUTTON:
+							X: 150
+							Y: 638
+							Width: 110
+							Height: 34
+							Text: Pause
+							Font: Bold
+						Button@STORY_NEXT_BUTTON:
+							X: 270
+							Y: 638
+							Width: 165
+							Height: 34
+							Text: Next >
+							Font: Bold
+							Key: right
+						Label@STORY_HINT:
+							X: 445
+							Y: 644
+							Width: 335
+							Height: 22
+							Align: Center
+							Font: Small
+							TextColor: 99AAB8
+							Text: Click image or use arrow keys to navigate
+						Button@STORY_SKIP_BUTTON:
+							X: 790
+							Y: 638
+							Width: 190
+							Height: 34
+							Text: Skip Story (ESC)
+							Font: Bold
+							Key: escape

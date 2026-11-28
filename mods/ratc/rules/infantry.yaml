@@ -1,3 +1,11 @@
+THF:
+	Buildable:
+		Prerequisites: ~barr, dome, ~techlevel.medium, ~!structures.japan
+
+E4:
+	Buildable:
+		Prerequisites: ~barr, ftur, ~techlevel.low, ~!structures.japan
+
 ^BaseDog:
 	Inherits: DOG
 
@@ -69,4 +77,127 @@ japadog:
 	IgnoresDisguise:
 	Voiced:
 		VoiceSet: DogVoice
+
+ARCHER:
+	Inherits: ^Soldier
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 120
+		Prerequisites: ~barr, ~infantry.japan, stek, ~techlevel.high
+		BuildLimit: 1
+		Description: Renowned Japanese scientist and stealth warrior.\nArmed with dual pistols, C4, and stealth tech.\nMaximum 1 can be trained.\n  Strong vs Infantry, Buildings\n  Weak vs Vehicles, Aircraft\n  Special Abilities: Stealth Suit, Destroy Building with C4
+	Valued:
+		Cost: 1500
+	Tooltip:
+		Name: Dr. Archer
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 11000
+	Mobile:
+		Speed: 78
+		Voice: Move
+	Guard:
+		Voice: Move
+	RevealsShroud:
+		Range: 7c0
+	Demolition:
+		DetonationDelay: 45
+		Voice: Action
+	Passenger:
+		CustomPipType: red
+		Voice: Move
+	Armament@PRIMARY:
+		Weapon: Colt45
+		LocalOffset: 0,0,0, 0,0,0
+	Armament@SECONDARY:
+		Weapon: Colt45
+		LocalOffset: 0,0,0, 0,0,0
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: Colt45
+		MuzzleSequence: garrison-muzzle
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+		StandSequences: stand, stand2
+		RequiresCondition: !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: parachute
+		RequiresCondition: parachute
+		Palette: player-noshadow
+		IsPlayerPalette: true
+	Cloak:
+		InitialDelay: 30
+		CloakDelay: 60
+		CloakSound: appear1.aud
+		UncloakSound: appear1.aud
+		DetectionTypes: ArcherStealth
+		IsPlayerPalette: true
+		PauseOnCondition: cloak-force-disabled
+		UncloakOn: Attack, Demolish, Load, Unload, Heal, Dock
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: ReturnFire
+	GrantConditionOnDamageState@UNCLOAK:
+		Condition: cloak-force-disabled
+		ValidDamageStates: Critical
+	Voiced:
+		VoiceSet: SpyVoice
+	ProducibleWithLevel:
+		Prerequisites: barracks.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: barracks.upgraded
+
+ROBOTARCHER:
+	Inherits: ^Soldier
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 110
+		Prerequisites: ~barr, ~infantry.japan, dome, ~techlevel.medium
+		Description: Cybernetic Robot Soldier modeled after Dr. Archer.\nArmed with a rapid laser rifle and occasional anti-air missiles.\n  Strong vs Infantry, Light armor, Aircraft\n  Weak vs Heavy Tanks
+	Valued:
+		Cost: 450
+	Tooltip:
+		Name: Robot Soldier
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 8800
+	Mobile:
+		Speed: 54
+	RevealsShroud:
+		Range: 6c0
+	Armament@PRIMARY:
+		Weapon: RobotLaser
+		LocalOffset: 256,0,256
+	Armament@SECONDARY:
+		Name: secondary
+		Weapon: RobotAAMissile
+		LocalOffset: 0,128,384
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: RobotLaser
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+		StandSequences: stand, stand2
+		RequiresCondition: !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: parachute
+		RequiresCondition: parachute
+		Palette: player-noshadow
+		IsPlayerPalette: true
+	Explodes:
+		Weapon: UnitExplodeSmall
+		EmptyWeapon: UnitExplodeSmall
+		Chance: 35
+	ProducibleWithLevel:
+		Prerequisites: barracks.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: barracks.upgraded
 

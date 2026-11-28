@@ -1,3 +1,7 @@
+YAK:
+	Buildable:
+		Prerequisites: ~afld, ~techlevel.medium, ~!structures.japan
+
 ^BaseYak:
 	Inherits: YAK
 
@@ -11,13 +15,13 @@ japyak:
 		Prerequisites: ~afld, ~techlevel.medium
 		Description: Powerful Japanese attack plane armed with missiles and bullets, created by the famous Dr. Archer Evans
 	Valued:
-		Cost: 1400
+		Cost: 1500
 	Tooltip:
-		Name: Attack Plane
+		Name: Gatling Attack Plane
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 6000
+		HP: 7700
 	RevealsShroud:
 		MinRange: 9c0
 		Range: 11c0
@@ -27,13 +31,13 @@ japyak:
 		Range: 9c0
 		Type: GroundPosition
 	Armament@PRIMARY:
-		Weapon: Maverick
+		Weapon: MiniMaverick
 		LocalOffset: 0,-640,0, 0,640,0
 		LocalYaw: -40, 24
 		PauseOnCondition: !ammo
 	Armament@SECONDARY:
 		Name: secondary
-		Weapon: ChainGun.Yak
+		Weapon: GatlingPlaneGun
 		LocalOffset: 256,213,0
 		MuzzleSequence: muzzle
 		PauseOnCondition: !ammo
@@ -44,14 +48,14 @@ japyak:
 	Aircraft:
 		CruiseAltitude: 2560
 		TurnSpeed: 16
-		Speed: 178
+		Speed: 190
 		RepulsionSpeed: 40
 		MaximumPitch: 56
 	AutoTarget:
 		InitialStance: HoldFire
 		InitialStanceAI: HoldFire
 	AmmoPool:
-		Ammo: 28
+		Ammo: 22
 		ReloadDelay: 11
 		AmmoCondition: ammo
 	WithMuzzleOverlay:
@@ -120,13 +124,13 @@ ZERO:
 		Prerequisites: ~afld, ~aircraft.japan, ~techlevel.medium
 		Description: Agile Japanese fighter armed with\ndual 20mm wing cannons and nose MGs.\n  Strong vs Aircraft, Infantry, Light armor\n  Weak vs Heavy Tanks, AA Defenses
 	Valued:
-		Cost: 1200
+		Cost: 1400
 	Tooltip:
 		Name: Zero Fighter
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 7000
+		HP: 7700
 	RevealsShroud:
 		MinRange: 10c0
 		Range: 12c0
@@ -153,14 +157,14 @@ ZERO:
 	Aircraft:
 		CruiseAltitude: 2560
 		TurnSpeed: 24
-		Speed: 205
+		Speed: 225
 		RepulsionSpeed: 40
 		MaximumPitch: 56
 	AutoTarget:
 		InitialStance: HoldFire
 		InitialStanceAI: HoldFire
 	AmmoPool:
-		Ammo: 24
+		Ammo: 22
 		ReloadDelay: 10
 		AmmoCondition: ammo
 	WithMuzzleOverlay:
@@ -224,3 +228,138 @@ ZERO.Husk:
 		Type: GroundPosition
 	RenderSprites:
 		Image: zero
+
+KAMIKAZE:
+	Inherits: ^Plane
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Buildable:
+		Queue: Aircraft
+		BuildAtProductionType: Plane
+		BuildPaletteOrder: 33
+		Prerequisites: ~afld, ~aircraft.japan, stek, ~techlevel.high
+		Description: Cheap explosive suicide aircraft designed by Dr. Archer.\nDetonates in a heavy fiery blast the moment it passes\nover any enemy unit or building. Self-destructs after 60 seconds.\n  Strong vs Infantry, Vehicles, Buildings\n  Weak vs Anti-Air Defenses
+	Valued:
+		Cost: 700
+	Tooltip:
+		Name: Kamikaze Plane
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 4500
+	RevealsShroud:
+		MinRange: 8c0
+		Range: 10c0
+		Type: GroundPosition
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 8c0
+		Type: GroundPosition
+	Armament@PRIMARY:
+		Weapon: KamikazeDetonate
+	AttackAircraft:
+		FacingTolerance: 512
+		PersistentTargeting: false
+		OpportunityFire: true
+	Aircraft:
+		CruiseAltitude: 1536
+		TurnSpeed: 22
+		Speed: 215
+		RepulsionSpeed: 40
+		MaximumPitch: 56
+		IdleBehavior: None
+		AirborneCondition: airborne
+	AutoTarget:
+		InitialStance: AttackAnything
+		InitialStanceAI: AttackAnything
+	GrantConditionOnAttack:
+		Condition: triggered
+	KillsSelf@DETONATE:
+		RequiresCondition: triggered
+	KillsSelf@TIMER:
+		Delay: 1500
+		RequiresCondition: airborne
+	-Explodes:
+	Explodes@KAMIKAZE:
+		Weapon: KamikazeBlast
+		EmptyWeapon: KamikazeBlast
+		DamageSource: Self
+		Offset: 0, 0, -1536
+	SpawnActorOnDeath:
+		Actor: camera.kamikaze
+	-EjectOnDeath:
+	Contrail@1:
+		Offset: -256,-640,0
+		StartColorAlpha: 128
+	Contrail@2:
+		Offset: -256,640,0
+		StartColorAlpha: 128
+	LeavesTrails:
+		Offsets: -768,0,0
+		MovingInterval: 2
+		Image: smokey
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+		RequiresCondition: airborne
+	Selectable:
+		Bounds: 1365, 1194, 0, 42
+		DecorationBounds: 1365, 1194, 0, 42
+
+camera.kamikaze:
+	Inherits: CAMERA
+	EditorOnlyTooltip:
+		Name: (kamikaze blast reveal camera)
+	RevealsShroud:
+		Range: 8c0
+		Type: CenterPosition
+	KillsSelf:
+		Delay: 125
+		RemoveInstead: true
+
+JDRONE:
+	Inherits: ^Plane
+	Tooltip:
+		Name: Attack Drone
+	UpdatesPlayerStatistics:
+		AddToArmyValue: false
+	Health:
+		HP: 2600
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 7c0
+		Type: GroundPosition
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+		Type: GroundPosition
+	Armament@PRIMARY:
+		Weapon: DroneGun
+		LocalOffset: 180,0,0
+		PauseOnCondition: !ammo
+	AttackAircraft:
+		FacingTolerance: 80
+		PersistentTargeting: false
+		OpportunityFire: False
+	Aircraft:
+		CruiseAltitude: 2048
+		TurnSpeed: 28
+		Speed: 200
+		RepulsionSpeed: 40
+		MaximumPitch: 56
+		IdleBehavior: None
+	AmmoPool:
+		Ammo: 9
+		ReloadDelay: 5
+		AmmoCondition: ammo
+	DroneCarrierSlave:
+	Selectable:
+		Bounds: 768, 768
+	-MustBeDestroyed:
+	-EjectOnDeath:
+	-SpawnActorOnDeath:
+	-Explodes:
+	Explodes@DRONE:
+		Weapon: UnitExplodeSmall
+		EmptyWeapon: UnitExplodeSmall
+	-ActorLostNotification:
+	-Repairable:
+	-Huntable:

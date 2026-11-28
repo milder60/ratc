@@ -1,12 +1,62 @@
 jflametank:
-	Inherits: 3tnk
+	idle:
+		Filename: jflametank.shp
+		Facings: 32
+	turret:
+		Filename: jflametank.shp
+		Start: 32
+		Facings: 32
 	icon:
 		Filename: flametank_icon.shp
 
 jarchertank:
-	Inherits: 4tnk
+	idle:
+		Filename: jarchertank.shp
+		Facings: 32
+	turret:
+		Filename: jarchertank.shp
+		Start: 32
+		Facings: 32
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+	icon:
+		Filename: jarchertank_icon.shp
 
 scouttank:
 	Inherits: 1tnk
+
+teleharv:
+	idle:
+		Filename: teleharv.shp
+		Facings: 32
+	icon:
+		Filename: teleharv_icon.shp
+
+dronetruck:
+	idle:
+		Filename: dronetruck.shp
+		Facings: 32
+	icon:
+		Filename: dronetruck_icon.shp
+
+atomicshell:
+	idle:
+		Filename: atomicshell.shp
+		Length: *
+		Tick: 40
+		ZOffset: 1023
+
+explosion:
+	atomic_pulse:
+		Filename: atomicpulse.shp
+		Length: *
+		Tick: 85
+		ZOffset: 1023
+	atomic_burst:
+		Filename: atomicburst.shp
+		Length: *
+		Tick: 55
+		ZOffset: 1023
 
 
