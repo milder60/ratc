@@ -205,7 +205,7 @@ World:
         DeliveryAircraft: badr
         QuantizedFacings: 16
         Minimum: 3
-        Maximum:
+        Maximum: 5
         SpawnInterval: 3000
         WaterChance: 20
         InitialSpawnDelay: 1500

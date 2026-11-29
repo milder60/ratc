@@ -46,7 +46,7 @@ if [ -f "${ROOT}/mods/ratc/src/RatcTraits.cs" ]; then
             -r:"${ENGINE}/bin/OpenRA.Mods.Common.dll"
             -r:"${ENGINE}/bin/OpenRA.Mods.Cnc.dll"
         )
-        "${DOTNET}" "${CSC_DLL}" -nologo -target:library -langversion:10 -optimize+ \
+        "${DOTNET}" "${CSC_DLL}" -nologo -deterministic -target:library -langversion:10 -optimize+ \
             -out:"${ROOT}/mods/ratc/OpenRA.Mods.Ratc.dll" \
             "${REFS[@]}" "${ROOT}/mods/ratc/src/RatcTraits.cs"
         echo "  Compiled mods/ratc/OpenRA.Mods.Ratc.dll cleanly."
