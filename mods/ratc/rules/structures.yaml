@@ -334,13 +334,13 @@ AFLD:
 	ProvidesPrerequisite@japanstructure:
 		RequiresPrerequisites: structures.japan
 		Prerequisite: aircraft.japan
-	AirstrikePower@propaganda:
+	LooseAirstrikePower@propaganda:
 		OrderName: JapanPropaganda
 		Prerequisites: aircraft.japan
 		Icon: propaganda
 		ChargeInterval: 7500
-		Name: Propaganda Plane
-		Description: Sends a double-propeller plane to shower propaganda leaflets.\n25-35% of human troops return permanently to civilian life.\n50% of armored units suffer uncontrollable Moral Distress for 60s.
+		Name: Propaganda Sortie
+		Description: Sends a 3-plane sortie flying loosely side-by-side\nto carpet a wide area in propaganda leaflets.\n~22% of human troops return permanently to civilian life.\n~38% of armored units suffer uncontrollable Moral Distress for 60s.
 		SelectTargetSpeechNotification: SelectTarget
 		SelectTargetTextNotification: Select target.
 		CameraActor: camera
@@ -349,8 +349,10 @@ AFLD:
 		QuantizedFacings: 8
 		DisplayBeacon: true
 		BeaconPoster: propaganda
-		SquadSize: 1
-		SquadOffset: 1792,1792,0
+		SquadSize: 3
+		SquadOffset: 512,4608,0
+		ForwardJitter: 640
+		LateralJitter: 384
 		ArrowSequence: arrow
 		ClockSequence: clock
 		CircleSequence: circles
@@ -572,14 +574,14 @@ ICEMSLO:
 		BuildPaletteOrder: 140
 		Prerequisites: techcenter, ~structures.canada, ~techlevel.unrestricted
 		BuildLimit: 1
-		Description: Canadian cryogenic ICBM silo.\nLaunches an Ice ICBM with nuke-scale radius that kills\nall human troops and freezes all machines & buildings\nsolid in place for 45 seconds.\nRequires power to operate. Maximum 1 can be built.\n  Special Ability: Ice ICBM
+		Description: Canadian cryogenic ICBM silo.\nLaunches an Ice ICBM every 5 minutes that deals no blast damage,\nbut flash-freezes all enemy troops, vehicles, ships, and buildings\nsolid in place for 45 seconds.\nRequires power to operate. Maximum 1 can be built.\n  Special Ability: Ice ICBM
 	NukePower:
 		PauseOnCondition: disabled
 		Cursor: nuke
 		Icon: iceicbm
-		ChargeInterval: 13500
+		ChargeInterval: 7500
 		Name: Ice ICBM
-		Description: Launches a massive cryogenic Ice ICBM.\nKills all human units and freezes all machines\nand buildings in place for 45 seconds.
+		Description: Launches a massive cryogenic Ice ICBM (5 min recharge).\nDeals no direct blast damage, but freezes all troops, vehicles,\nships, and buildings in place for 45 seconds.
 		BeginChargeSpeechNotification: AbombPrepping
 		EndChargeSpeechNotification: AbombReady
 		SelectTargetSpeechNotification: SelectTarget

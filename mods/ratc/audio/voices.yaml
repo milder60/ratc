@@ -1,14 +1,72 @@
 OwenVoice:
-	DefaultVariant: .wav
+	DefaultVariant:
 	Voices:
-		Select: owen_sel1,owen_sel2,owen_sel3
-		Move: owen_mov1,owen_mov2,owen_mov3
-		Action: owen_mov1,owen_atk1
-		Attack: owen_atk1,owen_atk2
-		Demolish: owen_dem1
-		Die: owen_die1,owen_die2
-		Burned: owen_die1,owen_die2
-		Zapped: owen_die1,owen_die2
+		Select: owen_yowhat.wav,owen_bro.wav
+		Move: owen_fine.wav,owen_bro.wav
+		Action: owen_fine.wav,owen_bro.wav
+		Attack: owen_bro.wav,owen_yowhat.wav
+		Demolish: owen_fine.wav,owen_bro.wav
+		Die: dedman1.aud,dedman2.aud,dedman3.aud,dedman4.aud,dedman5.aud,dedman7.aud,dedman8.aud
+		Burned: dedman10.aud
+		Zapped: dedman6.aud
+
+ArcherVoice:
+	DefaultVariant:
+	Voices:
+		Select: archer_yessir.wav,archer_revenge.wav
+		Move: archer_yessir.wav,archer_science.wav
+		Action: archer_science.wav,archer_revenge.wav
+		Attack: archer_death2owen.wav,archer_revenge.wav,archer_science.wav
+		Demolish: archer_death2owen.wav,archer_science.wav
+		Die: dedman1.aud,dedman2.aud,dedman3.aud,dedman4.aud,dedman5.aud,dedman7.aud,dedman8.aud
+		Burned: dedman10.aud
+		Zapped: dedman6.aud
+
+FlameTankVoice:
+	DefaultVariant:
+	Voices:
+		Select: ftank_sir.wav
+		Move: ftank_heatup.wav,ftank_sir.wav
+		Action: ftank_heatup.wav
+		Attack: ftank_heatup.wav
+
+ShogunVoice:
+	DefaultVariant:
+	Voices:
+		Select: shogun_report.wav
+		Move: shogun_pass.wav,shogun_report.wav
+		Action: shogun_pass.wav
+		Attack: shogun_pass.wav
+
+ChemVoice:
+	DefaultVariant:
+	Voices:
+		Select: chem_heading.wav
+		Move: chem_heading.wav
+		Action: chem_spray.wav,chem_heading.wav
+		Attack: chem_spray.wav
+		Die: dedman1.aud,dedman2.aud,dedman3.aud,dedman4.aud,dedman5.aud,dedman7.aud,dedman8.aud
+		Burned: dedman10.aud
+		Zapped: dedman6.aud
+
+BelugaVoice:
+	DefaultVariant:
+	Voices:
+		Select: beluga_call.wav,beluga_screech.wav
+		Move: beluga_call.wav,beluga_screech.wav
+		Action: beluga_screech.wav,beluga_call.wav
+		Attack: beluga_screech.wav,beluga_call.wav
+
+ArcherBotVoice:
+	DefaultVariant:
+	Voices:
+		Select: archerbot_sir.wav
+		Move: archerbot_comply.wav
+		Action: archerbot_comply.wav
+		Attack: archerbot_comply.wav,archerbot_sir.wav
+		Die: dedman1.aud,dedman2.aud,dedman3.aud
+		Burned: dedman10.aud
+		Zapped: dedman6.aud
 
 MountieVoice:
 	DefaultVariant: .wav

@@ -306,7 +306,7 @@ ShogunPlasmaCannon:
 	-Warhead@1Dam:
 	Warhead@1Dam: SpreadDamage
 		Spread: 320
-		Damage: 5800
+		Damage: 4640
 		Falloff: 100, 65, 30, 0
 		ValidTargets: GroundActor, WaterActor, Trees
 		Versus:
@@ -331,7 +331,7 @@ ShogunMicroRockets:
 	ValidTargets: Ground, Water, GroundActor, WaterActor, Air, AirborneActor
 	Warhead@1Dam: SpreadDamage
 		Spread: 192
-		Damage: 2400
+		Damage: 1920
 		ValidTargets: GroundActor, WaterActor, Air, AirborneActor
 		Versus:
 			None: 120
@@ -426,18 +426,44 @@ YamatoPlasmaSalvo:
 		ImpactSounds: splash9.aud
 		ValidTargets: Water
 
+CanHarvLightAA:
+	ReloadDelay: 24
+	Range: 6c0
+	Burst: 2
+	BurstDelays: 4
+	Report: gun13.aud
+	ValidTargets: Air, AirborneActor
+	Projectile: Bullet
+		Speed: 1c0
+		Blockable: false
+		Image: 50cal
+	Warhead@1Dam: SpreadDamage
+		Spread: 128
+		Damage: 950
+		ValidTargets: Air, AirborneActor
+		Versus:
+			None: 100
+			Wood: 75
+			Light: 90
+			Heavy: 60
+			Concrete: 40
+		DamageTypes: BulletDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: piff
+		ValidTargets: Air, AirborneActor
+
 BelugaRamTrigger:
 	ReloadDelay: 1
 	Range: 1c768
-	Report: beluga_screech.wav
+	Report: beluga_screech.wav, beluga_call.wav
 	ValidTargets: WaterActor, Underwater
-	InvalidTargets: Structure
+	InvalidTargets: Structure, SeaMine
 	Projectile: InstantHit
 		Blockable: false
 	Warhead@1Dam: TargetDamage
 		Damage: 1
 		ValidTargets: WaterActor, Underwater
-		InvalidTargets: Structure
+		InvalidTargets: Structure, SeaMine
 
 BelugaDisruptBlast:
 	ValidTargets: Water, WaterActor, Underwater
@@ -445,13 +471,13 @@ BelugaDisruptBlast:
 		Range: 2c256
 		MaxTargets: 1
 		ValidTargets: WaterActor, Underwater
-		InvalidTargets: Structure
+		InvalidTargets: Structure, SeaMine
 		ValidRelationships: Enemy, Neutral
 	Warhead@2Dam: SpreadDamage
 		Spread: 512
 		Damage: 3500
 		ValidTargets: WaterActor, Underwater
-		InvalidTargets: Structure
+		InvalidTargets: Structure, SeaMine
 		ValidRelationships: Enemy, Neutral
 		Versus:
 			None: 100
@@ -462,23 +488,47 @@ BelugaDisruptBlast:
 		DamageTypes: ExplosionDeath
 	Warhead@3Eff: CreateEffect
 		Explosions: large_splash
-		ImpactSounds: beluga_screech.wav
+		ImpactSounds: beluga_screech.wav, beluga_call.wav
+		ValidTargets: Water, WaterActor, Underwater
+
+BelugaMineSweep:
+	ReloadDelay: 35
+	Range: 2c512
+	Report: beluga_call.wav, beluga_screech.wav
+	ValidTargets: SeaMine
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: TargetDamage
+		Damage: 6000
+		ValidTargets: SeaMine
+		DamageTypes: DefaultDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: large_splash
+		ImpactSounds: splash9.aud
+		ValidTargets: SeaMine, Water
+
+SeaMineBlast:
+	ValidTargets: Water, WaterActor, Underwater
+	Warhead@1Dam: SpreadDamage
+		Spread: 256
+		Damage: 40000
+		AffectsParent: true
+		ValidTargets: WaterActor, Underwater
+		InvalidTargets: Mine, SeaMine
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: large_explosion
+		ImpactSounds: mineblo1.aud
+		ImpactActors: false
+		ValidTargets: Water, WaterActor, Underwater
+	Warhead@3Splash: CreateEffect
+		Explosions: large_splash
+		ImpactSounds: splash9.aud
+		ImpactActors: false
 		ValidTargets: Water, WaterActor, Underwater
 
 IceICBM:
 	ValidTargets: Ground, Water, GroundActor, WaterActor, Underwater, AirborneActor, Trees
-	Warhead@1KillHumans: SpreadDamage
-		Range: 0c0, 4c0, 7c512, 8c512
-		Falloff: 100, 100, 100, 0
-		Damage: 100000
-		ValidTargets: Infantry
-		Versus:
-			None: 100
-			Wood: 0
-			Light: 0
-			Heavy: 0
-			Concrete: 0
-		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
 	Warhead@2FreezeAll: GrantExternalCondition
 		Condition: frozen
 		Duration: 1125
@@ -525,8 +575,8 @@ PropagandaLeaflets:
 		Shadow: False
 	Warhead@1Propaganda: PropagandaLeaflet
 		Range: 3c768
-		HumanConvertChance: 30
-		VehicleDistressChance: 50
+		HumanConvertChance: 22
+		VehicleDistressChance: 38
 		DistressDuration: 1500
 		ValidRelationships: Enemy
 	Warhead@2Eff: CreateEffect

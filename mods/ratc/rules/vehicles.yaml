@@ -83,6 +83,8 @@ jflametank:
 		Recoil: 0
 		LocalOffset: 512,0,256
 		-MuzzleSequence:
+	Voiced:
+		VoiceSet: FlameTankVoice
 
 
 scouttank:
@@ -365,12 +367,12 @@ SNOWMOBILE:
 
 CANHARV:
 	Inherits: HARV
-	Inherits@AUTOTARGET: ^AutoTargetGround
+	Inherits@AUTOTARGET: ^AutoTargetAll
 	Buildable:
 		Queue: Vehicle
 		BuildPaletteOrder: 112
 		Prerequisites: proc, ~vehicles.canada, ~techlevel.infonly
-		Description: Heavy armored Canadian ore rig equipped with a\ndefensive roof-mounted cryo-turret that freezes raiders\nwho ambush your supply lines.\n  Collects Ore & Gems; Self-Defense Cryo Turret
+		Description: Heavy armored Canadian ore rig equipped with a\ndefensive roof-mounted cryo-turret and light anti-air gun\nto fend off raiders and aircraft.\n  Collects Ore & Gems; Self-Defense Cryo Turret & Light AA
 	Valued:
 		Cost: 1350
 	Tooltip:
@@ -390,9 +392,13 @@ CANHARV:
 	Turreted:
 		TurnSpeed: 28
 		Offset: 160,0,64
-	Armament:
+	Armament@PRIMARY:
 		Weapon: CryoCannon.Light
 		LocalOffset: 384,0,220
+	Armament@AA:
+		Name: secondary
+		Weapon: CanHarvLightAA
+		LocalOffset: 240,0,280
 	AttackTurreted:
 	WithSpriteTurret:
 
@@ -461,7 +467,9 @@ SHOGUNMECH:
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 92000
+		HP: 73600
+	Voiced:
+		VoiceSet: ShogunVoice
 	Armor:
 		Type: Heavy
 	Mobile:

@@ -79,12 +79,12 @@
             Beach: 88
     Locomotor@NAVAL:
         Name: naval
-        Crushes: crate
+        Crushes: crate, seamine
         TerrainSpeeds:
             Water: 100
     Locomotor@LANDINGCRAFT:
         Name: lcraft
-        Crushes: crate
+        Crushes: crate, seamine
         TerrainSpeeds:
             Water: 100
             Beach: 70
@@ -143,7 +143,7 @@
         Name: Canada
         InternalName: canada
         Side: Allies
-        Description: Canada: Cryo & Arctic Northern Task Force\nHero Unit: General Owen (Dr. Archer's Brother)\nSpecial Units: Ice Tank, Kodiak Shatter Tank, Arctic Snowmobile, Armored Ore Rig, Battle Polar Bear, Mountie Sniper, Enhanced Soldier, Avro Arrow, Blizzard Chopper, Ice Turret, Aurora Prism Tower, Icebreaker Battleship
+        Description: Canada: Cryo & Arctic Northern Task Force\nHero Unit: General Owen (Dr. Archer's Brother)\nSpecial Units: Ice Tank, Kodiak Shatter Tank, Arctic Snowmobile, Armored Ore Rig, Battle Polar Bear, Mountie Sniper, Enhanced Soldier, Avro Arrow, Blizzard Chopper, Ice Turret, Aurora Prism Tower, Sea Miner, Icebreaker Battleship
     Faction@random:
         Name: Any
         InternalName: Random

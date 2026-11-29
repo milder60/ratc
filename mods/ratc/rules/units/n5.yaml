@@ -31,6 +31,8 @@ n5:
 		Weapon: VisualExplode
 		EmptyWeapon: VisualExplode
 		Chance: 50
+	Voiced:
+		VoiceSet: ChemVoice
 	WithInfantryBody:
 		DefaultAttackSequence: shoot
 		RequiresCondition: !parachute

@@ -173,7 +173,7 @@ ARCHER:
 		Condition: cloak-force-disabled
 		ValidDamageStates: Critical
 	Voiced:
-		VoiceSet: SpyVoice
+		VoiceSet: ArcherVoice
 	ProducibleWithLevel:
 		Prerequisites: barracks.upgraded
 	WithProductionIconOverlay:
@@ -225,6 +225,8 @@ ROBOTARCHER:
 		Weapon: UnitExplodeSmall
 		EmptyWeapon: UnitExplodeSmall
 		Chance: 35
+	Voiced:
+		VoiceSet: ArcherBotVoice
 	ProducibleWithLevel:
 		Prerequisites: barracks.upgraded
 	WithProductionIconOverlay:

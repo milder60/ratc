@@ -211,7 +211,7 @@ BELUGA:
 		BuildAtProductionType: Submarine
 		BuildPaletteOrder: 25
 		Prerequisites: ~spen, ~ships.japan, ~techlevel.low
-		Description: Specially trained by Dr. Archer.\nCheap, fast underwater single-use ramming beluga whale.\nSwims submerged beneath the waves; contact with an enemy sea unit\npermanently halves its speed (stacks: 50%, 25%, 13%...). Detects submarines.\n  Strong vs Slowing Battleships, Cruisers, Icebreakers\n  Weak vs Destroyers, Heavy Firepower (Single-Use)\n  Special Ability: Underwater Stealth
+		Description: Specially trained by Dr. Archer.\nCheap, fast underwater beluga whale that counters Sea Miners.\nImmune to Sea Mines, detects & disarms them safely with sonar,\nand rams enemy sea units to permanently halve their speed (stacks!).\n  Strong vs Sea Mines, Sea Miners, Slowing Battleships & Icebreakers\n  Weak vs Destroyers, Heavy Firepower (Single-Use vs Ships)\n  Special Ability: Underwater Stealth, Mine Immunity & Mine Sweeping
 	Valued:
 		Cost: 350
 	Tooltip:
@@ -225,6 +225,7 @@ BELUGA:
 	Mobile:
 		TurnSpeed: 32
 		Speed: 138
+	MineImmune:
 	RevealsShroud:
 		MinRange: 5c0
 		Range: 7c0
@@ -232,20 +233,24 @@ BELUGA:
 	RevealsShroud@GAPGEN:
 		Range: 5c0
 	DetectCloaked:
-		DetectionTypes: Underwater
-		Range: 5c0
+		DetectionTypes: Underwater, SeaMine
+		Range: 6c0
 	RenderDetectionCircle:
-	Armament:
+	Armament@PRIMARY:
 		Weapon: BelugaRamTrigger
+	Armament@MINESWEEP:
+		Name: minesweep
+		Weapon: BelugaMineSweep
 	AttackFrontal:
 		FacingTolerance: 128
 	AutoTargetPriority@DEFAULT:
-		ValidTargets: WaterActor, Underwater
+		ValidTargets: WaterActor, Underwater, SeaMine
 		InvalidTargets: NoAutoTarget, Structure
 	AutoTargetPriority@ATTACKANYTHING:
-		ValidTargets: WaterActor, Underwater
+		ValidTargets: WaterActor, Underwater, SeaMine
 	GrantConditionOnAttack:
 		Condition: rammed
+		ArmamentNames: primary
 	KillsSelf@RAM:
 		RequiresCondition: rammed
 	-Explodes:
@@ -253,8 +258,89 @@ BELUGA:
 		Weapon: BelugaDisruptBlast
 		EmptyWeapon: BelugaDisruptBlast
 		DamageSource: Self
+	Voiced:
+		VoiceSet: BelugaVoice
 	WithMoveAnimation:
 		MoveSequence: move
 		ValidMovementTypes: Horizontal
 	Selectable:
 		DecorationBounds: 1280, 1280
+
+SEAMINER:
+	Inherits: ^Ship
+	Inherits@selection: ^SelectableSupportUnit
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Boat
+		BuildPaletteOrder: 35
+		Prerequisites: ~syrd, ~ships.canada, dome, ~techlevel.medium
+		Description: Royal Canadian Navy coastal minelayer.\nLays hidden naval contact mines that deal heavy damage\nto enemy ships and submarines. Detects sea mines.\nRearms automatically at the Naval Yard.\n  Unarmed; Countered by Beluga Disruptors
+	Valued:
+		Cost: 850
+	Tooltip:
+		Name: Sea Miner
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 32000
+	Armor:
+		Type: Heavy
+	Mobile:
+		TurnSpeed: 20
+		Speed: 88
+		Locomotor: naval
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 7c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	Minelayer:
+		Mine: SEAMINE
+		TileUnknownName: build-valid
+		TerrainTypes: Water
+	MineImmune:
+	AmmoPool:
+		Ammo: 5
+		RearmSound: minelay1.aud
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		Margin: 4, 3
+		RequiresSelection: true
+	DetectCloaked:
+		Range: 6c0
+		DetectionTypes: SeaMine
+	RenderDetectionCircle:
+	Rearmable:
+		RearmActors: syrd
+	Explodes:
+		Weapon: SeaMineBlast
+	Targetable:
+		TargetTypes: WaterActor, Ship, Repair, Mine
+	RenderSprites:
+		Image: seaminer
+	Selectable:
+		DecorationBounds: 1536, 1536
+
+SEAMINE:
+	Inherits: ^Mine
+	Tooltip:
+		Name: Sea Mine
+	Mine:
+		CrushClasses: seamine
+		DetonateClasses: seamine
+		AvoidFriendly: true
+		BlockFriendly: false
+	Cloak:
+		CloakSound:
+		UncloakSound:
+		Palette:
+		DetectionTypes: SeaMine
+		InitialDelay: 0
+	Targetable:
+		TargetTypes: WaterActor, Underwater, Mine, SeaMine
+	Explodes:
+		Weapon: SeaMineBlast
+		EmptyWeapon: SeaMineBlast
+	RenderSprites:
+		Image: seamine

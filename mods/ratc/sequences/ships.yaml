@@ -45,3 +45,16 @@ beluga:
 		Tick: 95
 	icon:
 		Filename: beluga_icon.shp
+
+seaminer:
+	idle:
+		Filename: seaminer.shp
+		Facings: 32
+	icon:
+		Filename: seaminer_icon.shp
+
+seamine:
+	idle:
+		Filename: seamine.shp
+		Length: 4
+		Tick: 240

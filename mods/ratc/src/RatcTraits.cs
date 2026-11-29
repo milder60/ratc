@@ -888,6 +888,201 @@ namespace OpenRA.Mods.Ratc.Traits
 			swerveTicks = rng.Next(22, 42);
 		}
 	}
+
+	// =========================================================================
+	// 3e. LooseAirstrikePower: Side-by-side multi-plane sortie with organic,
+	//     deterministic formation jitter (used by Japan's 3-plane Propaganda Sortie)
+	// =========================================================================
+	[Desc("Airstrike support power whose planes fly loosely side-by-side with deterministic organic stagger.")]
+	public class LooseAirstrikePowerInfo : SupportPowerInfo
+	{
+		[ActorReference(typeof(AircraftInfo))]
+		public readonly string UnitType = "propplane";
+		public readonly int SquadSize = 3;
+		public readonly WVec SquadOffset = new(512, 4608, 0);
+		public readonly int ForwardJitter = 640;
+		public readonly int LateralJitter = 384;
+		public readonly int QuantizedFacings = 8;
+		public readonly WDist Cordon = new(5120);
+
+		[ActorReference]
+		public readonly string CameraActor = null;
+		public readonly int CameraRemoveDelay = 175;
+		public readonly bool UseDirectionalTarget = true;
+		public readonly string DirectionArrowAnimation = null;
+		public readonly string DirectionArrowPalette = "chrome";
+		public readonly WDist BeaconDistanceOffset = WDist.FromCells(6);
+
+		public override object Create(ActorInitializer init) { return new LooseAirstrikePower(init.Self, this); }
+	}
+
+	public class LooseAirstrikePower : SupportPower
+	{
+		readonly LooseAirstrikePowerInfo info;
+
+		public LooseAirstrikePower(Actor self, LooseAirstrikePowerInfo info)
+			: base(self, info)
+		{
+			this.info = info;
+		}
+
+		public override void SelectTarget(Actor self, string order, SupportPowerManager manager)
+		{
+			if (info.UseDirectionalTarget)
+				self.World.OrderGenerator = new SelectDirectionalTarget(self.World, order, manager, Info.Cursor, info.DirectionArrowAnimation, info.DirectionArrowPalette);
+			else
+				base.SelectTarget(self, order, manager);
+		}
+
+		public override void Activate(Actor self, Order order, SupportPowerManager manager)
+		{
+			base.Activate(self, order, manager);
+
+			var facing = info.UseDirectionalTarget && order.ExtraData != uint.MaxValue ? (WAngle?)WAngle.FromFacing((int)order.ExtraData) : null;
+			SendSortie(self, order.Target.CenterPosition, facing);
+		}
+
+		void SendSortie(Actor self, WPos target, WAngle? facing)
+		{
+			var rng = self.World.SharedRandom;
+			if (!facing.HasValue)
+				facing = new WAngle(1024 * rng.Next(info.QuantizedFacings) / info.QuantizedFacings);
+
+			var altitude = self.World.Map.Rules.Actors[info.UnitType].TraitInfo<AircraftInfo>().CruiseAltitude.Length;
+			var attackRotation = WRot.FromYaw(facing.Value);
+			var delta = new WVec(0, -1024, 0).Rotate(attackRotation);
+			target += new WVec(0, 0, altitude);
+			var startEdge = target - (self.World.Map.DistanceToEdge(target, -delta) + info.Cordon).Length * delta / 1024;
+			var finishEdge = target + (self.World.Map.DistanceToEdge(target, delta) + info.Cordon).Length * delta / 1024;
+
+			Actor camera = null;
+			Beacon beacon = null;
+			var aircraftInRange = new Dictionary<Actor, bool>();
+
+			void OnEnterRange(Actor a)
+			{
+				if (info.CameraActor != null && camera == null && !aircraftInRange.Any(kv => kv.Value))
+				{
+					self.World.AddFrameEndTask(w =>
+					{
+						camera = w.CreateActor(info.CameraActor, new TypeDictionary
+						{
+							new LocationInit(self.World.Map.CellContaining(target)),
+							new OwnerInit(self.Owner),
+						});
+					});
+				}
+
+				if (beacon != null)
+				{
+					var b = beacon;
+					beacon = null;
+					self.World.AddFrameEndTask(w => w.Remove(b));
+				}
+
+				aircraftInRange[a] = true;
+			}
+
+			void OnExitRange(Actor a)
+			{
+				aircraftInRange[a] = false;
+				if (!aircraftInRange.Any(kv => kv.Value) && camera != null)
+				{
+					camera.QueueActivity(new Wait(info.CameraRemoveDelay));
+					camera.QueueActivity(new RemoveSelf());
+					camera = null;
+				}
+			}
+
+			void OnRemovedFromWorld(Actor a)
+			{
+				aircraftInRange[a] = false;
+				if (aircraftInRange.All(kv => !kv.Key.IsInWorld))
+				{
+					if (camera != null)
+					{
+						camera.QueueActivity(new Wait(info.CameraRemoveDelay));
+						camera.QueueActivity(new RemoveSelf());
+						camera = null;
+					}
+
+					if (beacon != null)
+					{
+						var b = beacon;
+						beacon = null;
+						self.World.AddFrameEndTask(w => w.Remove(b));
+					}
+				}
+			}
+
+			var planes = new List<(Actor Plane, WVec SpawnOffset)>();
+			var so = info.SquadOffset;
+			for (var i = -info.SquadSize / 2; i <= info.SquadSize / 2; i++)
+			{
+				if (i == 0 && (info.SquadSize & 1) == 0)
+					continue;
+
+				// Deterministic organic formation imperfection using SharedRandom:
+				// planes fly loosely side-by-side, slightly staggered fore/aft and laterally
+				var fwdJit = info.ForwardJitter > 0 ? rng.Next(-info.ForwardJitter, info.ForwardJitter + 1) : 0;
+				var latJit = info.LateralJitter > 0 ? rng.Next(-info.LateralJitter, info.LateralJitter + 1) : 0;
+				var spawnOffset = new WVec(i * so.Y + latJit, -Math.Abs(i) * so.X + fwdJit, 0).Rotate(attackRotation);
+				var targetOffset = new WVec(i * so.Y + latJit, fwdJit / 2, 0).Rotate(attackRotation);
+
+				var a = self.World.CreateActor(false, info.UnitType, new TypeDictionary
+				{
+					new CenterPositionInit(startEdge + spawnOffset),
+					new OwnerInit(self.Owner),
+					new FacingInit(facing.Value),
+				});
+
+				planes.Add((a, spawnOffset));
+				aircraftInRange.Add(a, false);
+
+				var attack = a.Trait<AttackBomber>();
+				attack.SetTarget(target + targetOffset);
+				attack.OnEnteredAttackRange += OnEnterRange;
+				attack.OnExitedAttackRange += OnExitRange;
+				attack.OnRemovedFromWorld += OnRemovedFromWorld;
+			}
+
+			self.World.AddFrameEndTask(w =>
+			{
+				PlayLaunchSounds();
+
+				Actor distanceTestActor = null;
+				foreach (var (a, spawnOffset) in planes)
+				{
+					w.Add(a);
+					a.QueueActivity(new Fly(a, Target.FromPos(target + spawnOffset)));
+					a.QueueActivity(new Fly(a, Target.FromPos(finishEdge + spawnOffset)));
+					a.QueueActivity(new RemoveSelf());
+					distanceTestActor = a;
+				}
+
+				if (Info.DisplayBeacon && distanceTestActor != null)
+				{
+					var distance = (target - startEdge).HorizontalLength;
+					beacon = new Beacon(
+						self.Owner,
+						target - new WVec(0, 0, altitude),
+						Info.BeaconPaletteIsPlayerPalette,
+						Info.BeaconPalette,
+						Info.BeaconImage,
+						Info.BeaconPoster,
+						Info.BeaconPosterPalette,
+						Info.BeaconSequence,
+						Info.ArrowSequence,
+						Info.CircleSequence,
+						Info.ClockSequence,
+						() => 1 - ((distanceTestActor.CenterPosition - target).HorizontalLength - info.BeaconDistanceOffset.Length) * 1f / distance,
+						Info.BeaconDelay);
+
+					w.Add(beacon);
+				}
+			});
+		}
+	}
 }
 
 namespace OpenRA.Mods.Ratc.Warheads
@@ -1101,10 +1296,10 @@ namespace OpenRA.Mods.Ratc.Warheads
 		public readonly WDist Range = new(3840);
 
 		[Desc("Percentage chance (0-100) for human infantry to peacefully defect to civilian status.")]
-		public readonly int HumanConvertChance = 30;
+		public readonly int HumanConvertChance = 22;
 
 		[Desc("Percentage chance (0-100) for armored units to enter uncontrollable Moral Distress.")]
-		public readonly int VehicleDistressChance = 50;
+		public readonly int VehicleDistressChance = 38;
 
 		[Desc("Duration in ticks for Moral Distress (1500 = 60 seconds at 25 ticks/sec).")]
 		public readonly int DistressDuration = 1500;
@@ -1135,7 +1330,7 @@ namespace OpenRA.Mods.Ratc.Warheads
 			var neutral = world.Players.FirstOrDefault(p => p.InternalName == "Neutral")
 				?? world.Players.FirstOrDefault(p => p.NonCombatant);
 
-			var actors = world.FindActorsOnCircle(pos, Range).ToList();
+			var actors = world.FindActorsOnCircle(pos, Range).OrderBy(a => a.ActorID).ToList();
 			foreach (var victim in actors)
 			{
 				if (victim == firedBy || victim.IsDead || !victim.IsInWorld || victim.Disposed)
