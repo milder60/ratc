@@ -63,6 +63,11 @@ explosion:
 		Length: *
 		Tick: 55
 		ZOffset: 1023
+	leaflet_cloud:
+		Filename: leafletcloud.shp
+		Length: *
+		Tick: 75
+		ZOffset: 1023
 
 icetank:
 	idle:
@@ -97,6 +102,27 @@ jpnflag_unit:
 	idle:
 		Filename: jpnflag_unit.shp
 		Length: 1
+
+distress_icon:
+	idle:
+		Filename: distress_icon.shp
+		Length: *
+		Tick: 90
+		ZOffset: 2047
+
+leafletdrop:
+	idle:
+		Filename: leafletdrop.shp
+		Length: *
+		Tick: 70
+		ZOffset: 1023
+
+quakecrack:
+	idle:
+		Filename: quakecrack.shp
+		Length: *
+		Tick: 95
+		ZOffset: -1023
 
 snowmobile:
 	idle:

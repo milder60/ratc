@@ -334,6 +334,29 @@ AFLD:
 	ProvidesPrerequisite@japanstructure:
 		RequiresPrerequisites: structures.japan
 		Prerequisite: aircraft.japan
+	AirstrikePower@propaganda:
+		OrderName: JapanPropaganda
+		Prerequisites: aircraft.japan
+		Icon: propaganda
+		ChargeInterval: 7500
+		Name: Propaganda Plane
+		Description: Sends a double-propeller plane to shower propaganda leaflets.\n25-35% of human troops return permanently to civilian life.\n50% of armored units suffer uncontrollable Moral Distress for 60s.
+		SelectTargetSpeechNotification: SelectTarget
+		SelectTargetTextNotification: Select target.
+		CameraActor: camera
+		CameraRemoveDelay: 175
+		UnitType: propplane
+		QuantizedFacings: 8
+		DisplayBeacon: true
+		BeaconPoster: propaganda
+		SquadSize: 1
+		SquadOffset: 1792,1792,0
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		UseDirectionalTarget: True
+		DirectionArrowAnimation: paradirection
+		SupportPowerPaletteOrder: 45
 
 WEAP:
 	ProvidesPrerequisite@allies:
@@ -452,7 +475,48 @@ APWR:
 
 MSLO:
 	Buildable:
-		Prerequisites: techcenter, ~techlevel.unrestricted, ~!structures.canada
+		Prerequisites: techcenter, ~techlevel.unrestricted, ~!structures.canada, ~!structures.japan
+
+QUAKEMSLO:
+	Inherits: MSLO
+	Tooltip:
+		Name: Seismic Missile Silo
+	Buildable:
+		Queue: Defense
+		BuildPaletteOrder: 140
+		Prerequisites: techcenter, ~structures.japan, ~techlevel.unrestricted
+		BuildLimit: 1
+		Description: Japanese subterranean Earthquake Nuke silo.\nMissiles burrow underground before triggering a violent\nseismic quake with nuke-level devastation and ground cracks.\nRequires power to operate. Maximum 1 can be built.\n  Special Ability: Earthquake Nuke
+	NukePower:
+		PauseOnCondition: disabled
+		Cursor: nuke
+		Icon: quakenuke
+		ChargeInterval: 13500
+		Name: Earthquake Nuke
+		Description: Launches a burrowing subterranean Earthquake Nuke.\nBurrows underground, then shatters the area from below\nwith massive shaking, ground cracks, and nuke-level damage.
+		BeginChargeSpeechNotification: AbombPrepping
+		EndChargeSpeechNotification: AbombReady
+		SelectTargetSpeechNotification: SelectTarget
+		InsufficientPowerSpeechNotification: InsufficientPower
+		IncomingSpeechNotification: AbombLaunchDetected
+		SelectTargetTextNotification: Select target.
+		InsufficientPowerTextNotification: Insufficient power.
+		BeginChargeTextNotification: Earthquake Nuke prepping.
+		EndChargeTextNotification: Earthquake Nuke ready.
+		IncomingTextNotification: Seismic missile launch detected.
+		MissileWeapon: QuakeNuke
+		MissileImage: atomic
+		MissileDelay: 5
+		SpawnOffset: 1c0,427,0
+		DisplayTimerRelationships: Ally, Neutral, Enemy
+		DisplayBeacon: True
+		DisplayRadarPing: True
+		BeaconPoster: quakenuke
+		CameraRange: 10c0
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		SupportPowerPaletteOrder: 70
 
 ICEMSLO:
 	Inherits: MSLO

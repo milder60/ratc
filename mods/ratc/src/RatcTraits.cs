@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using OpenRA;
 using OpenRA.Activities;
 using OpenRA.Effects;
@@ -584,18 +585,34 @@ namespace OpenRA.Mods.Ratc.Traits
 		public override object Create(ActorInitializer init) { return new CryoFrozen(this); }
 	}
 
-	public class CryoFrozen : ConditionalTrait<CryoFrozenInfo>, ISpeedModifier, IRangeModifier, IReloadModifier, ITick
+	public class CryoFrozen : ConditionalTrait<CryoFrozenInfo>, ISpeedModifier, IReloadModifier, IFirepowerModifier, ITick
 	{
 		bool wasFrozen;
+		AttackBase[] attackBases;
 
 		public CryoFrozen(CryoFrozenInfo info)
 			: base(info) { }
 
+		protected override void Created(Actor self)
+		{
+			base.Created(self);
+			attackBases = self.TraitsImplementing<AttackBase>().ToArray();
+		}
+
+		protected override void TraitEnabled(Actor self)
+		{
+			base.TraitEnabled(self);
+			self.CancelActivity();
+			if (attackBases != null)
+				foreach (var ab in attackBases)
+					ab.OnStopOrder(self);
+		}
+
 		int ISpeedModifier.GetSpeedModifier() { return IsTraitDisabled ? 100 : 0; }
 
-		int IRangeModifier.GetRangeModifier() { return IsTraitDisabled ? 100 : 0; }
-
 		int IReloadModifier.GetReloadModifier() { return IsTraitDisabled ? 100 : 10000; }
+
+		int IFirepowerModifier.GetFirepowerModifier() { return IsTraitDisabled ? 100 : 0; }
 
 		void ITick.Tick(Actor self)
 		{
@@ -604,6 +621,10 @@ namespace OpenRA.Mods.Ratc.Traits
 			{
 				if (!wasFrozen || self.CurrentActivity != null)
 					self.CancelActivity();
+
+				if (attackBases != null)
+					foreach (var ab in attackBases)
+						ab.OnStopOrder(self);
 			}
 
 			wasFrozen = frozen;
@@ -707,6 +728,135 @@ namespace OpenRA.Mods.Ratc.Traits
 			// Each Beluga hit permanently cuts remaining speed by 50%: 100 -> 50 -> 25 -> 13 -> 6
 			var pct = (int)Math.Round(100.0 * Math.Pow(0.5, hitCount));
 			return Math.Max(info.MinSpeedPercent, pct);
+		}
+	}
+
+	// =========================================================================
+	// 3d. MoralDistress: Causes afflicted armored units to drive randomly in
+	//     uncontrollable circles for 60 seconds after Propaganda Leaflet drops
+	// =========================================================================
+	[Desc("Causes an armored unit to lose player control and drive erratically in circles while enabled.")]
+	public class MoralDistressInfo : ConditionalTraitInfo
+	{
+		public override object Create(ActorInitializer init) { return new MoralDistress(init.Self, this); }
+	}
+
+	public class PanicDriveActivity : Activity
+	{
+		public PanicDriveActivity(Activity child)
+		{
+			if (child != null)
+				QueueChild(child);
+		}
+
+		public override bool Tick(Actor self)
+		{
+			if (IsCanceling)
+				return true;
+
+			return TickChild(self);
+		}
+	}
+
+	public class MoralDistress : ConditionalTrait<MoralDistressInfo>, ITick, IResolveOrder, IReloadModifier, IFirepowerModifier
+	{
+		readonly Mobile mobile;
+		AttackBase[] attackBases;
+		bool wasDistressed;
+		int swerveTicks;
+		double orbitRad;
+
+		public MoralDistress(Actor self, MoralDistressInfo info)
+			: base(info)
+		{
+			mobile = self.TraitOrDefault<Mobile>();
+			orbitRad = (self.ActorID % 12) * (Math.PI / 6.0);
+		}
+
+		protected override void Created(Actor self)
+		{
+			base.Created(self);
+			attackBases = self.TraitsImplementing<AttackBase>().ToArray();
+		}
+
+		protected override void TraitEnabled(Actor self)
+		{
+			base.TraitEnabled(self);
+			self.CancelActivity();
+			if (attackBases != null)
+				foreach (var ab in attackBases)
+					ab.OnStopOrder(self);
+		}
+
+		int IReloadModifier.GetReloadModifier() { return IsTraitDisabled ? 100 : 10000; }
+
+		int IFirepowerModifier.GetFirepowerModifier() { return IsTraitDisabled ? 100 : 0; }
+
+		void IResolveOrder.ResolveOrder(Actor self, Order order)
+		{
+			// Completely block player control while in moral distress
+			if (!IsTraitDisabled)
+				swerveTicks = 0;
+		}
+
+		void ITick.Tick(Actor self)
+		{
+			var distressed = !IsTraitDisabled;
+			if (!distressed)
+			{
+				if (wasDistressed && self.CurrentActivity is PanicDriveActivity)
+					self.CancelActivity();
+				wasDistressed = false;
+				return;
+			}
+
+			if (attackBases != null)
+				foreach (var ab in attackBases)
+					ab.OnStopOrder(self);
+
+			if (!wasDistressed)
+			{
+				wasDistressed = true;
+				swerveTicks = 0;
+			}
+
+			if (!self.IsInWorld || self.IsDead || mobile == null)
+				return;
+
+			// Override any non-panic player order immediately, or pick next circle waypoint
+			var needsNewMove = !(self.CurrentActivity is PanicDriveActivity) || --swerveTicks <= 0;
+			if (!needsNewMove)
+				return;
+
+			var rng = self.World.SharedRandom;
+			// Advance bearing around a circle (60..125 deg turn) so tanks visibly drive in wild loops/circles!
+			var dir = (self.ActorID % 2 == 0) ? 1.0 : -1.0;
+			orbitRad += dir * (1.05 + rng.Next(0, 100) * 0.011);
+
+			CPos chosen = self.Location;
+			for (var attempt = 0; attempt < 8; attempt++)
+			{
+				var ang = orbitRad + attempt * 0.75;
+				var dist = rng.Next(3, 7);
+				var dx = (int)Math.Round(Math.Cos(ang) * dist);
+				var dy = (int)Math.Round(Math.Sin(ang) * dist);
+				var cand = self.Location + new CVec(dx, dy);
+				if (self.World.Map.Contains(cand) && mobile.CanEnterCell(cand))
+				{
+					chosen = cand;
+					break;
+				}
+			}
+
+			if (chosen != self.Location)
+			{
+				var moveAct = mobile.MoveTo(chosen, 1, evaluateNearestMovableCell: true);
+				self.QueueActivity(false, new PanicDriveActivity(moveAct));
+			}
+			else
+				self.CancelActivity();
+
+			swerveTicks = rng.Next(22, 42);
 		}
 	}
 }
@@ -903,6 +1053,212 @@ namespace OpenRA.Mods.Ratc.Warheads
 				v.Trait.ApplyHit();
 		}
 	}
+
+	// =========================================================================
+	// 7. PropagandaLeafletWarhead: Converts 25-35% of human infantry to neutral
+	//    peaceful civilians & gives 50% of armored units 60s Moral Distress!
+	// =========================================================================
+	[Desc("Propaganda leaflets: 30% chance to convert enemy human infantry into peaceful neutral civilians, 50% chance to inflict 60s uncontrollable Moral Distress on enemy armored vehicles.")]
+	public class PropagandaLeafletWarhead : Warhead
+	{
+		sealed class RollStamp
+		{
+			public int Tick;
+		}
+
+		static readonly ConditionalWeakTable<Actor, RollStamp> LastRollTicks = new();
+
+		[Desc("Radius of each leaflet drop burst.")]
+		public readonly WDist Range = new(3840);
+
+		[Desc("Percentage chance (0-100) for human infantry to peacefully defect to civilian status.")]
+		public readonly int HumanConvertChance = 30;
+
+		[Desc("Percentage chance (0-100) for armored units to enter uncontrollable Moral Distress.")]
+		public readonly int VehicleDistressChance = 50;
+
+		[Desc("Duration in ticks for Moral Distress (1500 = 60 seconds at 25 ticks/sec).")]
+		public readonly int DistressDuration = 1500;
+
+		[Desc("ExternalCondition name granted for Moral Distress.")]
+		public readonly string DistressCondition = "moral-distress";
+
+		[Desc("Civilian actor types spawned when soldiers return to civilian life.")]
+		public readonly string[] CivilianActors = { "c1", "c2", "c3", "c4", "c5" };
+
+		[Desc("Non-human infantry actor names excluded from civilian conversion (e.g. dogs, bears, robots).")]
+		public readonly HashSet<string> NonHumanInfantry = new() { "dog", "japadog", "polarbear", "robotarcher" };
+
+		[Desc("Cooldown ticks per actor so multiple leaflet bursts in one flyover roll each unit only once.")]
+		public readonly int PerPassRollCooldown = 180;
+
+		public override void DoImpact(in Target target, WarheadArgs args)
+		{
+			var firedBy = args.SourceActor;
+			if (firedBy == null)
+				return;
+
+			var world = firedBy.World;
+			var pos = target.Type != TargetType.Invalid ? target.CenterPosition : firedBy.CenterPosition;
+			var now = world.WorldTick;
+			var rng = world.SharedRandom;
+
+			var neutral = world.Players.FirstOrDefault(p => p.InternalName == "Neutral")
+				?? world.Players.FirstOrDefault(p => p.NonCombatant);
+
+			var actors = world.FindActorsOnCircle(pos, Range).ToList();
+			foreach (var victim in actors)
+			{
+				if (victim == firedBy || victim.IsDead || !victim.IsInWorld || victim.Disposed)
+					continue;
+
+				if (victim.Owner.NonCombatant || !ValidRelationships.HasRelationship(firedBy.Owner.RelationshipWith(victim.Owner)))
+					continue;
+
+				// Roll each actor at most once per propaganda plane pass
+				var stamp = LastRollTicks.GetOrCreateValue(victim);
+				if (stamp.Tick > 0 && now - stamp.Tick < PerPassRollCooldown)
+					continue;
+				stamp.Tick = now;
+
+				var name = victim.Info.Name.ToLowerInvariant();
+				var targets = victim.GetEnabledTargetTypes();
+
+				// 1. Human infantry -> 30% chance to permanently become a peaceful neutral civilian
+				if (targets.Contains("Infantry") && !NonHumanInfantry.Contains(name))
+				{
+					var armor = victim.TraitOrDefault<Armor>();
+					var isHumanArmor = armor == null || armor.Info.Type == "None";
+					if (isHumanArmor && neutral != null && rng.Next(100) < HumanConvertChance)
+					{
+						var loc = victim.Location;
+						var cpos = victim.CenterPosition;
+						var facing = victim.TraitOrDefault<IFacing>()?.Facing ?? WAngle.Zero;
+						var civType = CivilianActors[rng.Next(CivilianActors.Length)];
+
+						world.AddFrameEndTask(w =>
+						{
+							if (victim.IsDead || victim.Disposed)
+								return;
+
+							w.CreateActor(civType, new TypeDictionary
+							{
+								new OwnerInit(neutral),
+								new LocationInit(loc),
+								new CenterPositionInit(cpos),
+								new FacingInit(facing)
+							});
+
+							// Peaceful transition: remove combatant cleanly without death gore
+							if (victim.IsInWorld)
+								w.Remove(victim);
+							victim.Dispose();
+						});
+					}
+
+					continue;
+				}
+
+				// 2. Armored / mechanized ground vehicles -> 50% chance for 60s uncontrollable Moral Distress
+				var distress = victim.TraitOrDefault<MoralDistress>();
+				if (distress != null && rng.Next(100) < VehicleDistressChance)
+				{
+					var ext = victim.TraitsImplementing<ExternalCondition>()
+						.FirstOrDefault(t => t.Info.Condition == DistressCondition && t.CanGrantCondition(firedBy));
+					if (ext != null)
+						ext.GrantCondition(victim, firedBy, DistressDuration);
+				}
+			}
+		}
+	}
+
+	// =========================================================================
+	// 8. QuakeFissureWarhead & QuakeCrackEffect: Renders lasting ground cracks
+	//    underneath units after Japan's subterranean Earthquake Nuke!
+	// =========================================================================
+	[Desc("Spawns persistent jagged seismic ground crack effects across the earthquake blast area.")]
+	public class QuakeFissureWarhead : Warhead
+	{
+		[Desc("Sprite image for the ground crack.")]
+		public readonly string Image = "quakecrack";
+
+		[Desc("Sprite sequence name for the ground crack.")]
+		public readonly string Sequence = "idle";
+
+		[Desc("Palette for the ground crack.")]
+		public readonly string Palette = "effect";
+
+		[Desc("Number of crack clusters spawned around ground zero.")]
+		public readonly int Count = 6;
+
+		[Desc("Spread radius of ground cracks around epicenter.")]
+		public readonly WDist Spread = new(3584);
+
+		[Desc("Ticks the ground cracks remain visible on the terrain (1125 = 45 seconds).")]
+		public readonly int Duration = 1125;
+
+		public override void DoImpact(in Target target, WarheadArgs args)
+		{
+			var firedBy = args.SourceActor;
+			if (firedBy == null)
+				return;
+
+			var world = firedBy.World;
+			var center = target.Type != TargetType.Invalid ? target.CenterPosition : firedBy.CenterPosition;
+			var rng = world.SharedRandom;
+
+			world.AddFrameEndTask(w =>
+			{
+				// Central giant crack right at epicenter
+				w.Add(new QuakeCrackEffect(w, center, Image, Sequence, Palette, Duration));
+
+				// Radiating tectonic fissures around epicenter
+				for (var i = 0; i < Count; i++)
+				{
+					var ang = (i * (2.0 * Math.PI / Count)) + (rng.Next(-30, 31) * 0.01);
+					var r = rng.Next(Spread.Length / 3, Spread.Length);
+					var off = new WVec((int)(Math.Cos(ang) * r), (int)(Math.Sin(ang) * r), 0);
+					var p = center + off;
+					var cell = w.Map.CellContaining(p);
+					if (w.Map.Contains(cell))
+						w.Add(new QuakeCrackEffect(w, p, Image, Sequence, Palette, Duration - rng.Next(0, 150)));
+				}
+			});
+		}
+	}
+
+	public class QuakeCrackEffect : IEffect
+	{
+		readonly WPos pos;
+		readonly Animation anim;
+		readonly string palette;
+		readonly int duration;
+		int ticks;
+
+		public QuakeCrackEffect(World world, WPos pos, string image, string sequence, string palette, int duration)
+		{
+			this.pos = new WPos(pos.X, pos.Y, 0);
+			this.palette = palette;
+			this.duration = Math.Max(25, duration);
+			anim = new Animation(world, image);
+			anim.Play(sequence);
+		}
+
+		public void Tick(World world)
+		{
+			anim.Tick();
+			if (++ticks >= duration)
+				world.AddFrameEndTask(w => w.Remove(this));
+		}
+
+		public IEnumerable<IRenderable> Render(WorldRenderer wr)
+		{
+			if (wr.World.FogObscures(pos))
+				return SpriteRenderable.None;
+
+			return anim.Render(pos, wr.Palette(palette));
+		}
+	}
 }
 
 namespace OpenRA.Mods.Ratc.Widgets.Logic
@@ -926,62 +1282,59 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 			{
 				Collection = "storyslides-a",
 				Image = "slide1",
-				Chapter = "ACT I OF VII  //  BETRAYAL IN CANADA",
-				Headline = "FRAMED BY OTTAWA",
-				Body = "Dr. Archer Evans was a brilliant scientist working on advanced energy and defense research in Canada. When officials deemed his breakthroughs too controversial, the Canadian government moved to silence him—framing him for a crime he never committed."
+				Chapter = "ACT I OF VI // BETRAYAL IN CANADA - ESCAPE TO JAPAN",
+				Headline = "PACIFIC NUCLEAR SUBMARINE ESCAPE",
+				Body = "FRAMED BY OTTAWA FOR HIS RADICAL WEAPONS RESEARCH, DR. ARCHER HIJACKED A STEALTH NUCLEAR SUB AND FLED ACROSS THE PACIFIC TO TOKYO—IGNITING TOTAL WAR BETWEEN THE ALLIES (CANADA & UK) AND AXIS (JAPAN & GERMANY)."
 			},
 			new()
 			{
 				Collection = "storyslides-a",
 				Image = "slide2",
-				Chapter = "ACT II OF VII  //  PACIFIC EXILE",
-				Headline = "ESCAPE BY NUCLEAR SUBMARINE",
-				Body = "Refusing to rot in a secret Canadian prison, Dr. Archer hijacked a prototype nuclear submarine and vanished beneath the icy Pacific. Surfacing in Tokyo, he offered his unmatched genius to Japan—vowing to help them prepare for total war."
+				Chapter = "ACT II OF VI // AXIS DOSSIER",
+				Headline = "DR. ARCHER EVANS (JAPAN)",
+				Body = "ONCE CANADA'S GREATEST SCIENTIST, DR. ARCHER NOW RULES JAPAN'S SECRET RESEARCH CITADEL. CLOAKED IN AN OPTICAL STEALTH LAB COAT WITH DUAL PISTOLS AND C4, HE FORGED AN AXIS PACT WITH GERMANY FOR VENGEANCE."
 			},
 			new()
 			{
 				Collection = "storyslides-a",
 				Image = "slide3",
-				Chapter = "ACT III OF VII  //  BROTHER AGAINST BROTHER",
-				Headline = "GENERAL OWEN TAKES COMMAND",
-				Body = "Furious at the escape, Canada sent the one man relentless enough to hunt Dr. Archer down—his own brother, General Owen. Incredibly muscular, fiercely disciplined, and leading Canada's British-heritage forces, Ice Tanks, Ice Turrets, and Jetpack Enhanced Soldiers, Owen marches to bring Archer back."
+				Chapter = "ACT III OF VI // JAPAN'S WAR DOCTRINE",
+				Headline = "INSTRUMENTS OF VENGEANCE",
+				Body = "JAPAN STRIKES WITH RUTHLESS HIGH-TECH AGGRESSION: SCORCHING THERMAL AND NUCLEAR ARMOR, TELEPORTING LOGISTICS, AUTONOMOUS DRONE SWARMS, AND RECKLESS AIR DOMINANCE. AT SEA AND FROM ABOVE, PSYCHOLOGICAL WARFARE AND TECTONIC SUPERWEAPONS SHATTER ENEMY RESOLVE."
 			},
 			new()
 			{
 				Collection = "storyslides-a",
 				Image = "slide4",
-				Chapter = "ACT IV OF VII  //  GROUND DIVISION",
-				Headline = "INSTRUMENTS OF VENGEANCE",
-				Body = "First came the Japanese Flame Tank—reborn from a banned Canadian geothermal plasma experiment Ottawa tried to bury. Beside it roll Atomic Archer Tanks firing colourful delayed-detonation shells and AA missiles, backed by cybernetic Robot Soldiers."
+				Chapter = "ACT IV OF VI // ALLIED DOSSIER",
+				Headline = "GENERAL OWEN EVANS (CANADA)",
+				Body = "FURIOUS AT HIS BROTHER'S ESCAPE, CANADA DISPATCHED THE ONE COMMANDER WHO KNOWS HOW ARCHER THINKS—GENERAL OWEN EVANS. SUPER-MUSCULAR, FEARLESS, AND FIGHTING ALONGSIDE THE UK, HE MARCHES TO BRING ARCHER BACK."
 			},
 			new()
 			{
 				Collection = "storyslides-b",
 				Image = "slide5",
-				Chapter = "ACT V OF VII  //  IMPERIAL AIR CORPS",
-				Headline = "SKIES OF FIRE",
-				Body = "Above the Pacific theater, Japan deploys an elite new air wing. Agile Zero Fighters and rotary-cannon Gatling Planes dominate the skies, while fast Kamikaze Planes deliver sudden, fiery tactical strikes behind enemy lines."
+				Chapter = "ACT V OF VI // CANADA'S WAR DOCTRINE",
+				Headline = "THE NORTHERN TASK FORCE",
+				Body = "CANADA DOMINATES THROUGH ARCTIC CRYO-WARFARE AND COMBINED-ARMS PRECISION: FREEZING ENEMY ARMOR AND DEFENSES SOLID BEFORE SHATTERING THEM WITH HEAVY FOLLOW-UP FIREPOWER. BACKED BY POLAR SCOUTS, ELITE MARKSMEN, AND DEEP-FREEZE SUPERWEAPONS, OWEN LOCKS DOWN EVERY FRONT."
 			},
 			new()
 			{
 				Collection = "storyslides-b",
 				Image = "slide6",
-				Chapter = "ACT VI OF VII  //  ARCHER R&D PROTOTYPES",
-				Headline = "THE FUTURE OF WAR",
-				Body = "Dr. Archer's newest prototypes now enter combat: futuristic Chrono Ore Trucks that warp straight back to the refinery, modern Drone Trucks launching triple attack swarms, and Healing Battle Flags that mend friendly units in the field."
-			},
-			new()
-			{
-				Collection = "storyslides-b",
-				Image = "slide7",
-				Chapter = "ACT VII OF VII  //  FINAL DIRECTIVE",
+				Chapter = "ACT VI OF VI // FINAL DIRECTIVE",
 				Headline = "RED ALERT: THE REVENGE OF DR. ARCHER",
-				Body = "Two brothers. Two high-tech nations on a collision course. General Owen's Canadian forces brace in the north while Dr. Archer's Japanese war machine prepares to strike. Commander—Red Alert: The Revenge of Dr. Archer begins now."
+				Body = "GENERAL OWEN ON THE LEFT. DR. ARCHER ON THE RIGHT. TWO BROTHERS AND TWO HIGH-TECH SUPERPOWERS LOCKED IN TOTAL WAR—CANADA & UK AGAINST JAPAN & GERMANY. COMMANDER... THE BATTLE BEGINS NOW."
 			}
 		};
 
 		bool isVisible;
 		int currentSlide;
+		int subAnimTick;
+		int typedChars;
+		int typePauseTicks;
+		int visibleTypedCount;
+		int cursorTick;
 		ISound storyMusic;
 
 		[ObjectCreator.UseCtor]
@@ -991,6 +1344,7 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 			{
 				hasShownOnLaunch = true;
 				isVisible = true;
+				ResetTypewriter();
 				StartStoryMusic();
 			}
 
@@ -1007,6 +1361,8 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 				replayButton.OnClick = () =>
 				{
 					currentSlide = 0;
+					subAnimTick = 0;
+					ResetTypewriter();
 					isVisible = true;
 					StartStoryMusic();
 				};
@@ -1016,17 +1372,22 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 			slideImage.GetImageCollection = () => Slides[currentSlide].Collection;
 			slideImage.GetImageName = () => Slides[currentSlide].Image;
 
+			// Live animated submarine gliding across the Pacific from Canada (left) to Japan (right) on Slide 1!
+			var subWidget = widget.GetOrNull<ImageWidget>("STORY_SUB");
+			if (subWidget != null)
+				subWidget.IsVisible = () => isVisible && currentSlide == 0;
+
 			var clickArea = widget.GetOrNull<ColorBlockWidget>("STORY_CLICK_AREA");
 			if (clickArea != null)
-				clickArea.OnMouseUp = _ => NextSlide();
+				clickArea.OnMouseUp = _ => HandleSlideClick();
 
 			var textBg = widget.GetOrNull<ColorBlockWidget>("STORY_TEXT_BG");
 			if (textBg != null)
-				textBg.OnMouseUp = _ => NextSlide();
+				textBg.OnMouseUp = _ => HandleSlideClick();
 
 			widget.Get<LabelWidget>("STORY_CHAPTER").GetText = () => Slides[currentSlide].Chapter;
 			widget.Get<LabelWidget>("STORY_HEADLINE").GetText = () => Slides[currentSlide].Headline;
-			widget.Get<LabelWidget>("STORY_BODY").GetText = () => Slides[currentSlide].Body;
+			widget.Get<LabelWidget>("STORY_BODY").GetText = GetTypedBodyText;
 			widget.Get<LabelWidget>("STORY_COUNTER").GetText = () => $"{currentSlide + 1} / {Slides.Length}";
 
 			var progress = widget.GetOrNull<ProgressBarWidget>("STORY_PROGRESS");
@@ -1052,19 +1413,89 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 
 				if (Game.Sound.MusicPlaying)
 					Game.Sound.PauseMusic();
+
+				// 80s arcade tick-tick-tick typewriter reveal + blinking block cursor!
+				cursorTick++;
+				var full = Slides[currentSlide].Body;
+				if (typedChars < full.Length)
+				{
+					if (typePauseTicks > 0)
+						typePauseTicks--;
+					else
+					{
+						typedChars++;
+						var ch = full[typedChars - 1];
+						if (!char.IsWhiteSpace(ch))
+						{
+							visibleTypedCount++;
+							if (visibleTypedCount % 2 == 1)
+								Game.Sound.Play(SoundType.UI, "retro_tick.wav");
+						}
+
+						if (ch == '.' || ch == '!' || ch == '?')
+							typePauseTicks = 5;
+						else if (ch == ',' || ch == ':' || ch == '\u2014')
+							typePauseTicks = 2;
+					}
+				}
+
+				if (subWidget != null && currentSlide == 0)
+				{
+					// Smooth 5.5-second loop across the dashed Pacific arc from Canada (left) -> Japan (right)
+					subAnimTick = (subAnimTick + 1) % 140;
+					var t = subAnimTick / 139.0;
+					var subX = (int)Math.Round(20 + (227.5 + (740.0 - 227.5) * t) - 55.0);
+					var subY = (int)Math.Round(72 + (190.0 + 67.5 * Math.Sin(Math.PI * t)) - 25.0 + 2.5 * Math.Sin(subAnimTick * 0.28));
+					subWidget.Bounds = new Rectangle(subX, subY, 110, 50);
+				}
 			};
+		}
+
+		string GetTypedBodyText()
+		{
+			var full = Slides[currentSlide].Body;
+			var len = Math.Clamp(typedChars, 0, full.Length);
+			var showCursor = len < full.Length || ((cursorTick / 8) % 2 == 0);
+			return showCursor ? full.Substring(0, len) + "\u2588" : full.Substring(0, len);
+		}
+
+		void ResetTypewriter()
+		{
+			typedChars = 0;
+			typePauseTicks = 2;
+			visibleTypedCount = 0;
+			cursorTick = 0;
+		}
+
+		void HandleSlideClick()
+		{
+			var fullLen = Slides[currentSlide].Body.Length;
+			if (typedChars < fullLen)
+			{
+				typedChars = fullLen;
+				typePauseTicks = 0;
+				return;
+			}
+
+			NextSlide();
 		}
 
 		void PrevSlide()
 		{
 			if (currentSlide > 0)
+			{
 				currentSlide--;
+				ResetTypewriter();
+			}
 		}
 
 		void NextSlide()
 		{
 			if (currentSlide < Slides.Length - 1)
+			{
 				currentSlide++;
+				ResetTypewriter();
+			}
 			else
 				Dismiss();
 		}

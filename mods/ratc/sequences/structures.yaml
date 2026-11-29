@@ -109,13 +109,27 @@ icemslo:
 		Filename: icemslo_icon.shp
 		TilesetFilenames:
 
+quakemslo:
+	Inherits: mslo
+	icon:
+		Filename: quakemslo_icon.shp
+		TilesetFilenames:
+
 icon:
 	iceicbm:
 		Filename: iceicbm_icon.shp
+	propaganda:
+		Filename: propaganda_icon.shp
+	quakenuke:
+		Filename: quakenuke_icon.shp
 
 beacon:
 	iceicbm:
 		Filename: iceicbm_icon.shp
+	propaganda:
+		Filename: propaganda_icon.shp
+	quakenuke:
+		Filename: quakenuke_icon.shp
 
 
 #newairfield:

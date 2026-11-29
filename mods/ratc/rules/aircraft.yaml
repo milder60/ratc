@@ -671,3 +671,20 @@ BLIZZARD.Husk:
 		Type: GroundPosition
 	RenderSprites:
 		Image: blizzard
+
+PROPPLANE:
+	Inherits: BADR.Bomber
+	Tooltip:
+		Name: Propaganda Plane
+	RenderSprites:
+		Image: propplane
+	Aircraft:
+		CruiseAltitude: 2560
+		TurnSpeed: 20
+		Speed: 165
+		Repulsable: False
+		MaximumPitch: 56
+	AmmoPool:
+		Ammo: 8
+	Armament:
+		Weapon: PropagandaLeaflets

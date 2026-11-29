@@ -248,6 +248,18 @@ Fonts:
         Font: ra|ZoodRangmah.ttf
         Size: 48
         Ascender: 26
+    Retro80sSmall:
+        Font: ratc|arcade80s.ttf
+        Size: 10
+        Ascender: 8
+    Retro80s:
+        Font: ratc|arcade80s.ttf
+        Size: 12
+        Ascender: 10
+    Retro80sTitle:
+        Font: ratc|arcade80s.ttf
+        Size: 18
+        Ascender: 15
 
 Missions:
     ra|missions.yaml

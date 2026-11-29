@@ -32,6 +32,22 @@
 	WithColoredOverlay@FROZEN:
 		Color: 70D8FFB8
 		RequiresCondition: frozen
+	ExternalCondition@MORAL_DISTRESS:
+		Condition: moral-distress
+	MoralDistress:
+		RequiresCondition: moral-distress
+	WithColoredOverlay@DISTRESS:
+		Color: FFCC4455
+		RequiresCondition: moral-distress
+	WithDecoration@DISTRESS:
+		Image: distress_icon
+		Sequence: idle
+		Palette: chrome
+		Position: Top
+		Margin: 0, 2
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: moral-distress
 
 JEEP:
 	Buildable:

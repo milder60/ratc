@@ -80,3 +80,9 @@ blizzard:
 		Length: 8
 	icon:
 		Filename: blizzard_icon.shp
+
+propplane:
+	idle:
+		Filename: propplane.shp
+		Facings: 32
+		InterpolatedFacings: 64

@@ -318,28 +318,28 @@ Container@MAINMENU:
 						Label@STORY_CHAPTER:
 							X: 22
 							Y: 14
-							Width: 500
+							Width: 680
 							Height: 20
 							Align: Left
-							Font: Bold
+							Font: Retro80sSmall
 							TextColor: FF6666
 							Shadow: true
 						Label@STORY_HEADLINE:
 							X: 22
-							Y: 34
+							Y: 36
 							Width: 820
-							Height: 30
+							Height: 28
 							Align: Left
-							Font: BigBold
+							Font: Retro80sTitle
 							TextColor: FFDF88
 							Shadow: true
 						Label@STORY_COUNTER:
 							X: 840
-							Y: 26
+							Y: 28
 							Width: 138
-							Height: 28
+							Height: 26
 							Align: Right
-							Font: MediumBold
+							Font: Retro80s
 							TextColor: 99DDEE
 							Shadow: true
 						Image@STORY_IMAGE:
@@ -349,6 +349,13 @@ Container@MAINMENU:
 							Height: 440
 							ImageCollection: storyslides-a
 							ImageName: slide1
+						Image@STORY_SUB:
+							X: 230
+							Y: 250
+							Width: 110
+							Height: 50
+							ImageCollection: storyslides-b
+							ImageName: story_sub
 						ColorBlock@STORY_CLICK_AREA:
 							X: 20
 							Y: 72
@@ -364,19 +371,19 @@ Container@MAINMENU:
 							X: 20
 							Y: 534
 							Width: 960
-							Height: 94
-							Color: 0A0C14DD
+							Height: 96
+							Color: 050C0CEB
 						Label@STORY_BODY:
 							X: 34
-							Y: 540
+							Y: 544
 							Width: 932
-							Height: 82
+							Height: 78
 							Align: Left
-							VAlign: Middle
-							Font: Regular
+							VAlign: Top
+							Font: Retro80s
 							WordWrap: true
 							Shadow: true
-							TextColor: F2F5FA
+							TextColor: 92FFBC
 						Button@STORY_PREV_BUTTON:
 							X: 20
 							Y: 638

@@ -48,7 +48,7 @@ storyslides-b:
 	Regions:
 		slide5: 0, 0, 960, 440
 		slide6: 960, 0, 960, 440
-		slide7: 0, 440, 960, 440
+		story_sub: 0, 440, 110, 50
 
 flags:
 	Inherits: ^Glyphs

@@ -512,6 +512,128 @@ IceICBM:
 		Intensity: 6
 		Multiplier: 1,1
 
+PropagandaLeaflets:
+	ReloadDelay: 7
+	Range: 6c0
+	Report: leaflet_drop.wav
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: GravityBomb
+		Image: leafletdrop
+		OpenSequence: idle
+		Velocity: 0, 0, -24
+		Acceleration: 0, 0, 0
+		Shadow: False
+	Warhead@1Propaganda: PropagandaLeaflet
+		Range: 3c768
+		HumanConvertChance: 30
+		VehicleDistressChance: 50
+		DistressDuration: 1500
+		ValidRelationships: Enemy
+	Warhead@2Eff: CreateEffect
+		Explosions: leaflet_cloud
+		ImpactSounds: leaflet_drop.wav
+		ImpactActors: false
+		ValidTargets: Ground, Water, GroundActor, WaterActor, Trees
+
+QuakeNuke:
+	ValidTargets: Ground, Water, GroundActor, WaterActor, Underwater, AirborneActor, Trees
+	Warhead@1BurrowEff: CreateEffect
+		Explosions: artillery_explosion
+		ImpactSounds: quake_burrow.wav
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, GroundActor, WaterActor, Trees
+	Warhead@2BurrowSmu: LeaveSmudge
+		SmudgeType: Crater
+		ValidTargets: Ground, Infantry
+		Size: 1
+	Warhead@3BurrowShake: ShakeScreen
+		Duration: 14
+		Intensity: 3
+		Multiplier: 1,1
+	Warhead@4Fissures: QuakeFissure
+		Delay: 36
+		Image: quakecrack
+		Sequence: idle
+		Count: 7
+		Spread: 3c512
+		Duration: 1125
+	Warhead@5QuakeShake: ShakeScreen
+		Delay: 36
+		Duration: 62
+		Intensity: 9
+		Multiplier: 1,1
+	Warhead@6QuakeRumble: CreateEffect
+		Delay: 36
+		Explosions: artillery_explosion
+		ImpactSounds: quake_rumble.wav
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, GroundActor, WaterActor, Trees
+	Warhead@7Dam_core: SpreadDamage
+		Delay: 38
+		Spread: 1c0
+		Damage: 15000
+		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		ValidTargets: GroundActor, WaterActor, Underwater, Trees
+		Versus:
+			Wood: 25
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@8Res_core: DestroyResource
+		Delay: 38
+		Size: 1
+	Warhead@9Smu_core: LeaveSmudge
+		Delay: 38
+		SmudgeType: Crater
+		ValidTargets: Ground, Infantry
+		Size: 2
+	Warhead@10Dam_wave1: SpreadDamage
+		Delay: 44
+		Spread: 2c0
+		Damage: 6000
+		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		ValidTargets: GroundActor, WaterActor, Underwater, Trees
+		Versus:
+			Wood: 25
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@11Eff_wave1: CreateEffect
+		Delay: 44
+		Explosions: med_explosion
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, GroundActor, WaterActor, Trees
+	Warhead@12Smu_wave1: LeaveSmudge
+		Delay: 44
+		SmudgeType: Crater
+		ValidTargets: Ground, Infantry
+		Size: 3
+	Warhead@13Dam_wave2: SpreadDamage
+		Delay: 52
+		Spread: 3c0
+		Damage: 6000
+		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		ValidTargets: GroundActor, Trees, WaterActor, Underwater
+		Versus:
+			Wood: 50
+			Tree: 200
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@14Dam_wave3: SpreadDamage
+		Delay: 60
+		Spread: 4c0
+		Damage: 6000
+		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		ValidTargets: GroundActor, Trees, WaterActor, Underwater
+		Versus:
+			Wood: 50
+			Tree: 200
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@15Eff_wave3: CreateEffect
+		Delay: 60
+		Explosions: artillery_explosion
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air, GroundActor, WaterActor, Trees
+
 PolarBearMaul:
 	ReloadDelay: 22
 	Range: 1c512
