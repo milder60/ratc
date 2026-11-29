@@ -577,17 +577,28 @@ namespace OpenRA.Mods.Ratc.Traits
 	}
 
 	// =========================================================================
-	// 3. CryoFrozen: Completely freezes movement AND weapon fire while active
+	// 3. CryoFrozen: Completely freezes movement AND weapon fire while active,
+	//    and deals steady ticking frostbite damage while frozen!
 	// =========================================================================
-	[Desc("Completely immobilizes and prevents weapon firing while enabled (used by Canadian Cryo weapons).")]
+	[Desc("Completely immobilizes, prevents weapon firing, and deals ticking frostbite damage while enabled (used by Canadian Cryo weapons).")]
 	public class CryoFrozenInfo : ConditionalTraitInfo
 	{
+		[Desc("Frostbite damage applied every TickInterval ticks while frozen.")]
+		public readonly int TickDamage = 280;
+
+		[Desc("Ticks between frostbite damage ticks while frozen (25 ticks = 1 second).")]
+		public readonly int TickInterval = 12;
+
+		[Desc("Damage types used for frostbite damage.")]
+		public readonly BitSet<DamageType> DamageTypes = default;
+
 		public override object Create(ActorInitializer init) { return new CryoFrozen(this); }
 	}
 
 	public class CryoFrozen : ConditionalTrait<CryoFrozenInfo>, ISpeedModifier, IReloadModifier, IFirepowerModifier, ITick
 	{
 		bool wasFrozen;
+		int frostTicks;
 		AttackBase[] attackBases;
 
 		public CryoFrozen(CryoFrozenInfo info)
@@ -602,6 +613,7 @@ namespace OpenRA.Mods.Ratc.Traits
 		protected override void TraitEnabled(Actor self)
 		{
 			base.TraitEnabled(self);
+			frostTicks = 0;
 			self.CancelActivity();
 			if (attackBases != null)
 				foreach (var ab in attackBases)
@@ -625,7 +637,19 @@ namespace OpenRA.Mods.Ratc.Traits
 				if (attackBases != null)
 					foreach (var ab in attackBases)
 						ab.OnStopOrder(self);
+
+				if (Info.TickDamage > 0 && Info.TickInterval > 0 && self.IsInWorld && !self.IsDead)
+				{
+					frostTicks++;
+					if (frostTicks >= Info.TickInterval)
+					{
+						frostTicks = 0;
+						self.InflictDamage(self, new Damage(Info.TickDamage, Info.DamageTypes));
+					}
+				}
 			}
+			else
+				frostTicks = 0;
 
 			wasFrozen = frozen;
 		}
@@ -1257,6 +1281,175 @@ namespace OpenRA.Mods.Ratc.Warheads
 				return SpriteRenderable.None;
 
 			return anim.Render(pos, wr.Palette(palette));
+		}
+	}
+
+	// =========================================================================
+	// 11. NapalmBurnZoneWarhead: 60-second persistent wide-radius Napalm Nuke
+	//     burning inferno field (+150% radius, deals 2nd half of nuke damage over 60s)
+	// =========================================================================
+	[Desc("Spawns a persistent 60-second burning napalm zone that continuously damages everything inside its radius.")]
+	public class NapalmBurnZoneWarhead : Warhead
+	{
+		[Desc("Radius of the persistent burning napalm inferno.")]
+		public readonly WDist Radius = WDist.FromCells(12) + new WDist(512);
+
+		[Desc("Total burn duration in ticks (1500 ticks = 60 seconds at 25 ticks/sec).")]
+		public readonly int Duration = 1500;
+
+		[Desc("Ticks between burn damage pulses.")]
+		public readonly int TickInterval = 15;
+
+		[Desc("Base burn damage per pulse at ground zero (100 pulses x 200 = 20000 total core DoT).")]
+		public readonly int DamagePerTick = 200;
+
+		[Desc("Number of persistent flame animations scattered across the napalm zone.")]
+		public readonly int FlameCount = 36;
+
+		[Desc("Damage types for burning napalm ticks.")]
+		public readonly BitSet<DamageType> DamageTypes = default;
+
+		public override void DoImpact(in Target target, WarheadArgs args)
+		{
+			var firedBy = args.SourceActor;
+			if (firedBy == null)
+				return;
+
+			var world = firedBy.World;
+			var center = target.Type != TargetType.Invalid ? target.CenterPosition : firedBy.CenterPosition;
+			world.AddFrameEndTask(w => w.Add(new NapalmBurnFieldEffect(w, firedBy, center, Radius, Duration, TickInterval, DamagePerTick, FlameCount, DamageTypes)));
+		}
+	}
+
+	public class NapalmBurnFieldEffect : IEffect
+	{
+		readonly Actor sourceActor;
+		readonly WPos center;
+		readonly WDist radius;
+		readonly int duration;
+		readonly int tickInterval;
+		readonly int damagePerTick;
+		readonly BitSet<DamageType> damageTypes;
+		readonly List<(WPos Pos, Animation Anim, int StartTick, int EndTick)> flames = new();
+		int ticks;
+
+		public NapalmBurnFieldEffect(World world, Actor sourceActor, WPos center, WDist radius, int duration, int tickInterval, int damagePerTick, int flameCount, BitSet<DamageType> damageTypes)
+		{
+			this.sourceActor = sourceActor;
+			this.center = new WPos(center.X, center.Y, 0);
+			this.radius = radius;
+			this.duration = Math.Max(25, duration);
+			this.tickInterval = Math.Max(1, tickInterval);
+			this.damagePerTick = damagePerTick;
+			this.damageTypes = damageTypes;
+
+			var rng = world.SharedRandom;
+			var images = new[] { "burn-l", "burn-m", "burn-s" };
+			for (var i = 0; i < flameCount; i++)
+			{
+				// Uniform area distribution across the wide napalm circle (sqrt(u) * R)
+				var ang = rng.Next(0, 6283) * 0.001;
+				var frac = Math.Sqrt(rng.Next(0, 1000) / 1000.0);
+				var r = (int)(frac * radius.Length * 0.92);
+				var p = new WPos(this.center.X + (int)(Math.Cos(ang) * r), this.center.Y + (int)(Math.Sin(ang) * r), 0);
+				if (!world.Map.Contains(world.Map.CellContaining(p)))
+					continue;
+
+				var img = frac < 0.40 ? images[0] : (frac < 0.72 ? images[1] : images[2]);
+				var anim = new Animation(world, img);
+				anim.PlayRepeating("loop");
+				var startOff = rng.Next(0, 20);
+				var endTick = this.duration - rng.Next(0, 120);
+				flames.Add((p, anim, startOff, endTick));
+			}
+		}
+
+		public void Tick(World world)
+		{
+			ticks++;
+			if (ticks >= duration)
+			{
+				world.AddFrameEndTask(w => w.Remove(this));
+				return;
+			}
+
+			foreach (var f in flames)
+				if (ticks >= f.StartTick && ticks < f.EndTick)
+					f.Anim.Tick();
+
+			var rng = world.SharedRandom;
+
+			// Periodic roaring flame bursts & billowing dark napalm smoke across the burning field
+			if (ticks % 6 == 0 && ticks < duration - 30)
+			{
+				var ang = rng.Next(0, 6283) * 0.001;
+				var frac = Math.Sqrt(rng.Next(0, 1000) / 1000.0);
+				var r = (int)(frac * radius.Length * 0.88);
+				var p = new WPos(center.X + (int)(Math.Cos(ang) * r), center.Y + (int)(Math.Sin(ang) * r), 128);
+				if (world.Map.Contains(world.Map.CellContaining(p)))
+				{
+					var seq = rng.Next(0, 3) == 0 ? "napalm" : "building_napalm";
+					if (rng.Next(0, 3) == 0)
+						world.AddFrameEndTask(w => w.Add(new SpriteEffect(p, w, "explosion", seq, "effect")));
+					else
+						world.AddFrameEndTask(w => w.Add(new SpriteEffect(p, w, "smokey", "idle", "effect")));
+				}
+			}
+
+			// Crackling fire audio ambience every ~3 seconds
+			if (ticks % 75 == 10)
+				Game.Sound.Play(SoundType.World, "firebl3.aud", center);
+
+			// Apply continuous napalm burn damage to EVERY ground/water/building actor currently in the radius!
+			if (ticks % tickInterval == 0)
+			{
+				var actors = world.FindActorsInCircle(center, radius);
+				var attacker = sourceActor ?? world.WorldActor;
+				foreach (var a in actors)
+				{
+					if (a.IsDead || !a.IsInWorld || a.TraitOrDefault<IHealth>() == null)
+						continue;
+
+					// Don't roast high-flying airborne aircraft — burn ground units, ships, infantry & buildings
+					if (world.Map.DistanceAboveTerrain(a.CenterPosition).Length > 512)
+						continue;
+
+					var dist = (a.CenterPosition - center).HorizontalLength;
+					var norm = Math.Clamp(dist / (double)Math.Max(1, radius.Length), 0.0, 1.0);
+					// Smooth radial falloff: 100% at core -> 60% at mid-radius -> 30% at outer edge
+					var falloff = 1.0 - 0.70 * norm;
+
+					// Armor scaling matching RA1 incendiary nuke ratios
+					var armorMult = 1.0;
+					var armor = a.TraitOrDefault<Armor>();
+					if (armor != null)
+					{
+						var t = armor.Info.Type;
+						if (t == "Wood")
+							armorMult = 0.60;
+						else if (t == "Concrete")
+							armorMult = 0.35;
+					}
+
+					var dmg = Math.Max(15, (int)Math.Round(damagePerTick * falloff * armorMult));
+					a.InflictDamage(attacker, new Damage(dmg, damageTypes));
+				}
+			}
+		}
+
+		public IEnumerable<IRenderable> Render(WorldRenderer wr)
+		{
+			var palette = wr.Palette("effect");
+			foreach (var f in flames)
+			{
+				if (ticks < f.StartTick || ticks >= f.EndTick)
+					continue;
+				if (wr.World.FogObscures(f.Pos))
+					continue;
+
+				foreach (var r in f.Anim.Render(f.Pos, palette))
+					yield return r;
+			}
 		}
 	}
 }

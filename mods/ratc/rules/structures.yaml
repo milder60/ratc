@@ -481,12 +481,14 @@ QUAKEMSLO:
 	Inherits: MSLO
 	Tooltip:
 		Name: Seismic Missile Silo
+	ProvidesPrerequisite@japannuke:
+		Prerequisite: japan.nuke.chosen
 	Buildable:
 		Queue: Defense
 		BuildPaletteOrder: 140
-		Prerequisites: techcenter, ~structures.japan, ~techlevel.unrestricted
+		Prerequisites: techcenter, ~structures.japan, ~!japan.nuke.chosen, ~techlevel.unrestricted
 		BuildLimit: 1
-		Description: Japanese subterranean Earthquake Nuke silo.\nMissiles burrow underground before triggering a violent\nseismic quake with nuke-level devastation and ground cracks.\nRequires power to operate. Maximum 1 can be built.\n  Special Ability: Earthquake Nuke
+		Description: Japanese subterranean Earthquake Nuke silo.\nMissiles burrow underground before triggering a violent\nseismic quake with nuke-level devastation and ground cracks.\nChoose EITHER Seismic Silo OR Napalm Silo (maximum 1).\n  Special Ability: Earthquake Nuke
 	NukePower:
 		PauseOnCondition: disabled
 		Cursor: nuke
@@ -517,6 +519,49 @@ QUAKEMSLO:
 		ClockSequence: clock
 		CircleSequence: circles
 		SupportPowerPaletteOrder: 70
+
+NAPALMMSLO:
+	Inherits: MSLO
+	Tooltip:
+		Name: Napalm Missile Silo
+	ProvidesPrerequisite@japannuke:
+		Prerequisite: japan.nuke.chosen
+	Buildable:
+		Queue: Defense
+		BuildPaletteOrder: 142
+		Prerequisites: techcenter, ~structures.japan, ~!japan.nuke.chosen, ~techlevel.unrestricted
+		BuildLimit: 1
+		Description: Japanese thermobaric Napalm Nuke silo.\nLaunches an incendiary nuke with +150% wider blast radius,\n50% initial blast damage, and a raging 60-second napalm firestorm\nthat continuously burns everything inside the zone.\nChoose EITHER Seismic Silo OR Napalm Silo (maximum 1).\n  Special Ability: Napalm Nuke
+	NukePower:
+		PauseOnCondition: disabled
+		Cursor: nuke
+		Icon: napalmnuke
+		ChargeInterval: 13500
+		Name: Napalm Nuke
+		Description: Launches a massive wide-area Napalm Nuke (+150% radius).\nDeals 50% initial blast damage, then ignites a 60-second\nburning napalm inferno across the entire blast zone.
+		BeginChargeSpeechNotification: AbombPrepping
+		EndChargeSpeechNotification: AbombReady
+		SelectTargetSpeechNotification: SelectTarget
+		InsufficientPowerSpeechNotification: InsufficientPower
+		IncomingSpeechNotification: AbombLaunchDetected
+		SelectTargetTextNotification: Select target.
+		InsufficientPowerTextNotification: Insufficient power.
+		BeginChargeTextNotification: Napalm Nuke prepping.
+		EndChargeTextNotification: Napalm Nuke ready.
+		IncomingTextNotification: Napalm missile launch detected.
+		MissileWeapon: NapalmNuke
+		MissileImage: atomic
+		MissileDelay: 5
+		SpawnOffset: 1c0,427,0
+		DisplayTimerRelationships: Ally, Neutral, Enemy
+		DisplayBeacon: True
+		DisplayRadarPing: True
+		BeaconPoster: napalmnuke
+		CameraRange: 14c0
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		SupportPowerPaletteOrder: 72
 
 ICEMSLO:
 	Inherits: MSLO

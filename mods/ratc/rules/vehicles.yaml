@@ -1,21 +1,8 @@
 ^Vehicle:
-	GrantConditionOnFaction@CANADA:
-		Factions: canada
-		Condition: is-canada
-		ResetOnOwnerChange: true
 	GrantConditionOnFaction@JAPAN:
 		Factions: japan
 		Condition: is-japan
 		ResetOnOwnerChange: true
-	WithDecoration@CANADAFLAG:
-		Image: canflag_unit
-		Sequence: idle
-		Palette: chrome
-		Position: TopRight
-		Margin: 1, 1
-		RequiresSelection: false
-		ValidRelationships: Ally, Neutral, Enemy
-		RequiresCondition: is-canada
 	WithDecoration@JAPANFLAG:
 		Image: jpnflag_unit
 		Sequence: idle

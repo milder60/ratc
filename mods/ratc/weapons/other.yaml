@@ -175,7 +175,7 @@ CryoCannon.Light:
 		ValidTargets: GroundActor, WaterActor
 	Warhead@2FrostDmg: SpreadDamage
 		Spread: 384
-		Damage: 1920
+		Damage: 2115
 		ValidTargets: Infantry
 
 SnowmobileTwinMG:
@@ -211,7 +211,7 @@ KodiakShatterCannon:
 	-Warhead@1Dam:
 	Warhead@1Shatter: CryoShatterDamage
 		Spread: 256
-		Damage: 5600
+		Damage: 6160
 		FrozenMultiplier: 200
 		ShatterImage: explosion
 		ShatterSequence: ice_burst
@@ -275,7 +275,7 @@ BlizzardCryoBomb:
 		ValidTargets: GroundActor, WaterActor
 	Warhead@2FrostDmg: SpreadDamage
 		Spread: 1c256
-		Damage: 3840
+		Damage: 4225
 		Falloff: 100, 70, 40, 0
 		ValidTargets: GroundActor, WaterActor
 		Versus:
@@ -634,6 +634,89 @@ QuakeNuke:
 		ImpactActors: false
 		ValidTargets: Ground, Water, Air, GroundActor, WaterActor, Trees
 
+NapalmNuke:
+	ValidTargets: Ground, Water, GroundActor, WaterActor, Underwater, AirborneActor, Trees
+	Warhead@1Dam_impact: SpreadDamage
+		Spread: 2c512
+		Damage: 7500
+		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		ValidTargets: GroundActor, WaterActor, Underwater, AirborneActor, Trees
+		Versus:
+			Wood: 35
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@2Res_impact: DestroyResource
+		Size: 2
+	Warhead@3Smu_impact: LeaveSmudge
+		SmudgeType: Scorch
+		ValidTargets: Ground, Infantry
+		Size: 3
+	Warhead@4Eff_impact: CreateEffect
+		Explosions: nuke
+		ImpactSounds: kaboom1.aud
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air
+	Warhead@5BurnZone: NapalmBurnZone
+		Delay: 6
+		Radius: 12c512
+		Duration: 1500
+		TickInterval: 15
+		DamagePerTick: 200
+		FlameCount: 38
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@6Dam_wave1: SpreadDamage
+		Spread: 5c0
+		Damage: 3000
+		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		Delay: 6
+		ValidTargets: GroundActor, WaterActor, Underwater, AirborneActor, Trees
+		Versus:
+			Wood: 35
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@7Smu_wave1: LeaveSmudge
+		SmudgeType: Scorch
+		ValidTargets: Ground, Infantry
+		Size: 5
+		Delay: 6
+	Warhead@8Eff_wave1: CreateEffect
+		Explosions: napalm
+		ImpactSounds: firebl3.aud
+		Delay: 6
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air
+	Warhead@9Dam_wave2: SpreadDamage
+		Spread: 7c512
+		Damage: 3000
+		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		Delay: 12
+		ValidTargets: GroundActor, Trees, WaterActor, Underwater, AirborneActor
+		Versus:
+			Wood: 55
+			Tree: 250
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@10Dam_wave3: SpreadDamage
+		Spread: 10c0
+		Damage: 3000
+		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		Delay: 18
+		ValidTargets: GroundActor, Trees, WaterActor, Underwater, AirborneActor
+		Versus:
+			Tree: 250
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@11Dam_wave4: SpreadDamage
+		Spread: 12c512
+		Damage: 3000
+		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		Delay: 24
+		ValidTargets: GroundActor, Trees, WaterActor, Underwater, AirborneActor
+		Versus:
+			Tree: 250
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+
 PolarBearMaul:
 	ReloadDelay: 22
 	Range: 1c512
@@ -741,7 +824,7 @@ IcebreakerCryoMortar:
 		ValidTargets: GroundActor, WaterActor
 	Warhead@2Dam: SpreadDamage
 		Spread: 768
-		Damage: 16200
+		Damage: 17820
 		Falloff: 100, 70, 40, 15, 0
 		ValidTargets: GroundActor, WaterActor, Trees
 		Versus:
@@ -948,7 +1031,7 @@ CryoCannon:
 		ValidTargets: GroundActor, WaterActor
 	Warhead@2FrostDmg: SpreadDamage
 		Spread: 512
-		Damage: 2880
+		Damage: 3170
 		Falloff: 100, 65, 30, 0
 		ValidTargets: Infantry
 		Versus:

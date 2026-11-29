@@ -318,7 +318,7 @@ GameSpeeds:
             OrderLatency: 6
 
 ModContent:
-    InstallPromptMessage: Red Alert Tesla Coil Example
+    InstallPromptMessage: Red Alert: The Revenge of Dr. Archer
     QuickDownload: quickinstall
     HeaderMessage: Game content may be extracted from the original game discs or an\nexisting digital install. OpenRA can also download the base game\nfiles from an online mirror of the 2008 freeware release of RA.
     Packages:

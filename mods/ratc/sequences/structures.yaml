@@ -115,6 +115,12 @@ quakemslo:
 		Filename: quakemslo_icon.shp
 		TilesetFilenames:
 
+napalmmslo:
+	Inherits: mslo
+	icon:
+		Filename: napalmmslo_icon.shp
+		TilesetFilenames:
+
 icon:
 	iceicbm:
 		Filename: iceicbm_icon.shp
@@ -122,6 +128,8 @@ icon:
 		Filename: propaganda_icon.shp
 	quakenuke:
 		Filename: quakenuke_icon.shp
+	napalmnuke:
+		Filename: napalmnuke_icon.shp
 
 beacon:
 	iceicbm:
@@ -130,6 +138,8 @@ beacon:
 		Filename: propaganda_icon.shp
 	quakenuke:
 		Filename: quakenuke_icon.shp
+	napalmnuke:
+		Filename: napalmnuke_icon.shp
 
 
 #newairfield:

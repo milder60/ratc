@@ -1,21 +1,8 @@
 ^Ship:
-	GrantConditionOnFaction@CANADA:
-		Factions: canada
-		Condition: is-canada
-		ResetOnOwnerChange: true
 	GrantConditionOnFaction@JAPAN:
 		Factions: japan
 		Condition: is-japan
 		ResetOnOwnerChange: true
-	WithDecoration@CANADAFLAG:
-		Image: canflag_unit
-		Sequence: idle
-		Palette: chrome
-		Position: TopRight
-		Margin: 1, 1
-		RequiresSelection: false
-		ValidRelationships: Ally, Neutral, Enemy
-		RequiresCondition: is-canada
 	WithDecoration@JAPANFLAG:
 		Image: jpnflag_unit
 		Sequence: idle
@@ -215,18 +202,16 @@ YAMATO:
 		DecorationBounds: 1877, 1877
 
 BELUGA:
-	Inherits: ^Ship
+	Inherits: ^Submarine
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
-	-GrantConditionOnFaction@CANADA:
 	-GrantConditionOnFaction@JAPAN:
-	-WithDecoration@CANADAFLAG:
 	-WithDecoration@JAPANFLAG:
 	Buildable:
 		Queue: Ship
 		BuildAtProductionType: Submarine
 		BuildPaletteOrder: 25
 		Prerequisites: ~spen, ~ships.japan, ~techlevel.low
-		Description: Specially trained by Dr. Archer.\nCheap, fast single-use ramming beluga whale.\nContact with an enemy sea unit permanently halves its speed\n(stacks: 50%, 25%, 13%...). Detects submarines via sonar.\n  Strong vs Slowing Battleships, Cruisers, Icebreakers\n  Weak vs Heavy Firepower (Single-Use)
+		Description: Specially trained by Dr. Archer.\nCheap, fast underwater single-use ramming beluga whale.\nSwims submerged beneath the waves; contact with an enemy sea unit\npermanently halves its speed (stacks: 50%, 25%, 13%...). Detects submarines.\n  Strong vs Slowing Battleships, Cruisers, Icebreakers\n  Weak vs Destroyers, Heavy Firepower (Single-Use)\n  Special Ability: Underwater Stealth
 	Valued:
 		Cost: 350
 	Tooltip:

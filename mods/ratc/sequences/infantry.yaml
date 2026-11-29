@@ -1,5 +1,66 @@
 japadog:
-	Inherits: dog
+	Defaults:
+		Filename: japadog.shp
+	stand:
+		Facings: 8
+	walk:
+		Start: 8
+		Length: 6
+		Facings: 8
+		Tick: 80
+	run:
+		Start: 56
+		Length: 6
+		Facings: 8
+		Tick: 70
+	eat:
+		Start: 104
+		Length: 4
+		Facings: 8
+		Tick: 95
+	idle1:
+		Start: 0
+		Length: 1
+		Tick: 120
+	idle2:
+		Start: 0
+		Length: 1
+		Tick: 120
+	die-crushed:
+		Start: 141
+		Length: 1
+		Tick: 80
+	parachute:
+		Filename: dog.shp
+		Start: 258
+	die1:
+		Start: 136
+		Length: 6
+		Tick: 80
+	die2:
+		Start: 136
+		Length: 6
+		Tick: 80
+	die3:
+		Start: 136
+		Length: 6
+		Tick: 80
+	die4:
+		Start: 136
+		Length: 6
+		Tick: 80
+	die5:
+		Start: 136
+		Length: 6
+		Tick: 80
+	die6:
+		Filename: electro.tem
+		TilesetFilenames:
+			SNOW: electro.sno
+		Frames: 0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
+		Length: *
+	icon:
+		Filename: japadog_icon.shp
 
 archer:
 	Defaults:

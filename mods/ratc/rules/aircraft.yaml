@@ -1,22 +1,9 @@
 ^Plane:
 	ReturnToBaseWhenOutOfAmmo:
-	GrantConditionOnFaction@CANADA:
-		Factions: canada
-		Condition: is-canada
-		ResetOnOwnerChange: true
 	GrantConditionOnFaction@JAPAN:
 		Factions: japan
 		Condition: is-japan
 		ResetOnOwnerChange: true
-	WithDecoration@CANADAFLAG:
-		Image: canflag_unit
-		Sequence: idle
-		Palette: chrome
-		Position: TopRight
-		Margin: 1, 1
-		RequiresSelection: false
-		ValidRelationships: Ally, Neutral, Enemy
-		RequiresCondition: is-canada
 	WithDecoration@JAPANFLAG:
 		Image: jpnflag_unit
 		Sequence: idle
@@ -400,9 +387,7 @@ JDRONE:
 ENHANCEDSOLDIER:
 	Inherits: ^Helicopter
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
-	-GrantConditionOnFaction@CANADA:
 	-GrantConditionOnFaction@JAPAN:
-	-WithDecoration@CANADAFLAG:
 	-WithDecoration@JAPANFLAG:
 	Buildable:
 		Queue: Infantry

@@ -31,6 +31,10 @@ E4:
 	Buildable:
 		Prerequisites: ~barr, ftur, ~techlevel.low, ~!structures.japan
 
+DOG:
+	Buildable:
+		Prerequisites: ~kenn, ~techlevel.infonly, ~!structures.japan
+
 ^BaseDog:
 	Inherits: DOG
 
@@ -41,12 +45,12 @@ japadog:
 		Queue: Infantry
 		BuildAtProductionType: Dog
 		BuildPaletteOrder: 40
-		Prerequisites: ~kenn, ~techlevel.infonly
-		Description: Genetically Engineered Flame-Dog created by the famous Dr. Archer Evans\n  Strong vs Infantry, Buildings\n  Weak vs Vehicles, Aircraft
+		Prerequisites: ~kenn, ~structures.japan, ~techlevel.infonly
+		Description: Cybernetic genetically modified flame-hound engineered by Dr. Archer.\nArmored chrome body with red targeting visor and fiery cyber-jaw.\n  Strong vs Infantry, Buildings\n  Weak vs Vehicles, Aircraft
 	Valued:
 		Cost: 350
 	Tooltip:
-		Name: Genetically Engineered Flame-Dog
+		Name: Cyborg Flame-Dog
 		GenericName: Dog
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
@@ -54,7 +58,7 @@ japadog:
 		Bounds: 512, 725, -42, -170
 		DecorationBounds: 512, 725, -42, -170
 	Health:
-		HP: 2200
+		HP: 2800
 	Mobile:
 		Speed: 110
 		Voice: Move
