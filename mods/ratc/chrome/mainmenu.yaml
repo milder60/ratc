@@ -351,8 +351,8 @@ Container@MAINMENU:
 							ImageCollection: storyslides-a
 							ImageName: slide1
 						Image@STORY_SUB:
-							X: 230
-							Y: 250
+							X: 659
+							Y: 264
 							Width: 110
 							Height: 50
 							ImageCollection: storyslides-b

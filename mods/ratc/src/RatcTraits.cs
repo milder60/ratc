@@ -1832,11 +1832,11 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 
 				if (subWidget != null && currentSlide == 0)
 				{
-					// Smooth 5.5-second loop across the dashed Pacific arc from Canada (left) -> Japan (right)
+					// Smooth 5.5-second loop westbound across the North Pacific arc: Vancouver, Canada (right) -> Tokyo, Japan (left)
 					subAnimTick = (subAnimTick + 1) % 140;
 					var t = subAnimTick / 139.0;
-					var subX = (int)Math.Round(20 + (227.5 + (740.0 - 227.5) * t) - 55.0);
-					var subY = (int)Math.Round(72 + (190.0 + 67.5 * Math.Sin(Math.PI * t)) - 25.0 + 2.5 * Math.Sin(subAnimTick * 0.28));
+					var subX = (int)Math.Round(20 + (694.0 + (162.0 - 694.0) * t) - 55.0);
+					var subY = (int)Math.Round(72 + (217.0 + (304.0 - 217.0) * t + 45.0 * Math.Sin(Math.PI * t)) - 25.0 + 2.5 * Math.Sin(subAnimTick * 0.28));
 					subWidget.Bounds = new Rectangle(subX, subY, 110, 50);
 				}
 			};
