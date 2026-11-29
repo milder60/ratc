@@ -34,11 +34,12 @@ Container@MAINMENU:
 			ImageName: logo
 		Label@VERSION_LABEL:
 			X: 25
-			Y: WINDOW_BOTTOM - 38
-			Width: 260
-			Height: 25
+			Y: WINDOW_BOTTOM - 42
+			Width: 360
+			Height: 28
 			Align: Left
-			Font: Regular
+			Font: MediumBold
+			TextColor: FFE066
 			Shadow: true
 		Container@MENUS:
 			X: 30

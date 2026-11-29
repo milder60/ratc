@@ -16,7 +16,13 @@ MACOS="${CONTENTS}/MacOS"
 RES="${CONTENTS}/Resources"
 ART="${ROOT}/packaging/artwork"
 DMG_SRC="${DIST}/dmg_stage"
-DMG_OUT="${DIST}/RedAlert-RevengeOfDrArcher-macOS.dmg"
+if [ -f "${ROOT}/VERSION" ]; then
+    APP_VERSION="$(tr -d '[:space:]' < "${ROOT}/VERSION")"
+else
+    APP_VERSION="$(awk -F': *' '/^[[:space:]]*Version:/ { print $2; exit }' "${ROOT}/mods/ratc/mod.yaml" | tr -d '\r[:space:]')"
+fi
+APP_VERSION="${APP_VERSION:-dev}"
+DMG_OUT="${DIST}/RedAlert-RevengeOfDrArcher-${APP_VERSION}-macOS.dmg"
 ENT="${ENGINE}/packaging/macos/entitlements.plist"
 TAG="${1:-}"
 FULL_REBUILD=0
@@ -95,8 +101,8 @@ else
     echo "=== [2/5] Reusing existing Universal arm64 + x86_64 runtimes (use --full to rebuild) ==="
 fi
 
-echo "=== [3/5] Updating Info.plist, icon, engine data, and latest RATC mod files ==="
-VER_TAG="1.0-$(git -C "${ROOT}" rev-parse --short HEAD 2>/dev/null || echo dev)"
+echo "=== [3/5] Updating Info.plist, icon, engine data, and latest RATC mod files (${APP_VERSION}) ==="
+VER_TAG="${APP_VERSION}"
 echo "APPL????" > "${CONTENTS}/PkgInfo"
 sed \
   -e "s|{DEV_VERSION}|${VER_TAG}|g" \
@@ -173,7 +179,7 @@ HOW TO INSTALL & PLAY:
    Click "Quick Install" and you're ready to play!
 EOF
 
-hdiutil create -volname "Revenge of Dr. Archer" -srcfolder "${DMG_SRC}" -ov -format UDZO "${DMG_OUT}"
+hdiutil create -volname "Revenge of Dr. Archer ${APP_VERSION}" -srcfolder "${DMG_SRC}" -ov -format UDZO "${DMG_OUT}"
 rm -rf "${DMG_SRC}"
 
 echo ""
