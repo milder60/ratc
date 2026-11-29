@@ -595,9 +595,10 @@ namespace OpenRA.Mods.Ratc.Traits
 		public override object Create(ActorInitializer init) { return new CryoFrozen(this); }
 	}
 
-	public class CryoFrozen : ConditionalTrait<CryoFrozenInfo>, ISpeedModifier, IReloadModifier, IFirepowerModifier, ITick
+	public class CryoFrozen : ConditionalTrait<CryoFrozenInfo>, ISpeedModifier, IReloadModifier, IFirepowerModifier, ITick, ISync
 	{
 		bool wasFrozen;
+		[Sync]
 		int frostTicks;
 		AttackBase[] attackBases;
 
@@ -750,7 +751,9 @@ namespace OpenRA.Mods.Ratc.Traits
 				return 100;
 
 			// Each Beluga hit permanently cuts remaining speed by 50%: 100 -> 50 -> 25 -> 13 -> 6
-			var pct = (int)Math.Round(100.0 * Math.Pow(0.5, hitCount));
+			// Pure deterministic integer halving (no floating-point Math.Pow across CPU architectures!)
+			var shift = Math.Min(hitCount, 6);
+			var pct = (100 + (1 << (shift - 1))) >> shift;
 			return Math.Max(info.MinSpeedPercent, pct);
 		}
 	}
@@ -782,19 +785,21 @@ namespace OpenRA.Mods.Ratc.Traits
 		}
 	}
 
-	public class MoralDistress : ConditionalTrait<MoralDistressInfo>, ITick, IResolveOrder, IReloadModifier, IFirepowerModifier
+	public class MoralDistress : ConditionalTrait<MoralDistressInfo>, ITick, IResolveOrder, IReloadModifier, IFirepowerModifier, ISync
 	{
 		readonly Mobile mobile;
 		AttackBase[] attackBases;
 		bool wasDistressed;
+		[Sync]
 		int swerveTicks;
-		double orbitRad;
+		[Sync]
+		int orbitAngle;
 
 		public MoralDistress(Actor self, MoralDistressInfo info)
 			: base(info)
 		{
 			mobile = self.TraitOrDefault<Mobile>();
-			orbitRad = (self.ActorID % 12) * (Math.PI / 6.0);
+			orbitAngle = (int)((self.ActorID % 12) * 85);
 		}
 
 		protected override void Created(Actor self)
@@ -853,17 +858,17 @@ namespace OpenRA.Mods.Ratc.Traits
 				return;
 
 			var rng = self.World.SharedRandom;
-			// Advance bearing around a circle (60..125 deg turn) so tanks visibly drive in wild loops/circles!
-			var dir = (self.ActorID % 2 == 0) ? 1.0 : -1.0;
-			orbitRad += dir * (1.05 + rng.Next(0, 100) * 0.011);
+			// Advance bearing deterministically using integer WAngle (0..1023) so all CPUs pick identical cells!
+			var dir = (self.ActorID % 2 == 0) ? 1 : -1;
+			orbitAngle = (orbitAngle + dir * rng.Next(170, 355)) & 1023;
 
 			CPos chosen = self.Location;
 			for (var attempt = 0; attempt < 8; attempt++)
 			{
-				var ang = orbitRad + attempt * 0.75;
+				var ang = new WAngle((orbitAngle + attempt * 128) & 1023);
 				var dist = rng.Next(3, 7);
-				var dx = (int)Math.Round(Math.Cos(ang) * dist);
-				var dy = (int)Math.Round(Math.Sin(ang) * dist);
+				var dx = (ang.Cos() * dist) / 1024;
+				var dy = (ang.Sin() * dist) / 1024;
 				var cand = self.Location + new CVec(dx, dy);
 				if (self.World.Map.Contains(cand) && mobile.CanEnterCell(cand))
 				{
@@ -1229,7 +1234,8 @@ namespace OpenRA.Mods.Ratc.Warheads
 
 			var world = firedBy.World;
 			var center = target.Type != TargetType.Invalid ? target.CenterPosition : firedBy.CenterPosition;
-			var rng = world.SharedRandom;
+			// Purely visual fissures: use CosmeticRandom so synced SharedRandom is untouched!
+			var rng = Game.CosmeticRandom;
 
 			world.AddFrameEndTask(w =>
 			{
@@ -1321,7 +1327,7 @@ namespace OpenRA.Mods.Ratc.Warheads
 		}
 	}
 
-	public class NapalmBurnFieldEffect : IEffect
+	public class NapalmBurnFieldEffect : IEffect, ISync
 	{
 		readonly Actor sourceActor;
 		readonly WPos center;
@@ -1331,6 +1337,7 @@ namespace OpenRA.Mods.Ratc.Warheads
 		readonly int damagePerTick;
 		readonly BitSet<DamageType> damageTypes;
 		readonly List<(WPos Pos, Animation Anim, int StartTick, int EndTick)> flames = new();
+		[Sync]
 		int ticks;
 
 		public NapalmBurnFieldEffect(World world, Actor sourceActor, WPos center, WDist radius, int duration, int tickInterval, int damagePerTick, int flameCount, BitSet<DamageType> damageTypes)
@@ -1343,11 +1350,11 @@ namespace OpenRA.Mods.Ratc.Warheads
 			this.damagePerTick = damagePerTick;
 			this.damageTypes = damageTypes;
 
-			var rng = world.SharedRandom;
+			// Purely visual fire positions use CosmeticRandom (never desyncs SharedRandom!)
+			var rng = Game.CosmeticRandom;
 			var images = new[] { "burn-l", "burn-m", "burn-s" };
 			for (var i = 0; i < flameCount; i++)
 			{
-				// Uniform area distribution across the wide napalm circle (sqrt(u) * R)
 				var ang = rng.Next(0, 6283) * 0.001;
 				var frac = Math.Sqrt(rng.Next(0, 1000) / 1000.0);
 				var r = (int)(frac * radius.Length * 0.92);
@@ -1377,9 +1384,8 @@ namespace OpenRA.Mods.Ratc.Warheads
 				if (ticks >= f.StartTick && ticks < f.EndTick)
 					f.Anim.Tick();
 
-			var rng = world.SharedRandom;
-
-			// Periodic roaring flame bursts & billowing dark napalm smoke across the burning field
+			// Purely visual flame bursts & smoke use CosmeticRandom!
+			var rng = Game.CosmeticRandom;
 			if (ticks % 6 == 0 && ticks < duration - 30)
 			{
 				var ang = rng.Next(0, 6283) * 0.001;
@@ -1396,42 +1402,39 @@ namespace OpenRA.Mods.Ratc.Warheads
 				}
 			}
 
-			// Crackling fire audio ambience every ~3 seconds
 			if (ticks % 75 == 10)
 				Game.Sound.Play(SoundType.World, "firebl3.aud", center);
 
-			// Apply continuous napalm burn damage to EVERY ground/water/building actor currently in the radius!
+			// Pure deterministic 64-bit integer burn damage across all CPU architectures!
 			if (ticks % tickInterval == 0)
 			{
 				var actors = world.FindActorsInCircle(center, radius);
 				var attacker = sourceActor ?? world.WorldActor;
+				var maxR = Math.Max(1, radius.Length);
 				foreach (var a in actors)
 				{
 					if (a.IsDead || !a.IsInWorld || a.TraitOrDefault<IHealth>() == null)
 						continue;
 
-					// Don't roast high-flying airborne aircraft — burn ground units, ships, infantry & buildings
 					if (world.Map.DistanceAboveTerrain(a.CenterPosition).Length > 512)
 						continue;
 
-					var dist = (a.CenterPosition - center).HorizontalLength;
-					var norm = Math.Clamp(dist / (double)Math.Max(1, radius.Length), 0.0, 1.0);
-					// Smooth radial falloff: 100% at core -> 60% at mid-radius -> 30% at outer edge
-					var falloff = 1.0 - 0.70 * norm;
+					var dist = Math.Min((long)(a.CenterPosition - center).HorizontalLength, maxR);
+					// Smooth integer falloff: 1000 at core -> 300 at outer edge
+					var falloff = 1000L - (700L * dist) / maxR;
 
-					// Armor scaling matching RA1 incendiary nuke ratios
-					var armorMult = 1.0;
+					var armorPct = 100L;
 					var armor = a.TraitOrDefault<Armor>();
 					if (armor != null)
 					{
 						var t = armor.Info.Type;
 						if (t == "Wood")
-							armorMult = 0.60;
+							armorPct = 60L;
 						else if (t == "Concrete")
-							armorMult = 0.35;
+							armorPct = 35L;
 					}
 
-					var dmg = Math.Max(15, (int)Math.Round(damagePerTick * falloff * armorMult));
+					var dmg = Math.Max(15, (int)((damagePerTick * falloff * armorPct) / 100000L));
 					a.InflictDamage(attacker, new Damage(dmg, damageTypes));
 				}
 			}

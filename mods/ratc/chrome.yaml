@@ -55,6 +55,8 @@ flags:
 	Regions:
 		japan: 226, 129, 30, 15
 		canada: 226, 113, 30, 15
+		axis: 226, 193, 30, 15
+		RandomAxis: 226, 209, 30, 15
 
 sidebar-japan:
 	Inherits: ^Sidebar
