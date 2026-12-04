@@ -13,8 +13,8 @@ OwenVoice:
 ArcherVoice:
 	DefaultVariant:
 	Voices:
-		Select: archer_yessir.wav,archer_revenge.wav
-		Move: archer_yessir.wav,archer_science.wav
+		Select: archer_yessir.wav,archer_death2owen.wav,archer_revenge.wav
+		Move: archer_yessir.wav,archer_death2owen.wav,archer_science.wav
 		Action: archer_death2owen.wav,archer_science.wav,archer_revenge.wav
 		Attack: archer_death2owen.wav,archer_death2owen.wav,archer_revenge.wav
 		Demolish: archer_death2owen.wav,archer_science.wav
