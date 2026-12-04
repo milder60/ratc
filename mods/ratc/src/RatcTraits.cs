@@ -1322,7 +1322,7 @@ namespace OpenRA.Mods.Ratc.Traits
 		string IOrderVoice.VoicePhraseForOrder(Actor self, Order order)
 		{
 			if (order.OrderString == "BurrowSubterranean" || order.OrderString == "TunnelToCell")
-				return "Move";
+				return "Action";
 
 			return null;
 		}
@@ -1346,7 +1346,7 @@ namespace OpenRA.Mods.Ratc.Traits
 					}
 				}
 			}
-			else if (order.OrderString == "TunnelToCell" && phase == PhaseUnderground)
+			else if (order.OrderString == "TunnelToCell" && phase == PhaseUnderground && order.Target.Type != TargetType.Invalid)
 			{
 				var cell = self.World.Map.CellContaining(order.Target.CenterPosition);
 				if (IsValidLandDestination(cell))
@@ -1609,7 +1609,7 @@ namespace OpenRA.Mods.Ratc.Traits
 
 			public bool CanTarget(Actor self, in Target target, ref TargetModifiers modifiers, ref string cursor)
 			{
-				if (driller.phase != PhaseUnderground)
+				if (driller.phase != PhaseUnderground || target.Type == TargetType.Invalid)
 					return false;
 
 				if (target.Type == TargetType.Actor && target.Actor == self)
