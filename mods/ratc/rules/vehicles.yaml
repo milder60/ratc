@@ -35,6 +35,22 @@
 		RequiresSelection: false
 		ValidRelationships: Ally, Neutral, Enemy
 		RequiresCondition: moral-distress
+	ExternalCondition@DISORIENTED:
+		Condition: disoriented
+	Disoriented:
+		RequiresCondition: disoriented
+	WithColoredOverlay@DISORIENTED:
+		Color: 70FF6644
+		RequiresCondition: disoriented
+	WithDecoration@DISORIENTED:
+		Image: disoriented_icon
+		Sequence: idle
+		Palette: chrome
+		Position: Top
+		Margin: 0, 2
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: disoriented
 
 JEEP:
 	Buildable:
@@ -500,6 +516,106 @@ SHOGUNMECH:
 	WithSpriteTurret:
 	Selectable:
 		DecorationBounds: 1621, 1621, 0, -120
+	ProducibleWithLevel:
+		Prerequisites: vehicles.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: vehicles.upgraded
+
+DRILLER:
+	Inherits: ^TrackedVehicle
+	Inherits@selection: ^SelectableSupportUnit
+	Inherits@CARGOPIPS: ^CargoPips
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 335
+		Prerequisites: ~vehicles.canada, canada.owen.alive, ~techlevel.high
+		Description: Canadian single-use subterranean tunnel-boring transport.\nCarries 1 infantry (unlocked while General Owen is in the field).\nDeploy (D) to burrow underground unseen by enemies, then click a\nland target to tunnel beneath walls and cliffs.\nShakes nearby ground before surfacing; disembarking passenger is\ndisoriented for 5s and the driller breaks down.\n  Unarmed Stealth Transport
+	Valued:
+		Cost: 950
+	Tooltip:
+		Name: Subterranean Driller
+		GenericName: Transport
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 36000
+	Armor:
+		Type: Heavy
+	Mobile:
+		Speed: 66
+		TurnSpeed: 20
+		PauseOnCondition: notmobile || being-captured || underground || drilling
+	RevealsShroud:
+		MinRange: 3c0
+		Range: 4c512
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 3c0
+	Cargo:
+		Types: Infantry
+		MaxWeight: 1
+		EjectOnDeath: false
+		LoadingCondition: notmobile
+	SubterraneanDriller:
+	Cloak:
+		RequiresCondition: underground
+		InitialDelay: 0
+		CloakDelay: 0
+		UncloakOn: None
+		DetectionTypes: SubterraneanUnseen
+		Palette: submerged
+	Targetable:
+		RequiresCondition: !parachute && !underground
+	Targetable@REPAIR:
+		RequiresCondition: !parachute && damaged && !underground
+	Explodes:
+		Weapon: DrillerBreakdown
+		EmptyWeapon: DrillerBreakdown
+	Selectable:
+		DecorationBounds: 1365, 1365, 0, -100
+
+CHEMTANK:
+	Inherits: ^TrackedVehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 245
+		Prerequisites: ~vehicles.japan, dome, ~techlevel.medium
+		Description: Japanese armored chemical warfare tank.\nSprays blinding toxic aerosol that deals moderate splash damage\nand disorients enemy infantry & vehicles for 5 seconds\n(unable to move or fire, with 4s post-recovery immunity).\n  Strong vs Infantry, Vehicles (Disabling Support)\n  Weak vs Aircraft, Long-Range Artillery
+	Valued:
+		Cost: 1300
+	Tooltip:
+		Name: Chemical Tank
+		GenericName: Tank
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 44000
+	Armor:
+		Type: Heavy
+	Mobile:
+		Speed: 64
+	RevealsShroud:
+		MinRange: 4c0
+		Range: 6c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 4c0
+	Turreted:
+		TurnSpeed: 20
+	Armament:
+		Weapon: ChemBlindCannon
+		LocalOffset: 680,0,220
+		MuzzleSequence: muzzle
+	AttackTurreted:
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	Voiced:
+		VoiceSet: ChemVoice
+	Selectable:
+		DecorationBounds: 1536, 1536, 0, -120
 	ProducibleWithLevel:
 		Prerequisites: vehicles.upgraded
 	WithProductionIconOverlay:

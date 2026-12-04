@@ -138,12 +138,12 @@
         Name: Japan
         InternalName: japan
         Side: Axis
-        Description: Japan: High-Tech Warfare led by Dr. Archer\nHero Unit: Dr. Archer (Stealth Commando)\nSpecial Units: Robot Soldier, Shogun Mech, Atomic Tank, Flame Tank, Drone Truck, Chrono Ore Truck, Zero Fighter, Kamikaze, Helios Spire, Beluga Disruptor, Kuroshio Sub, Yamato Dreadnought
+        Description: Japan: High-Tech Warfare led by Dr. Archer\nHero Unit: Dr. Archer (Stealth Commando)\nSpecial Units: Robot Soldier, Shogun Mech, Atomic Tank, Chemical Tank, Flame Tank, Drone Truck, Chrono Ore Truck, Zero Fighter, Kamikaze, Helios Spire, Beluga Disruptor, Kuroshio Sub, Yamato Dreadnought
     Faction@canada:
         Name: Canada
         InternalName: canada
         Side: Allies
-        Description: Canada: Cryo & Arctic Northern Task Force\nHero Unit: General Owen (Dr. Archer's Brother)\nSpecial Units: Ice Tank, Kodiak Shatter Tank, Arctic Snowmobile, Armored Ore Rig, Battle Polar Bear, Mountie Sniper, Enhanced Soldier, Avro Arrow, Blizzard Chopper, Ice Turret, Aurora Prism Tower, Sea Miner, Icebreaker Battleship
+        Description: Canada: Cryo & Arctic Northern Task Force\nHero Unit: General Owen (Dr. Archer's Brother)\nSpecial Units: Ice Tank, Kodiak Shatter Tank, Subterranean Driller, Arctic Snowmobile, Armored Ore Rig, Battle Polar Bear, Mountie Sniper, Enhanced Soldier, Avro Arrow, Blizzard Chopper, Ice Turret, Aurora Prism Tower, Sea Miner, Icebreaker Battleship
     Faction@random:
         Name: Any
         InternalName: Random

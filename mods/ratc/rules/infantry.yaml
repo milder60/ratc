@@ -6,6 +6,22 @@
 	WithColoredOverlay@FROZEN:
 		Color: 70D8FFB8
 		RequiresCondition: frozen
+	ExternalCondition@DISORIENTED:
+		Condition: disoriented
+	Disoriented:
+		RequiresCondition: disoriented
+	WithColoredOverlay@DISORIENTED:
+		Color: 70FF6644
+		RequiresCondition: disoriented
+	WithDecoration@DISORIENTED:
+		Image: disoriented_icon
+		Sequence: idle
+		Palette: chrome
+		Position: Top
+		Margin: 0, 2
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: disoriented
 
 E7:
 	Buildable:
@@ -241,7 +257,9 @@ GENERALOWEN:
 		BuildPaletteOrder: 120
 		Prerequisites: ~tent, ~infantry.canada, atek, ~techlevel.high
 		BuildLimit: 1
-		Description: Dr. Archer's muscular brother and Canada's elite hero commando.\nArmed with high-powered dual pistols and C4 explosives.\nMaximum 1 can be trained.\n  Strong vs Infantry, Buildings\n  Weak vs Vehicles, Aircraft\n  Special Ability: Destroy Building with C4
+		Description: Dr. Archer's muscular brother and Canada's elite hero commando.\nArmed with high-powered dual pistols and C4 explosives.\nUnlocks the Subterranean Driller while alive on the field.\nMaximum 1 can be trained.\n  Strong vs Infantry, Buildings\n  Weak vs Vehicles, Aircraft\n  Special Ability: Destroy Building with C4
+	ProvidesPrerequisite@owenlive:
+		Prerequisite: canada.owen.alive
 	Valued:
 		Cost: 1500
 	Tooltip:

@@ -68,6 +68,11 @@ explosion:
 		Length: *
 		Tick: 75
 		ZOffset: 1023
+	chem_cloud:
+		Filename: chemcloud.shp
+		Length: *
+		Tick: 65
+		ZOffset: 1023
 
 icetank:
 	idle:
@@ -173,5 +178,40 @@ shogunmech:
 		Length: *
 	icon:
 		Filename: shogunmech_icon.shp
+
+driller:
+	idle:
+		Filename: driller.shp
+		Facings: 32
+	icon:
+		Filename: driller_icon.shp
+
+chemtank:
+	idle:
+		Filename: chemtank.shp
+		Facings: 32
+	turret:
+		Filename: chemtank.shp
+		Start: 32
+		Facings: 32
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+	icon:
+		Filename: chemtank_icon.shp
+
+chemcloud:
+	idle:
+		Filename: chemcloud.shp
+		Length: *
+		Tick: 55
+		ZOffset: 1023
+
+disoriented_icon:
+	idle:
+		Filename: disoriented_icon.shp
+		Length: *
+		Tick: 80
+		ZOffset: 2047
 
 

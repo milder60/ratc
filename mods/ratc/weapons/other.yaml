@@ -1123,3 +1123,43 @@ JetpackPulseRifle:
 			Concrete: 38
 		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
 
+ChemBlindCannon:
+	ReloadDelay: 72
+	Range: 5c512
+	Report: flamer2.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	InvalidTargets: Air
+	Projectile: Bullet
+		Speed: 460
+		Image: chemcloud
+		TrailImage: chemcloud
+		TrailInterval: 2
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 1c256
+		Damage: 4800
+		Falloff: 100, 75, 45, 0
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 110
+			Wood: 55
+			Light: 85
+			Heavy: 70
+			Concrete: 35
+		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
+	Warhead@2Blind: ChemBlind
+		Range: 1c768
+		Duration: 125
+		Condition: disoriented
+		ValidTargets: Infantry, Vehicle
+		ValidRelationships: Enemy
+	Warhead@3Eff: CreateEffect
+		Explosions: chem_cloud
+		ValidTargets: Ground, GroundActor, WaterActor, Trees
+
+DrillerBreakdown:
+	Warhead@1Eff: CreateEffect
+		Explosions: med_explosion
+		ImpactSounds: kaboom22.aud
+		ValidTargets: Ground, Water, GroundActor, WaterActor
+

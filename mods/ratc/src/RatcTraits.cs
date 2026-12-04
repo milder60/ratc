@@ -11,6 +11,7 @@ using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.Activities;
 using OpenRA.Mods.Common.Effects;
 using OpenRA.Mods.Common.Graphics;
+using OpenRA.Mods.Common.Orders;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Mods.Common.Warheads;
 using OpenRA.Mods.Common.Widgets;
@@ -1083,6 +1084,549 @@ namespace OpenRA.Mods.Ratc.Traits
 			});
 		}
 	}
+
+	// =========================================================================
+	// 3f. Disoriented: Completely disorients/blinds a unit for 5 seconds
+	//     (cannot move, fire, or take action) with anti-permastun cooldown!
+	// =========================================================================
+	[Desc("Disorients or blinds a unit so it cannot move, fire, or take action while enabled (used by Subterranean Driller exit & Japan Chem Tank).")]
+	public class DisorientedInfo : ConditionalTraitInfo
+	{
+		[Desc("Ticks of immunity against re-blinding by Chemical Tanks after recovering (100 = 4 seconds).")]
+		public readonly int ReblindImmunityTicks = 100;
+
+		public override object Create(ActorInitializer init) { return new Disoriented(this); }
+	}
+
+	public class Disoriented : ConditionalTrait<DisorientedInfo>, ISpeedModifier, IReloadModifier, IFirepowerModifier, ITick, IResolveOrder, ISync
+	{
+		AttackBase[] attackBases;
+
+		[Sync]
+		bool wasDisoriented;
+
+		[Sync]
+		int immuneUntilTick;
+
+		public Disoriented(DisorientedInfo info)
+			: base(info) { }
+
+		public bool IsActive => !IsTraitDisabled;
+		public bool IsChemImmune(World world) => !IsTraitDisabled || world.WorldTick < immuneUntilTick;
+
+		protected override void Created(Actor self)
+		{
+			base.Created(self);
+			attackBases = self.TraitsImplementing<AttackBase>().ToArray();
+		}
+
+		protected override void TraitEnabled(Actor self)
+		{
+			base.TraitEnabled(self);
+			wasDisoriented = true;
+			self.CancelActivity();
+			if (attackBases != null)
+				foreach (var ab in attackBases)
+					ab.OnStopOrder(self);
+		}
+
+		protected override void TraitDisabled(Actor self)
+		{
+			base.TraitDisabled(self);
+			if (wasDisoriented)
+				immuneUntilTick = self.World.WorldTick + Info.ReblindImmunityTicks;
+			wasDisoriented = false;
+		}
+
+		int ISpeedModifier.GetSpeedModifier() { return IsTraitDisabled ? 100 : 0; }
+		int IReloadModifier.GetReloadModifier() { return IsTraitDisabled ? 100 : 10000; }
+		int IFirepowerModifier.GetFirepowerModifier() { return IsTraitDisabled ? 100 : 0; }
+
+		void IResolveOrder.ResolveOrder(Actor self, Order order)
+		{
+			if (!IsTraitDisabled)
+			{
+				self.CancelActivity();
+				if (attackBases != null)
+					foreach (var ab in attackBases)
+						ab.OnStopOrder(self);
+			}
+		}
+
+		void ITick.Tick(Actor self)
+		{
+			if (!IsTraitDisabled)
+			{
+				if (self.CurrentActivity != null)
+					self.CancelActivity();
+
+				if (attackBases != null)
+					foreach (var ab in attackBases)
+						ab.OnStopOrder(self);
+			}
+		}
+	}
+
+	// =========================================================================
+	// 3g. SubterraneanDriller: Canadian single-use stealth tunnel-boring transport.
+	//     Carries 1 infantry, burrows underground (ally-visible, enemy-hidden),
+	//     tunnels to clicked land destination, shakes nearby screens/ground as
+	//     an emergence warning, pops up, unloads passenger (disoriented 5s),
+	//     and breaks down!
+	// =========================================================================
+	[Desc("Allows a transport to burrow underground, tunnel unseen by enemies to a chosen land destination, shake the ground before popping up, unload its passenger disoriented for 5s, and break down.")]
+	public class SubterraneanDrillerInfo : TraitInfo, Requires<MobileInfo>, Requires<CargoInfo>
+	{
+		[GrantedConditionReference]
+		[Desc("Condition granted while completely underground (drives Cloak, disables Targetable & Mobile).")]
+		public readonly string UndergroundCondition = "underground";
+
+		[GrantedConditionReference]
+		[Desc("Condition granted while actively burrowing or surfacing (locks normal Mobile driving).")]
+		public readonly string TransitionCondition = "drilling";
+
+		[Desc("Ticks spent burrowing down into the earth (20 = 0.8s).")]
+		public readonly int BurrowTicks = 20;
+
+		[Desc("Ticks of ground-shaking emergence warning before popping up (55 = 2.2s).")]
+		public readonly int SurfacingWarningTicks = 55;
+
+		[Desc("Underground tunneling speed in WDist per tick.")]
+		public readonly int TunnelSpeed = 96;
+
+		[Desc("Ticks of disorientation applied to the disembarking passenger (125 = 5 seconds).")]
+		public readonly int PassengerDisorientTicks = 125;
+
+		[Desc("ExternalCondition name granted to the passenger upon surfacing.")]
+		public readonly string DisorientCondition = "disoriented";
+
+		[Desc("Ticks after surfacing & unloading before this single-use driller breaks down (18 = 0.72s).")]
+		public readonly int BreakdownDelayTicks = 18;
+
+		[Desc("Sound played when burrowing underground and popping up.")]
+		public readonly string BurrowSound = "quake_burrow.wav";
+
+		[Desc("Sound played during emergence warning shakes.")]
+		public readonly string RumbleSound = "quake_rumble.wav";
+
+		[Desc("Screen shake intensity when surfacing (attenuates naturally with distance to nearby players).")]
+		public readonly int ShakeIntensity = 10;
+
+		public override object Create(ActorInitializer init) { return new SubterraneanDriller(init.Self, this); }
+	}
+
+	public class SubterraneanDriller : IIssueOrder, IResolveOrder, IIssueDeployOrder, ITick, INotifyCreated, IOrderVoice, ISync
+	{
+		// Phases: 0=Surface, 1=Burrowing, 2=Underground, 3=SurfacingWarning, 4=BreakingDown
+		const int PhaseSurface = 0;
+		const int PhaseBurrowing = 1;
+		const int PhaseUnderground = 2;
+		const int PhaseSurfacing = 3;
+		const int PhaseBreakingDown = 4;
+
+		readonly Actor self;
+		readonly SubterraneanDrillerInfo info;
+		Mobile mobile;
+		Cargo cargo;
+
+		[Sync]
+		int phase = PhaseSurface;
+
+		[Sync]
+		int phaseTicks;
+
+		[Sync]
+		bool hasDestination;
+
+		[Sync]
+		CPos destCell;
+
+		int undergroundToken = Actor.InvalidConditionToken;
+		int transitionToken = Actor.InvalidConditionToken;
+
+		public SubterraneanDriller(Actor self, SubterraneanDrillerInfo info)
+		{
+			this.self = self;
+			this.info = info;
+		}
+
+		void INotifyCreated.Created(Actor self)
+		{
+			mobile = self.Trait<Mobile>();
+			cargo = self.Trait<Cargo>();
+		}
+
+		bool IsValidLandDestination(CPos cell)
+		{
+			if (!self.World.Map.Contains(cell))
+				return false;
+
+			var terrain = self.World.Map.GetTerrainInfo(cell).Type;
+			if (terrain == "Water" || terrain == "Rock" || terrain == "Wall" || terrain == "Tree")
+				return false;
+
+			// Allow tunneling to any land cell the driller could stand on (ignoring mobile actors along the way)
+			return mobile.CanEnterCell(cell, self, BlockedByActor.Immovable);
+		}
+
+		CPos FindNearestFreeEmergeCell(CPos center)
+		{
+			if (mobile.CanEnterCell(center, self, BlockedByActor.All))
+				return center;
+
+			for (var r = 1; r <= 4; r++)
+			{
+				foreach (var cell in self.World.Map.FindTilesInAnnulus(center, r, r))
+				{
+					if (self.World.Map.Contains(cell) && mobile.CanEnterCell(cell, self, BlockedByActor.All))
+						return cell;
+				}
+			}
+
+			return center;
+		}
+
+		IEnumerable<IOrderTargeter> IIssueOrder.Orders
+		{
+			get
+			{
+				yield return new DeployOrderTargeter("BurrowSubterranean", 15,
+					() => (phase == PhaseSurface || (phase == PhaseUnderground && IsValidLandDestination(self.World.Map.CellContaining(self.CenterPosition))))
+						? "deploy" : "deploy-blocked");
+
+				yield return new TunnelMoveOrderTargeter(this);
+			}
+		}
+
+		Order IIssueOrder.IssueOrder(Actor self, IOrderTargeter order, in Target target, bool queued)
+		{
+			if (order.OrderID == "BurrowSubterranean")
+				return new Order("BurrowSubterranean", self, false);
+
+			if (order.OrderID == "TunnelToCell")
+				return new Order("TunnelToCell", self, target, false);
+
+			return null;
+		}
+
+		Order IIssueDeployOrder.IssueDeployOrder(Actor self, bool queued)
+		{
+			return new Order("BurrowSubterranean", self, false);
+		}
+
+		bool IIssueDeployOrder.CanIssueDeployOrder(Actor self, bool queued)
+		{
+			return phase == PhaseSurface || phase == PhaseUnderground;
+		}
+
+		string IOrderVoice.VoicePhraseForOrder(Actor self, Order order)
+		{
+			if (order.OrderString == "BurrowSubterranean" || order.OrderString == "TunnelToCell")
+				return "Move";
+
+			return null;
+		}
+
+		void IResolveOrder.ResolveOrder(Actor self, Order order)
+		{
+			if (order.OrderString == "BurrowSubterranean")
+			{
+				if (phase == PhaseSurface)
+				{
+					StartBurrowing();
+				}
+				else if (phase == PhaseUnderground)
+				{
+					var cur = self.World.Map.CellContaining(self.CenterPosition);
+					if (IsValidLandDestination(cur))
+					{
+						destCell = cur;
+						hasDestination = false;
+						StartSurfacingWarning();
+					}
+				}
+			}
+			else if (order.OrderString == "TunnelToCell" && phase == PhaseUnderground)
+			{
+				var cell = self.World.Map.CellContaining(order.Target.CenterPosition);
+				if (IsValidLandDestination(cell))
+				{
+					destCell = cell;
+					hasDestination = true;
+				}
+			}
+			else if (order.OrderString == "Stop" && phase == PhaseUnderground)
+			{
+				hasDestination = false;
+			}
+		}
+
+		void StartBurrowing()
+		{
+			phase = PhaseBurrowing;
+			phaseTicks = info.BurrowTicks;
+			hasDestination = false;
+			self.CancelActivity();
+
+			if (transitionToken == Actor.InvalidConditionToken && !string.IsNullOrEmpty(info.TransitionCondition))
+				transitionToken = self.GrantCondition(info.TransitionCondition);
+
+			var pos = self.CenterPosition;
+			if (!string.IsNullOrEmpty(info.BurrowSound))
+				Game.Sound.Play(SoundType.World, info.BurrowSound, pos);
+
+			self.World.AddFrameEndTask(w =>
+			{
+				w.Add(new SpriteEffect(pos, w, "smokey", "idle", "effect"));
+				w.Add(new SpriteEffect(pos, w, "explosion", "artillery_explosion", "effect"));
+			});
+		}
+
+		void EnterUnderground()
+		{
+			phase = PhaseUnderground;
+			phaseTicks = 0;
+
+			// Remove ground blocking footprint so units can drive cleanly over the underground driller
+			mobile.RemoveInfluence();
+
+			if (undergroundToken == Actor.InvalidConditionToken && !string.IsNullOrEmpty(info.UndergroundCondition))
+				undergroundToken = self.GrantCondition(info.UndergroundCondition);
+
+			if (transitionToken != Actor.InvalidConditionToken)
+				transitionToken = self.RevokeCondition(transitionToken);
+		}
+
+		void StartSurfacingWarning()
+		{
+			phase = PhaseSurfacing;
+			phaseTicks = info.SurfacingWarningTicks;
+			hasDestination = false;
+
+			if (transitionToken == Actor.InvalidConditionToken && !string.IsNullOrEmpty(info.TransitionCondition))
+				transitionToken = self.GrantCondition(info.TransitionCondition);
+
+			TriggerEmergenceTremor(self.World.Map.CenterOfCell(destCell), spawnCrack: true);
+		}
+
+		void TriggerEmergenceTremor(WPos emergePos, bool spawnCrack)
+		{
+			// Proximity-attenuated screen shake (ScreenShaker scales by 1/distance^2 to viewport!)
+			self.World.WorldActor.TraitOrDefault<ScreenShaker>()?.AddEffect(32, emergePos, info.ShakeIntensity);
+
+			if (!string.IsNullOrEmpty(info.RumbleSound))
+				Game.Sound.Play(SoundType.World, info.RumbleSound, emergePos);
+
+			var rng = Game.CosmeticRandom;
+			self.World.AddFrameEndTask(w =>
+			{
+				if (spawnCrack)
+					w.Add(new OpenRA.Mods.Ratc.Warheads.QuakeCrackEffect(w, emergePos, "quakecrack", "idle", "effect", 375));
+
+				for (var i = 0; i < 3; i++)
+				{
+					var off = new WVec(rng.Next(-380, 381), rng.Next(-380, 381), 64);
+					w.Add(new SpriteEffect(emergePos + off, w, "smokey", "idle", "effect"));
+				}
+			});
+		}
+
+		void FinishSurfacingAndUnload()
+		{
+			var emergeCell = FindNearestFreeEmergeCell(destCell);
+			var emergePos = self.World.Map.CenterOfCell(emergeCell);
+
+			// Pop back onto the surface!
+			if (undergroundToken != Actor.InvalidConditionToken)
+				undergroundToken = self.RevokeCondition(undergroundToken);
+
+			mobile.SetPosition(self, emergeCell);
+
+			if (!string.IsNullOrEmpty(info.BurrowSound))
+				Game.Sound.Play(SoundType.World, info.BurrowSound, emergePos);
+
+			self.World.WorldActor.TraitOrDefault<ScreenShaker>()?.AddEffect(24, emergePos, info.ShakeIntensity + 2);
+			self.World.AddFrameEndTask(w =>
+			{
+				w.Add(new SpriteEffect(emergePos, w, "explosion", "artillery_explosion", "effect"));
+				w.Add(new SpriteEffect(emergePos + new WVec(0, 0, 96), w, "smokey", "idle", "effect"));
+			});
+
+			// Unload the 1 infantry passenger & disorient them for 5 seconds!
+			if (cargo != null && !cargo.IsEmpty())
+			{
+				var passenger = cargo.Unload(self);
+				if (passenger != null && !passenger.IsDead && !passenger.Disposed)
+				{
+					var pPos = passenger.TraitOrDefault<IPositionable>();
+					var dropCell = emergeCell;
+					if (pPos != null)
+					{
+						var found = false;
+						for (var r = 1; r <= 3 && !found; r++)
+						{
+							foreach (var c in self.World.Map.FindTilesInAnnulus(emergeCell, r, r))
+							{
+								if (self.World.Map.Contains(c) && pPos.CanEnterCell(c, self, BlockedByActor.All))
+								{
+									dropCell = c;
+									found = true;
+									break;
+								}
+							}
+						}
+
+						var sharesCell = passenger.Info.TraitInfo<IPositionableInfo>().SharesCell;
+						var subCell = sharesCell ? self.World.ActorMap.FreeSubCell(dropCell) : SubCell.FullCell;
+						pPos.SetPosition(passenger, dropCell, subCell);
+					}
+
+					self.World.AddFrameEndTask(w =>
+					{
+						if (passenger.IsDead || passenger.Disposed)
+							return;
+
+						if (!passenger.IsInWorld)
+							w.Add(passenger);
+
+						// Disorient passenger for 5 seconds (125 ticks) after exiting the subterranean driller!
+						var ext = passenger.TraitsImplementing<ExternalCondition>()
+							.FirstOrDefault(t => t.Info.Condition == info.DisorientCondition && t.CanGrantCondition(self));
+						if (ext != null)
+							ext.GrantCondition(passenger, self, info.PassengerDisorientTicks);
+					});
+				}
+			}
+
+			// Single-use driller breaks down shortly after surfacing & releasing its passenger
+			phase = PhaseBreakingDown;
+			phaseTicks = info.BreakdownDelayTicks;
+		}
+
+		void ITick.Tick(Actor self)
+		{
+			if (!self.IsInWorld || self.IsDead)
+				return;
+
+			if (phase == PhaseBurrowing)
+			{
+				// Prevent Cargo's simultaneous Deploy->Unload activity from ejecting the passenger while burrowing
+				if (self.CurrentActivity != null)
+					self.CancelActivity();
+
+				if (phaseTicks % 6 == 0)
+				{
+					var pos = self.CenterPosition;
+					self.World.AddFrameEndTask(w => w.Add(new SpriteEffect(pos, w, "smokey", "idle", "effect")));
+				}
+
+				if (--phaseTicks <= 0)
+					EnterUnderground();
+
+				return;
+			}
+
+			if (phase == PhaseUnderground)
+			{
+				if (self.CurrentActivity != null)
+					self.CancelActivity();
+
+				if (!hasDestination)
+					return;
+
+				var targetPos = self.World.Map.CenterOfCell(destCell);
+				var diff = targetPos - self.CenterPosition;
+				var distSq = diff.HorizontalLengthSquared;
+				var speed = (long)info.TunnelSpeed;
+
+				if (distSq <= speed * speed)
+				{
+					mobile.SetCenterPosition(self, targetPos);
+					hasDestination = false;
+					StartSurfacingWarning();
+					return;
+				}
+
+				var dist = diff.HorizontalLength;
+				if (dist > 0)
+				{
+					var step = new WVec((int)(diff.X * speed / dist), (int)(diff.Y * speed / dist), 0);
+					mobile.SetCenterPosition(self, self.CenterPosition + step);
+					mobile.Facing = diff.Yaw;
+				}
+
+				return;
+			}
+
+			if (phase == PhaseSurfacing)
+			{
+				if (self.CurrentActivity != null)
+					self.CancelActivity();
+
+				// Keep pulsing ground-shake & dust puffs every 18 ticks during the 2.2s warning window!
+				if (phaseTicks > 0 && phaseTicks < info.SurfacingWarningTicks && phaseTicks % 18 == 0)
+					TriggerEmergenceTremor(self.World.Map.CenterOfCell(destCell), spawnCrack: false);
+
+				if (--phaseTicks <= 0)
+					FinishSurfacingAndUnload();
+
+				return;
+			}
+
+			if (phase == PhaseBreakingDown)
+			{
+				if (phaseTicks % 5 == 0)
+				{
+					var pos = self.CenterPosition;
+					self.World.AddFrameEndTask(w => w.Add(new SpriteEffect(pos, w, "smokey", "idle", "effect")));
+				}
+
+				if (--phaseTicks <= 0)
+				{
+					// Clean mechanical breakdown of the single-use driller (no friendly splash damage!)
+					self.World.AddFrameEndTask(w =>
+					{
+						if (!self.IsDead && !self.Disposed)
+							self.Kill(self);
+					});
+				}
+			}
+		}
+
+		sealed class TunnelMoveOrderTargeter : IOrderTargeter
+		{
+			readonly SubterraneanDriller driller;
+
+			public TunnelMoveOrderTargeter(SubterraneanDriller driller)
+			{
+				this.driller = driller;
+			}
+
+			public string OrderID => "TunnelToCell";
+			public int OrderPriority => 20;
+			public bool IsQueued => false;
+			public bool TargetOverridesSelection(Actor self, in Target target, List<Actor> actorsAt, CPos xy, TargetModifiers modifiers) => true;
+
+			public bool CanTarget(Actor self, in Target target, ref TargetModifiers modifiers, ref string cursor)
+			{
+				if (driller.phase != PhaseUnderground)
+					return false;
+
+				if (target.Type == TargetType.Actor && target.Actor == self)
+					return false;
+
+				var cell = self.World.Map.CellContaining(target.CenterPosition);
+				if (driller.IsValidLandDestination(cell))
+				{
+					cursor = "move";
+					return true;
+				}
+
+				cursor = "move-blocked";
+				return true;
+			}
+		}
+	}
 }
 
 namespace OpenRA.Mods.Ratc.Warheads
@@ -1647,6 +2191,54 @@ namespace OpenRA.Mods.Ratc.Warheads
 
 				foreach (var r in f.Anim.Render(f.Pos, palette))
 					yield return r;
+			}
+		}
+	}
+
+	// =========================================================================
+	// 12. ChemBlindWarhead: Japan Chemical Tank blinding aerosol — disorients
+	//     enemy infantry & vehicles for 5 seconds (with anti-permastun immunity!)
+	// =========================================================================
+	[Desc("Blinds and disorients enemy infantry and vehicles for 5 seconds so they cannot move or take action (respects anti-permastun cooldown).")]
+	public class ChemBlindWarhead : Warhead
+	{
+		[Desc("Splash radius of the blinding chemical cloud.")]
+		public readonly WDist Range = new(1792);
+
+		[Desc("Duration of chemical blindness/disorientation in ticks (125 = 5 seconds).")]
+		public readonly int Duration = 125;
+
+		[Desc("ExternalCondition name granted for disorientation.")]
+		public readonly string Condition = "disoriented";
+
+		public override void DoImpact(in Target target, WarheadArgs args)
+		{
+			var firedBy = args.SourceActor;
+			if (firedBy == null)
+				return;
+
+			var world = firedBy.World;
+			var pos = target.Type != TargetType.Invalid ? target.CenterPosition : firedBy.CenterPosition;
+
+			// Sort by ActorID for 100% multiplayer determinism across all CPUs!
+			var victims = world.FindActorsOnCircle(pos, Range)
+				.Where(a => a != firedBy && !a.IsDead && a.IsInWorld && !a.Disposed)
+				.OrderBy(a => a.ActorID)
+				.ToList();
+
+			foreach (var victim in victims)
+			{
+				if (!IsValidAgainst(victim, firedBy))
+					continue;
+
+				var dis = victim.TraitOrDefault<Disoriented>();
+				if (dis == null || dis.IsChemImmune(world))
+					continue;
+
+				var ext = victim.TraitsImplementing<ExternalCondition>()
+					.FirstOrDefault(t => t.Info.Condition == Condition && t.CanGrantCondition(firedBy));
+				if (ext != null)
+					ext.GrantCondition(victim, firedBy, Duration);
 			}
 		}
 	}
