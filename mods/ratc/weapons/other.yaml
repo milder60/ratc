@@ -687,7 +687,7 @@ QuakeNuke:
 NapalmNuke:
 	ValidTargets: Ground, Water, GroundActor, WaterActor, Underwater, AirborneActor, Trees
 	Warhead@1Dam_impact: SpreadDamage
-		Spread: 2c512
+		Spread: 1c512
 		Damage: 7500
 		Falloff: 1000, 368, 135, 50, 18, 7, 0
 		ValidTargets: GroundActor, WaterActor, Underwater, AirborneActor, Trees
@@ -715,9 +715,9 @@ NapalmNuke:
 		FlameCount: 38
 		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
 	Warhead@6Dam_wave1: SpreadDamage
-		Spread: 5c0
+		Spread: 2c512
 		Damage: 3000
-		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		Falloff: 1000, 500, 200, 50, 0
 		Delay: 6
 		ValidTargets: GroundActor, WaterActor, Underwater, AirborneActor, Trees
 		Versus:
@@ -736,9 +736,9 @@ NapalmNuke:
 		ImpactActors: false
 		ValidTargets: Ground, Water, Air
 	Warhead@9Dam_wave2: SpreadDamage
-		Spread: 7c512
+		Spread: 3c0
 		Damage: 3000
-		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		Falloff: 1000, 500, 200, 50, 0
 		Delay: 12
 		ValidTargets: GroundActor, Trees, WaterActor, Underwater, AirborneActor
 		Versus:
@@ -747,9 +747,9 @@ NapalmNuke:
 			Concrete: 25
 		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
 	Warhead@10Dam_wave3: SpreadDamage
-		Spread: 10c0
+		Spread: 3c512
 		Damage: 3000
-		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		Falloff: 1000, 500, 200, 50, 0
 		Delay: 18
 		ValidTargets: GroundActor, Trees, WaterActor, Underwater, AirborneActor
 		Versus:
@@ -757,9 +757,9 @@ NapalmNuke:
 			Concrete: 25
 		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
 	Warhead@11Dam_wave4: SpreadDamage
-		Spread: 12c512
+		Spread: 4c0
 		Damage: 3000
-		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		Falloff: 1000, 500, 200, 50, 0
 		Delay: 24
 		ValidTargets: GroundActor, Trees, WaterActor, Underwater, AirborneActor
 		Versus:
@@ -851,9 +851,9 @@ AuroraPrismBeam:
 
 IcebreakerCryoMortar:
 	Inherits: ^Artillery
-	ReloadDelay: 95
+	ReloadDelay: 180
 	MinRange: 3c0
-	Range: 14c0
+	Range: 16c0
 	Burst: 2
 	BurstDelays: 12
 	Report: turret1.aud
@@ -864,25 +864,25 @@ IcebreakerCryoMortar:
 		TrailImage: icebolt
 		TrailInterval: 2
 		LaunchAngle: 95
-		Inaccuracy: 640
+		Inaccuracy: 1c512
 		Blockable: false
 	-Warhead@1Dam:
 	Warhead@1Freeze: GrantExternalCondition
 		Condition: frozen
-		Duration: 100
-		Range: 2c0
+		Duration: 75
+		Range: 1c256
 		ValidTargets: GroundActor, WaterActor
 	Warhead@2Dam: SpreadDamage
-		Spread: 768
-		Damage: 17820
+		Spread: 448
+		Damage: 12500
 		Falloff: 100, 70, 40, 15, 0
 		ValidTargets: GroundActor, WaterActor, Trees
 		Versus:
-			None: 110
-			Wood: 100
-			Light: 100
-			Heavy: 110
-			Concrete: 95
+			None: 60
+			Wood: 50
+			Light: 60
+			Heavy: 35
+			Concrete: 100
 		InvalidTargets: Air
 		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
 	Warhead@3Eff: CreateEffect
