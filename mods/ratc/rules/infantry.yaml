@@ -150,7 +150,9 @@ ARCHER:
 		Range: 7c0
 	Demolition:
 		DetonationDelay: 45
-		Voice: Action
+		Voice: Demolish
+	AttackFrontal:
+		Voice: Attack
 	Passenger:
 		CustomPipType: red
 		Voice: Move
@@ -277,7 +279,9 @@ GENERALOWEN:
 		Range: 7c0
 	Demolition:
 		DetonationDelay: 45
-		Voice: Action
+		Voice: Demolish
+	AttackFrontal:
+		Voice: Attack
 	Passenger:
 		CustomPipType: red
 		Voice: Move

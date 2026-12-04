@@ -15,8 +15,8 @@ ArcherVoice:
 	Voices:
 		Select: archer_yessir.wav,archer_revenge.wav
 		Move: archer_yessir.wav,archer_science.wav
-		Action: archer_science.wav,archer_revenge.wav
-		Attack: archer_death2owen.wav,archer_revenge.wav,archer_science.wav
+		Action: archer_death2owen.wav,archer_science.wav,archer_revenge.wav
+		Attack: archer_death2owen.wav,archer_death2owen.wav,archer_revenge.wav
 		Demolish: archer_death2owen.wav,archer_science.wav
 		Die: dedman1.aud,dedman2.aud,dedman3.aud,dedman4.aud,dedman5.aud,dedman7.aud,dedman8.aud
 		Burned: dedman10.aud
