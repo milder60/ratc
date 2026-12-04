@@ -58,3 +58,14 @@ seamine:
 		Filename: seamine.shp
 		Length: 4
 		Tick: 240
+
+jgunboat:
+	idle:
+		Filename: jgunboat.shp
+		Facings: 32
+	turret:
+		Filename: jgunboat.shp
+		Start: 32
+		Facings: 32
+	icon:
+		Filename: jgunboat_icon.shp

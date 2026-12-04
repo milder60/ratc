@@ -344,3 +344,60 @@ SEAMINE:
 		EmptyWeapon: SeaMineBlast
 	RenderSprites:
 		Image: seamine
+
+PT:
+	Buildable:
+		Prerequisites: ~syrd, ~techlevel.low, ~!structures.japan
+
+JGUNBOAT:
+	Inherits: ^Ship
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@CARGOPIPS: ^CargoPips
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Submarine
+		BuildPaletteOrder: 20
+		Prerequisites: ~spen, ~ships.japan, ~techlevel.low
+		Description: Fast Japanese coastal assault gunboat & troop landing craft.\n15% faster than a standard Gunboat and carries up to 5 infantry.\nTriple-barrel turret fires 3 anti-armor/AA rockets per salvo.\nBalanced with lighter hull armor and slower rocket reload.\n  Strong vs Armor, Ships, Aircraft (Hit-and-Run)\n  Weak vs Heavy Naval Firepower, Submarines
+	Valued:
+		Cost: 850
+	Tooltip:
+		Name: Japanese Gunboat
+		GenericName: Gunboat
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 14500
+	Armor:
+		Type: Light
+	Mobile:
+		Locomotor: lcraft
+		TurnSpeed: 30
+		Speed: 163
+		PauseOnCondition: notmobile
+	RevealsShroud:
+		MinRange: 6c0
+		Range: 8c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 24
+		Offset: 128,0,0
+	Armament@PRIMARY:
+		Weapon: JapanGunboatRockets
+		LocalOffset: 320,-100,96, 320,0,96, 320,100,96
+	Armament@SECONDARY:
+		Name: secondary
+		Weapon: JapanGunboatRocketsAA
+		LocalOffset: 320,-100,96, 320,0,96, 320,100,96
+	AttackTurreted:
+	WithSpriteTurret:
+	Cargo:
+		Types: Infantry
+		MaxWeight: 5
+		PassengerFacing: 0
+		LoadingCondition: notmobile
+	-Chronoshiftable:
+	Selectable:
+		DecorationBounds: 1536, 1536

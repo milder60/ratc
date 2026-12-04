@@ -78,3 +78,14 @@ MountieVoice:
 		Die: mnt_die1
 		Burned: mnt_die1
 		Zapped: mnt_die1
+
+PolarBearVoice:
+	DefaultVariant:
+	Voices:
+		Select: bear_sel1.wav,bear_sel2.wav
+		Move: bear_act1.wav,bear_act2.wav
+		Action: bear_act1.wav,bear_act2.wav
+		Attack: bear_atk1.wav,bear_atk2.wav
+		Die: bear_die1.wav
+		Burned: bear_die1.wav
+		Zapped: bear_die1.wav

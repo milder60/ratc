@@ -103,6 +103,20 @@ helios:
 	icon:
 		Filename: helios_icon.shp
 
+icewall:
+	Defaults:
+		Filename: icewall.shp
+	idle:
+		Length: 16
+	scratched-idle:
+		Start: 16
+		Length: 16
+	damaged-idle:
+		Start: 32
+		Length: 16
+	icon:
+		Filename: icewall_icon.shp
+
 icemslo:
 	Inherits: mslo
 	icon:

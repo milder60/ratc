@@ -1627,6 +1627,73 @@ namespace OpenRA.Mods.Ratc.Traits
 			}
 		}
 	}
+
+	// =========================================================================
+	// 3h. IceWallRicochet: Canadian Ice Wall reflects every 6th hit back at
+	//     its attacker for 50% of the incoming shot's damage!
+	// =========================================================================
+	[Desc("Reflects every Nth incoming shot back at its attacker for a percentage of the original damage.")]
+	public class IceWallRicochetInfo : TraitInfo
+	{
+		[Desc("Bounce every Nth incoming hit back at the attacker.")]
+		public readonly int ReflectEveryNthHit = 6;
+
+		[Desc("Percentage of incoming damage reflected back at the attacker (50 = half damage).")]
+		public readonly int ReflectDamagePercent = 50;
+
+		[Desc("Sound played when an incoming shot ricochets off the ice wall.")]
+		public readonly string RicochetSound = "iceblast.wav";
+
+		public override object Create(ActorInitializer init) { return new IceWallRicochet(this); }
+	}
+
+	public class IceWallRicochet : INotifyDamage, ISync
+	{
+		readonly IceWallRicochetInfo info;
+
+		[Sync]
+		int hitCount;
+
+		public IceWallRicochet(IceWallRicochetInfo info)
+		{
+			this.info = info;
+		}
+
+		void INotifyDamage.Damaged(Actor self, AttackInfo e)
+		{
+			if (e.Damage.Value <= 0 || e.Attacker == null || e.Attacker == self || e.Attacker.IsDead || e.Attacker.Disposed || !e.Attacker.IsInWorld)
+				return;
+
+			// Prevent bouncing off non-combatant world actors or infinite wall-to-wall ricochet loops
+			if (e.Attacker.TraitOrDefault<Health>() == null || e.Attacker.TraitOrDefault<IceWallRicochet>() != null)
+				return;
+
+			hitCount++;
+			if (hitCount < info.ReflectEveryNthHit)
+				return;
+
+			hitCount = 0;
+			var reflectDamage = Math.Max(1, e.Damage.Value * info.ReflectDamagePercent / 100);
+			var attacker = e.Attacker;
+			var srcPos = self.CenterPosition + new WVec(0, 0, 256);
+			var dstPos = attacker.CenterPosition + new WVec(0, 0, 256);
+
+			if (!string.IsNullOrEmpty(info.RicochetSound))
+				Game.Sound.Play(SoundType.World, info.RicochetSound, srcPos);
+
+			self.World.AddFrameEndTask(w =>
+			{
+				if (!attacker.IsDead && !attacker.Disposed && attacker.IsInWorld)
+					attacker.InflictDamage(self, new Damage(reflectDamage));
+
+				w.Add(new OpenRA.Mods.Ratc.Warheads.AuroraBeamEffect(
+					srcPos, dstPos, 10, new WDist(42), Color.FromArgb(245, 195, 250, 255),
+					new WDist(108), Color.FromArgb(145, 70, 225, 255)));
+				w.Add(new SpriteEffect(srcPos, w, "explosion", "ice_burst", "effect"));
+				w.Add(new SpriteEffect(dstPos, w, "explosion", "ice_burst", "effect"));
+			});
+		}
+	}
 }
 
 namespace OpenRA.Mods.Ratc.Warheads
@@ -1835,9 +1902,19 @@ namespace OpenRA.Mods.Ratc.Warheads
 		}
 
 		static readonly ConditionalWeakTable<Actor, RollStamp> LastRollTicks = new();
+		static readonly ConditionalWeakTable<World, Dictionary<Player, int>> LastLoyalistSortieTicks = new();
 
 		[Desc("Radius of each leaflet drop burst.")]
 		public readonly WDist Range = new(3840);
+
+		[Desc("Percentage chance (0-100) per sortie for ONE hit enemy unit (infantry or armor) to defect into a commandable Japanese loyalist.")]
+		public readonly int LoyalistDefectChance = 50;
+
+		[Desc("Ticks separating distinct propaganda sorties per player so a 3-plane pass rolls at most 1 loyalist defection.")]
+		public readonly int LoyalistSortieCooldown = 250;
+
+		[Desc("Actor names excluded from Japanese loyalist defection.")]
+		public readonly HashSet<string> LoyalistExcludedActors = new() { "mcv", "driller" };
 
 		[Desc("Percentage chance (0-100) for human infantry to peacefully defect to civilian status.")]
 		public readonly int HumanConvertChance = 22;
@@ -1870,14 +1947,84 @@ namespace OpenRA.Mods.Ratc.Warheads
 			var pos = target.Type != TargetType.Invalid ? target.CenterPosition : firedBy.CenterPosition;
 			var now = world.WorldTick;
 			var rng = world.SharedRandom;
+			var newOwner = firedBy.Owner;
 
 			var neutral = world.Players.FirstOrDefault(p => p.InternalName == "Neutral")
 				?? world.Players.FirstOrDefault(p => p.NonCombatant);
 
 			var actors = world.FindActorsOnCircle(pos, Range).OrderBy(a => a.ActorID).ToList();
+
+			// 0. Per-sortie 50% chance for ONE enemy combat unit (infantry OR armor) to defect as a commandable Japanese loyalist!
+			Actor defectedLoyalist = null;
+			if (LoyalistDefectChance > 0 && newOwner != null && !newOwner.NonCombatant)
+			{
+				var loyalistCandidates = actors.Where(a =>
+				{
+					if (a == firedBy || a.IsDead || !a.IsInWorld || a.Disposed)
+						return false;
+					if (a.Owner.NonCombatant || !ValidRelationships.HasRelationship(newOwner.RelationshipWith(a.Owner)))
+						return false;
+					if (LoyalistExcludedActors.Contains(a.Info.Name.ToLowerInvariant()))
+						return false;
+					if (a.TraitOrDefault<Mobile>() == null)
+						return false;
+					var t = a.GetEnabledTargetTypes();
+					return t.Contains("Infantry") || t.Contains("Vehicle");
+				}).ToList();
+
+				if (loyalistCandidates.Count > 0)
+				{
+					var sortieMap = LastLoyalistSortieTicks.GetOrCreateValue(world);
+					if (!sortieMap.TryGetValue(newOwner, out var lastTick) || now - lastTick >= LoyalistSortieCooldown)
+					{
+						sortieMap[newOwner] = now;
+						if (rng.Next(100) < LoyalistDefectChance)
+						{
+							defectedLoyalist = loyalistCandidates[rng.Next(loyalistCandidates.Count)];
+							var loyalist = defectedLoyalist;
+							var lpos = loyalist.CenterPosition;
+
+							Game.Sound.Play(SoundType.World, "archer_revenge.wav", lpos);
+
+							world.AddFrameEndTask(w =>
+							{
+								if (loyalist.IsDead || loyalist.Disposed || !loyalist.IsInWorld)
+									return;
+
+								loyalist.ChangeOwner(newOwner);
+								loyalist.CancelActivity();
+
+								// Switch AutoTarget stance to AttackAnything so the loyalist immediately engages nearby former allies!
+								var at = loyalist.TraitOrDefault<AutoTarget>();
+								if (at != null)
+									at.SetStance(loyalist, UnitStance.AttackAnything);
+
+								// Actively acquire and attack the nearest nearby enemy immediately
+								var nearestEnemy = w.FindActorsOnCircle(loyalist.CenterPosition, WDist.FromCells(14))
+									.Where(e => e != loyalist && !e.IsDead && e.IsInWorld && !e.Disposed
+										&& !e.Owner.NonCombatant && newOwner.RelationshipWith(e.Owner) == PlayerRelationship.Enemy
+										&& (e.GetEnabledTargetTypes().Contains("Infantry") || e.GetEnabledTargetTypes().Contains("Vehicle") || e.GetEnabledTargetTypes().Contains("Structure")))
+									.OrderBy(e => (e.CenterPosition - loyalist.CenterPosition).HorizontalLengthSquared)
+									.ThenBy(e => e.ActorID)
+									.FirstOrDefault();
+
+								if (nearestEnemy != null)
+								{
+									var atkOrder = new Order("Attack", loyalist, Target.FromActor(nearestEnemy), false);
+									foreach (var r in loyalist.TraitsImplementing<IResolveOrder>())
+										r.ResolveOrder(loyalist, atkOrder);
+								}
+
+								w.Add(new SpriteEffect(loyalist.CenterPosition, w, "explosion", "leaflet_cloud", "effect"));
+							});
+						}
+					}
+				}
+			}
+
 			foreach (var victim in actors)
 			{
-				if (victim == firedBy || victim.IsDead || !victim.IsInWorld || victim.Disposed)
+				if (victim == firedBy || victim == defectedLoyalist || victim.IsDead || !victim.IsInWorld || victim.Disposed)
 					continue;
 
 				if (victim.Owner.NonCombatant || !ValidRelationships.HasRelationship(firedBy.Owner.RelationshipWith(victim.Owner)))
@@ -2424,11 +2571,11 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 
 				if (subWidget != null && currentSlide == 0)
 				{
-					// Smooth 5.5-second loop westbound across the North Pacific arc: Vancouver, Canada (right) -> Tokyo, Japan (left)
+					// Smooth 5.5-second loop westbound across the North Pacific arc: Vancouver, Canada (right: 698,233) -> Tokyo, Japan (left: 169,317)
 					subAnimTick = (subAnimTick + 1) % 140;
 					var t = subAnimTick / 139.0;
-					var subX = (int)Math.Round(20 + (694.0 + (162.0 - 694.0) * t) - 55.0);
-					var subY = (int)Math.Round(72 + (217.0 + (304.0 - 217.0) * t + 45.0 * Math.Sin(Math.PI * t)) - 25.0 + 2.5 * Math.Sin(subAnimTick * 0.28));
+					var subX = (int)Math.Round(20 + (698.0 + (169.0 - 698.0) * t) - 55.0);
+					var subY = (int)Math.Round(72 + (233.0 + (317.0 - 233.0) * t + 45.0 * Math.Sin(Math.PI * t)) - 25.0 + 2.5 * Math.Sin(subAnimTick * 0.28));
 					subWidget.Bounds = new Rectangle(subX, subY, 110, 50);
 				}
 			};

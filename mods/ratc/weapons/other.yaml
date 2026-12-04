@@ -575,6 +575,7 @@ PropagandaLeaflets:
 		Shadow: False
 	Warhead@1Propaganda: PropagandaLeaflet
 		Range: 3c768
+		LoyalistDefectChance: 50
 		HumanConvertChance: 22
 		VehicleDistressChance: 38
 		DistressDuration: 1500
@@ -770,7 +771,7 @@ NapalmNuke:
 PolarBearMaul:
 	ReloadDelay: 22
 	Range: 1c512
-	Report: dogg5p.aud
+	Report: bear_atk1.wav, bear_atk2.wav
 	ValidTargets: Infantry, GroundActor
 	Projectile: InstantHit
 		Blockable: false
@@ -851,7 +852,7 @@ AuroraPrismBeam:
 
 IcebreakerCryoMortar:
 	Inherits: ^Artillery
-	ReloadDelay: 180
+	ReloadDelay: 155
 	MinRange: 3c0
 	Range: 16c0
 	Burst: 2
@@ -874,14 +875,14 @@ IcebreakerCryoMortar:
 		ValidTargets: GroundActor, WaterActor
 	Warhead@2Dam: SpreadDamage
 		Spread: 448
-		Damage: 12500
+		Damage: 13600
 		Falloff: 100, 70, 40, 15, 0
 		ValidTargets: GroundActor, WaterActor, Trees
 		Versus:
 			None: 60
 			Wood: 50
 			Light: 60
-			Heavy: 35
+			Heavy: 39
 			Concrete: 100
 		InvalidTargets: Air
 		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
@@ -1162,4 +1163,34 @@ DrillerBreakdown:
 		Explosions: med_explosion
 		ImpactSounds: kaboom22.aud
 		ValidTargets: Ground, Water, GroundActor, WaterActor
+
+JapanGunboatRockets:
+	Inherits: ^AntiGroundMissile
+	ReloadDelay: 120
+	Range: 6c512
+	Burst: 3
+	BurstDelays: 5
+	Projectile: Missile
+		TrailImage: smokey
+		Speed: 235
+		RangeLimit: 8c0
+	Warhead@1Dam: SpreadDamage
+		Spread: 128
+		Damage: 3200
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 15
+			Wood: 74
+			Light: 55
+			Heavy: 100
+			Concrete: 50
+
+JapanGunboatRocketsAA:
+	Inherits: RedEye
+	ReloadDelay: 120
+	Range: 6c512
+	Burst: 3
+	BurstDelays: 5
+	Warhead@1Dam: SpreadDamage
+		Damage: 2000
 

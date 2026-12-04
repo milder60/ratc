@@ -386,7 +386,7 @@ POLARBEAR:
 		Palette: player-noshadow
 		IsPlayerPalette: true
 	Voiced:
-		VoiceSet: DogVoice
+		VoiceSet: PolarBearVoice
 	ProducibleWithLevel:
 		Prerequisites: barracks.upgraded
 	WithProductionIconOverlay:

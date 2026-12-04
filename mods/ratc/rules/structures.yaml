@@ -324,6 +324,44 @@ HELIOS:
 	WithBuildingBib:
 		HasMinibib: true
 
+BRIK:
+	Buildable:
+		Prerequisites: fact, ~techlevel.medium, ~!structures.canada
+
+ICEWALL:
+	Inherits: ^Wall
+	Buildable:
+		Queue: Defense
+		BuildPaletteOrder: 30
+		Prerequisites: fact, ~structures.canada, ~techlevel.medium
+		Description: Fortified Canadian glacial ice barrier.\nBlocks enemy units and projectiles.\nEvery 6th incoming shot ricochets back at its attacker for half damage!
+	Valued:
+		Cost: 225
+	CustomSellValue:
+		Value: 0
+	Tooltip:
+		Name: Ice Wall
+	SoundOnDamageTransition:
+		DamagedSounds: iceblast.wav
+		DestroyedSounds: iceblast.wav
+	Health:
+		HP: 40000
+	Armor:
+		Type: Concrete
+	Crushable:
+		CrushClasses: heavywall
+	BlocksProjectiles:
+	LineBuild:
+		NodeTypes: icewall
+	LineBuildNode:
+		Types: icewall
+	WithWallSpriteBody:
+		Type: icewall
+	IceWallRicochet:
+		ReflectEveryNthHit: 6
+		ReflectDamagePercent: 50
+		RicochetSound: iceblast.wav
+
 AFLD:
 	ProvidesPrerequisite@soviet:
 		Factions: soviet, russia, ukraine, japan
@@ -340,7 +378,7 @@ AFLD:
 		Icon: propaganda
 		ChargeInterval: 7500
 		Name: Propaganda Sortie
-		Description: Sends a 3-plane sortie flying loosely side-by-side\nto carpet a wide area in propaganda leaflets.\n~22% of human troops return permanently to civilian life.\n~38% of armored units suffer uncontrollable Moral Distress for 60s.
+		Description: Sends a 3-plane sortie flying loosely side-by-side\nto carpet a wide area in propaganda leaflets.\n50% chance 1 enemy unit (infantry or armor) defects into a\ncommandable Japanese loyalist who attacks nearby former allies!\nAlso converts ~22% of human troops to civilians & distresses ~38% of armor.
 		SelectTargetSpeechNotification: SelectTarget
 		SelectTargetTextNotification: Select target.
 		CameraActor: camera
