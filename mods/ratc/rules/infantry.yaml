@@ -177,20 +177,20 @@ ARCHER:
 		Palette: player-noshadow
 		IsPlayerPalette: true
 	Cloak:
-		InitialDelay: 30
-		CloakDelay: 60
+		InitialDelay: 75
+		CloakDelay: 175
 		CloakSound: appear1.aud
 		UncloakSound: appear1.aud
-		DetectionTypes: ArcherStealth
+		DetectionTypes: Cloak, ArcherStealth
 		IsPlayerPalette: true
 		PauseOnCondition: cloak-force-disabled
-		UncloakOn: Attack, Demolish, Load, Unload, Heal, Dock
+		UncloakOn: Attack, Demolish, Damage, Load, Unload, Heal, Dock
 	AutoTarget:
 		InitialStance: HoldFire
 		InitialStanceAI: ReturnFire
 	GrantConditionOnDamageState@UNCLOAK:
 		Condition: cloak-force-disabled
-		ValidDamageStates: Critical
+		ValidDamageStates: Heavy, Critical
 	Voiced:
 		VoiceSet: ArcherVoice
 	ProducibleWithLevel:
