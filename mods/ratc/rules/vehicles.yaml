@@ -55,6 +55,16 @@
 JEEP:
 	Buildable:
 		Prerequisites: ~vehicles.allies, ~techlevel.low, ~!structures.canada
+	Cargo:
+		Types: Infantry, DrArcher
+
+APC:
+	Cargo:
+		Types: Infantry, DrArcher
+
+STNK:
+	Cargo:
+		Types: Infantry, DrArcher
 
 HARV:
 	Buildable:
@@ -372,7 +382,7 @@ SNOWMOBILE:
 		FacingTolerance: 64
 	WithMuzzleOverlay:
 	Cargo:
-		Types: Infantry
+		Types: Infantry, DrArcher
 		MaxWeight: 1
 		LoadingCondition: notmobile
 	ProducibleWithLevel:
@@ -553,7 +563,7 @@ DRILLER:
 	RevealsShroud@GAPGEN:
 		Range: 3c0
 	Cargo:
-		Types: Infantry
+		Types: Infantry, DrArcher
 		MaxWeight: 1
 		EjectOnDeath: false
 		LoadingCondition: notmobile

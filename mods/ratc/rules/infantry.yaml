@@ -154,6 +154,7 @@ ARCHER:
 	AttackFrontal:
 		Voice: Attack
 	Passenger:
+		CargoType: DrArcher
 		CustomPipType: red
 		Voice: Move
 	Armament@PRIMARY:

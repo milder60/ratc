@@ -580,6 +580,14 @@ DAVIDHACK:
 	Selectable:
 		Bounds: 1024, 1024
 
+PBOX:
+	Cargo:
+		Types: Infantry, DrArcher
+
+HBOX:
+	Cargo:
+		Types: Infantry, DrArcher
+
 MSLO:
 	Buildable:
 		Prerequisites: techcenter, ~techlevel.unrestricted, ~!structures.canada, ~!structures.japan

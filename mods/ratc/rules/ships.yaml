@@ -93,12 +93,13 @@ MSUB:
 KUROSHIO:
 	Inherits: ^Submarine
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@CARGOPIPS: ^CargoPips
 	Buildable:
 		Queue: Ship
 		BuildAtProductionType: Submarine
 		BuildPaletteOrder: 32
 		Prerequisites: ~spen, ~ships.japan, ~techlevel.low
-		Description: Dr. Archer's hijacked prototype nuclear stealth submarine.\nFast submerged hunter firing upgraded twin nuclear torpedoes.\nCan detect other submarines.\n  Strong vs Naval units, Icebreakers\n  Weak vs Ground units, Aircraft\n  Special Ability: Submerge
+		Description: Dr. Archer's hijacked prototype nuclear stealth submarine.\nFast submerged hunter firing upgraded twin nuclear torpedoes.\nCan detect other submarines and secretly transport Dr. Archer ashore.\n  Strong vs Naval units, Icebreakers\n  Weak vs Ground units, Aircraft\n  Special Abilities: Submerge, Transport Dr. Archer
 	Valued:
 		Cost: 1100
 	Tooltip:
@@ -110,8 +111,18 @@ KUROSHIO:
 	Armor:
 		Type: Light
 	Mobile:
+		Locomotor: lcraft
 		TurnSpeed: 24
 		Speed: 88
+		PauseOnCondition: notmobile
+	Cloak:
+		UncloakOn: Attack, Load, Unload, Infiltrate, Demolish, Dock
+	Cargo:
+		Types: DrArcher
+		MaxWeight: 1
+		PassengerFacing: 0
+		LoadingCondition: notmobile
+	-Chronoshiftable:
 	RevealsShroud:
 		MinRange: 6c0
 		Range: 9c0
@@ -349,6 +360,10 @@ SEAMINE:
 	RenderSprites:
 		Image: seamine
 
+LST:
+	Cargo:
+		Types: Infantry, DrArcher, Vehicle
+
 PT:
 	Buildable:
 		Prerequisites: ~syrd, ~techlevel.low, ~!structures.japan
@@ -398,7 +413,7 @@ JGUNBOAT:
 	AttackTurreted:
 	WithSpriteTurret:
 	Cargo:
-		Types: Infantry
+		Types: Infantry, DrArcher
 		MaxWeight: 5
 		PassengerFacing: 0
 		LoadingCondition: notmobile
