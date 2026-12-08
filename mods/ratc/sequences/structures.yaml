@@ -117,6 +117,26 @@ icewall:
 	icon:
 		Filename: icewall_icon.shp
 
+davidhack:
+	idle:
+		Filename: davidhack.shp
+		Length: 8
+		Tick: 120
+		Offset: 0,-6
+	make:
+		Filename: davidhackmake.shp
+		Length: *
+		Offset: 0,-6
+	bib:
+		TilesetFilenames:
+			SNOW: mbAGUN.sno
+			INTERIOR: mbAGUN.int
+			TEMPERAT: mbAGUN.tem
+			DESERT: mbAGUN.des
+		Length: *
+	icon:
+		Filename: drdavid_icon.shp
+
 icemslo:
 	Inherits: mslo
 	icon:
@@ -144,6 +164,8 @@ icon:
 		Filename: quakenuke_icon.shp
 	napalmnuke:
 		Filename: napalmnuke_icon.shp
+	davidhack:
+		Filename: davidhack_icon.shp
 
 beacon:
 	iceicbm:
@@ -154,6 +176,8 @@ beacon:
 		Filename: quakenuke_icon.shp
 	napalmnuke:
 		Filename: napalmnuke_icon.shp
+	davidhack:
+		Filename: davidhack_icon.shp
 
 
 #newairfield:

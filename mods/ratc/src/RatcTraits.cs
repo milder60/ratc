@@ -590,14 +590,18 @@ namespace OpenRA.Mods.Ratc.Traits
 		[Desc("Ticks between frostbite damage ticks while frozen (25 ticks = 1 second).")]
 		public readonly int TickInterval = 12;
 
+		[Desc("Incoming damage percentage multiplier while frozen (125 = +25% more susceptible to damage).")]
+		public readonly int DamageModifier = 125;
+
 		[Desc("Damage types used for frostbite damage.")]
 		public readonly BitSet<DamageType> DamageTypes = default;
 
 		public override object Create(ActorInitializer init) { return new CryoFrozen(this); }
 	}
 
-	public class CryoFrozen : ConditionalTrait<CryoFrozenInfo>, ISpeedModifier, IReloadModifier, IFirepowerModifier, ITick, ISync
+	public class CryoFrozen : ConditionalTrait<CryoFrozenInfo>, ISpeedModifier, IReloadModifier, IFirepowerModifier, IDamageModifier, ITick, ISync
 	{
+		Actor selfActor;
 		bool wasFrozen;
 		[Sync]
 		int frostTicks;
@@ -609,6 +613,7 @@ namespace OpenRA.Mods.Ratc.Traits
 		protected override void Created(Actor self)
 		{
 			base.Created(self);
+			selfActor = self;
 			attackBases = self.TraitsImplementing<AttackBase>().ToArray();
 		}
 
@@ -620,6 +625,13 @@ namespace OpenRA.Mods.Ratc.Traits
 			if (attackBases != null)
 				foreach (var ab in attackBases)
 					ab.OnStopOrder(self);
+			self.Owner?.PlayerActor?.TraitOrDefault<PowerManager>()?.UpdateActor(self);
+		}
+
+		protected override void TraitDisabled(Actor self)
+		{
+			base.TraitDisabled(self);
+			self.Owner?.PlayerActor?.TraitOrDefault<PowerManager>()?.UpdateActor(self);
 		}
 
 		int ISpeedModifier.GetSpeedModifier() { return IsTraitDisabled ? 100 : 0; }
@@ -627,6 +639,14 @@ namespace OpenRA.Mods.Ratc.Traits
 		int IReloadModifier.GetReloadModifier() { return IsTraitDisabled ? 100 : 10000; }
 
 		int IFirepowerModifier.GetFirepowerModifier() { return IsTraitDisabled ? 100 : 0; }
+
+		int IDamageModifier.GetDamageModifier(Actor attacker, Damage damage)
+		{
+			if (IsTraitDisabled || damage.Value <= 0 || attacker == selfActor)
+				return 100;
+
+			return Info.DamageModifier;
+		}
 
 		void ITick.Tick(Actor self)
 		{
@@ -1694,11 +1714,467 @@ namespace OpenRA.Mods.Ratc.Traits
 			});
 		}
 	}
+
+	// =========================================================================
+	// 3i. NavalMineRearmer: Rearms Sea Miners safely alongside a Naval Yard
+	//     WITHOUT driving into SYRD's impassable 3x3 center footprint!
+	// =========================================================================
+	[Desc("Allows naval minelayers to rearm cleanly adjacent to friendly Naval Yards without getting stuck inside the building footprint.")]
+	public class NavalMineRearmerInfo : TraitInfo, Requires<AmmoPoolInfo>, Requires<MobileInfo>
+	{
+		[ActorReference]
+		[Desc("Friendly naval buildings this ship can rearm alongside.")]
+		public readonly HashSet<string> RearmActors = new() { "syrd" };
+
+		[Desc("Maximum distance from the naval yard center to passively rearm mines alongside the pier.")]
+		public readonly WDist RearmRange = new(3584);
+
+		[Desc("Ticks between loading each sea mine while alongside the pier (20 = 0.8s).")]
+		public readonly int ReloadInterval = 20;
+
+		[Desc("AmmoPool name to refill.")]
+		public readonly string AmmoPoolName = "primary";
+
+		public override object Create(ActorInitializer init) { return new NavalMineRearmer(this); }
+	}
+
+	public class NavalMineRearmer : ITick, INotifyCreated, IIssueOrder, IResolveOrder, IOrderVoice, ISync
+	{
+		readonly NavalMineRearmerInfo info;
+		AmmoPool ammoPool;
+
+		[Sync]
+		int reloadTicks;
+
+		public NavalMineRearmer(NavalMineRearmerInfo info)
+		{
+			this.info = info;
+		}
+
+		void INotifyCreated.Created(Actor self)
+		{
+			ammoPool = self.TraitsImplementing<AmmoPool>().FirstOrDefault(p => p.Info.Name == info.AmmoPoolName);
+		}
+
+		bool IsValidRearmYard(Actor self, Actor target)
+		{
+			return target != null && !target.IsDead && target.IsInWorld && !target.Disposed
+				&& self.Owner.RelationshipWith(target.Owner) == PlayerRelationship.Ally
+				&& info.RearmActors.Contains(target.Info.Name.ToLowerInvariant());
+		}
+
+		IEnumerable<IOrderTargeter> IIssueOrder.Orders
+		{
+			get
+			{
+				yield return new NavalRearmOrderTargeter(this);
+			}
+		}
+
+		Order IIssueOrder.IssueOrder(Actor self, IOrderTargeter order, in Target target, bool queued)
+		{
+			if (order.OrderID == "NavalRearm")
+				return new Order(order.OrderID, self, target, queued);
+
+			return null;
+		}
+
+		string IOrderVoice.VoicePhraseForOrder(Actor self, Order order)
+		{
+			return order.OrderString == "NavalRearm" ? "Action" : null;
+		}
+
+		void IResolveOrder.ResolveOrder(Actor self, Order order)
+		{
+			if (order.OrderString != "NavalRearm" || order.Target.Type != TargetType.Actor)
+				return;
+
+			if (!IsValidRearmYard(self, order.Target.Actor))
+				return;
+
+			self.QueueActivity(order.Queued, new MoveAdjacentTo(self, order.Target));
+			self.ShowTargetLines();
+		}
+
+		sealed class NavalRearmOrderTargeter : IOrderTargeter
+		{
+			readonly NavalMineRearmer rearm;
+
+			public NavalRearmOrderTargeter(NavalMineRearmer rearm) { this.rearm = rearm; }
+
+			public string OrderID => "NavalRearm";
+			public int OrderPriority => 6;
+			public bool IsQueued => false;
+			public bool TargetOverridesSelection(Actor self, in Target target, List<Actor> actorsAt, CPos xy, TargetModifiers modifiers) => true;
+
+			public bool CanTarget(Actor self, in Target target, ref TargetModifiers modifiers, ref string cursor)
+			{
+				if (rearm.ammoPool == null || rearm.ammoPool.HasFullAmmo)
+					return false;
+
+				if (target.Type != TargetType.Actor || !rearm.IsValidRearmYard(self, target.Actor))
+					return false;
+
+				cursor = "enter";
+				return true;
+			}
+		}
+
+		Actor FindNearestRearmYard(Actor self)
+		{
+			return self.World.Actors
+				.Where(a => !a.IsDead && a.IsInWorld && !a.Disposed
+					&& self.Owner.RelationshipWith(a.Owner) == PlayerRelationship.Ally
+					&& info.RearmActors.Contains(a.Info.Name.ToLowerInvariant()))
+				.OrderBy(a => (a.CenterPosition - self.CenterPosition).HorizontalLengthSquared)
+				.ThenBy(a => a.ActorID)
+				.FirstOrDefault();
+		}
+
+		void ITick.Tick(Actor self)
+		{
+			if (!self.IsInWorld || self.IsDead || ammoPool == null)
+				return;
+
+			// 1. Intercept LayMines BEFORE it forces the ship into SYRD's impassable center cell!
+			if (!ammoPool.HasAmmo && self.CurrentActivity is LayMines)
+			{
+				var yard = FindNearestRearmYard(self);
+				self.CancelActivity();
+				if (yard != null)
+					self.QueueActivity(false, new MoveAdjacentTo(self, Target.FromActor(yard)));
+				return;
+			}
+
+			// 2. Also abort any Resupply activity targeting a naval yard (which tries to sit inside SYRD!)
+			if (self.CurrentActivity != null && self.CurrentActivity.GetType() == typeof(Resupply))
+			{
+				self.CancelActivity();
+				return;
+			}
+
+			// 3. Reload sea mines smoothly whenever docked/adjacent alongside any friendly Naval Yard!
+			if (!ammoPool.HasFullAmmo)
+			{
+				var yard = FindNearestRearmYard(self);
+				if (yard != null && (yard.CenterPosition - self.CenterPosition).HorizontalLengthSquared <= (long)info.RearmRange.Length * info.RearmRange.Length)
+				{
+					reloadTicks++;
+					if (reloadTicks >= info.ReloadInterval)
+					{
+						reloadTicks = 0;
+						ammoPool.GiveAmmo(self, 1);
+						if (!string.IsNullOrEmpty(ammoPool.Info.RearmSound))
+							Game.Sound.PlayToPlayer(SoundType.World, self.Owner, ammoPool.Info.RearmSound, self.CenterPosition);
+					}
+				}
+				else
+					reloadTicks = 0;
+			}
+			else
+				reloadTicks = 0;
+		}
+	}
+
+	// =========================================================================
+	// 3j. NuclearSabotagePower: Dr. David Evans' deployed cyber-uplink power.
+	//     Every 5 minutes, targets an enemy nuclear missile silo:
+	//     - 15% chance: triggers catastrophic nuke detonation inside their silo!
+	//     - 50% chance: virus destroys the missile & restarts enemy launch timer!
+	//     - 35% chance: firewall blocks the hack attempt.
+	// =========================================================================
+	[Desc("Dr. David Evans' cyber-sabotage support power targeting enemy nuclear missile silos.")]
+	public class NuclearSabotagePowerInfo : SupportPowerInfo
+	{
+		[Desc("Chance (0-100) that the virus detonates the enemy nuke right inside its silo (15%).")]
+		public readonly int SiloExplodeChance = 15;
+
+		[Desc("Chance (0-100) that the virus safely destroys the missile and restarts the enemy countdown (50%).")]
+		public readonly int VirusResetChance = 50;
+
+		[Desc("Snap search radius around the clicked target cell to lock onto an enemy missile silo.")]
+		public readonly WDist TargetSnapRadius = WDist.FromCells(3);
+
+		[Desc("Fallback weapon used if a hacked silo has no valid MissileWeapon defined.")]
+		[WeaponReference]
+		public readonly string FallbackExplodeWeapon = "Atomic";
+
+		public override object Create(ActorInitializer init) { return new NuclearSabotagePower(init.Self, this); }
+	}
+
+	public class NuclearSabotagePower : SupportPower
+	{
+		readonly NuclearSabotagePowerInfo sabInfo;
+
+		public NuclearSabotagePower(Actor self, NuclearSabotagePowerInfo info)
+			: base(self, info)
+		{
+			sabInfo = info;
+		}
+
+		public static Actor FindEnemyNukeSilo(World world, Player caster, WPos pos, WDist radius, bool requireExplored = false)
+		{
+			return world.FindActorsOnCircle(pos, radius)
+				.Where(a => !a.IsDead && a.IsInWorld && !a.Disposed
+					&& !a.Owner.NonCombatant
+					&& caster.RelationshipWith(a.Owner) == PlayerRelationship.Enemy
+					&& a.TraitsImplementing<SupportPower>().Any(sp => sp.Info is NukePowerInfo)
+					&& (!requireExplored || caster.Shroud.IsExplored(a.Location)))
+				.OrderBy(a => (a.CenterPosition - pos).HorizontalLengthSquared)
+				.ThenBy(a => a.ActorID)
+				.FirstOrDefault();
+		}
+
+		public override void SelectTarget(Actor self, string order, SupportPowerManager manager)
+		{
+			self.World.OrderGenerator = new SelectNuclearSiloTarget(order, manager, sabInfo.Cursor, MouseButton.Left, sabInfo.TargetSnapRadius);
+		}
+
+		static void ResetEnemySiloTimers(Actor silo)
+		{
+			var enemySpm = silo.Owner.PlayerActor.TraitOrDefault<SupportPowerManager>();
+			if (enemySpm == null)
+				return;
+
+			var siloNukes = silo.TraitsImplementing<SupportPower>().Where(sp => sp.Info is NukePowerInfo).ToHashSet();
+			var notifiedReadyField = typeof(SupportPowerInstance).GetField("notifiedReady", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+			foreach (var spInst in enemySpm.Powers.Values)
+			{
+				if (spInst.Instances.Any(inst => siloNukes.Contains(inst)))
+				{
+					spInst.ResetTimer();
+					notifiedReadyField?.SetValue(spInst, false);
+				}
+			}
+		}
+
+		static void NotifyTeams(World world, Player caster, Player victimOwner, string allyMsg, string enemyMsg, string sound)
+		{
+			var local = world.LocalPlayer;
+			if (local != null && !local.Spectating)
+			{
+				if (caster.IsAlliedWith(local))
+				{
+					TextNotificationsManager.AddTransientLine(allyMsg, local);
+					if (!string.IsNullOrEmpty(sound))
+						Game.Sound.Play(SoundType.UI, sound);
+				}
+				else if (victimOwner.IsAlliedWith(local))
+				{
+					TextNotificationsManager.AddTransientLine(enemyMsg, local);
+					if (!string.IsNullOrEmpty(sound))
+						Game.Sound.Play(SoundType.UI, sound);
+				}
+			}
+		}
+
+		public override void Activate(Actor self, Order order, SupportPowerManager manager)
+		{
+			base.Activate(self, order, manager);
+
+			var world = self.World;
+			var caster = self.Owner;
+			var clickPos = order.Target.Type != TargetType.Invalid ? order.Target.CenterPosition : self.CenterPosition;
+			var silo = FindEnemyNukeSilo(world, caster, clickPos, sabInfo.TargetSnapRadius, requireExplored: false);
+
+			// Cyber-uplink beam from Dr. David's antenna dish skyward + down onto the target
+			var dishTop = self.CenterPosition + new WVec(0, 0, 768);
+			var skyUp = dishTop + new WVec(0, 0, 6144);
+			Game.Sound.Play(SoundType.World, "tesla1.aud", dishTop);
+
+			if (silo == null)
+			{
+				world.AddFrameEndTask(w =>
+				{
+					w.Add(new OpenRA.Mods.Ratc.Warheads.AuroraBeamEffect(
+						dishTop, skyUp, 14, new WDist(42), Color.FromArgb(245, 75, 240, 255),
+						new WDist(108), Color.FromArgb(145, 45, 195, 255)));
+				});
+				if (world.LocalPlayer != null && caster.IsAlliedWith(world.LocalPlayer))
+					TextNotificationsManager.AddTransientLine("No enemy nuclear silo detected at target coordinates.", world.LocalPlayer);
+				return;
+			}
+
+			var siloPos = silo.CenterPosition;
+			var siloSky = siloPos + new WVec(0, 0, 6144);
+			var victimOwner = silo.Owner;
+			var roll = world.SharedRandom.Next(100);
+
+			world.AddFrameEndTask(w =>
+			{
+				// Uplink signal from David's antenna + downlink strike onto enemy silo!
+				w.Add(new OpenRA.Mods.Ratc.Warheads.AuroraBeamEffect(
+					dishTop, skyUp, 18, new WDist(46), Color.FromArgb(245, 80, 245, 255),
+					new WDist(116), Color.FromArgb(150, 40, 200, 255)));
+				w.Add(new OpenRA.Mods.Ratc.Warheads.AuroraBeamEffect(
+					siloSky, siloPos + new WVec(0, 0, 256), 22, new WDist(54), Color.FromArgb(250, 95, 250, 255),
+					new WDist(136), Color.FromArgb(165, 255, 70, 95)));
+				w.Add(new SpriteEffect(siloPos + new WVec(0, 0, 256), w, "explosion", "ice_burst", "effect"));
+			});
+
+			if (roll < sabInfo.SiloExplodeChance)
+			{
+				// 15% CATASTROPHIC OUTCOME: Nuke detonates right inside the enemy's own silo!
+				ResetEnemySiloTimers(silo);
+				var nukeInfo = silo.TraitsImplementing<SupportPower>()
+					.Select(sp => sp.Info)
+					.OfType<NukePowerInfo>()
+					.FirstOrDefault();
+				var weaponName = nukeInfo != null && !string.IsNullOrEmpty(nukeInfo.MissileWeapon)
+					? nukeInfo.MissileWeapon.ToLowerInvariant()
+					: sabInfo.FallbackExplodeWeapon.ToLowerInvariant();
+
+				world.AddFrameEndTask(w =>
+				{
+					if (w.Map.Rules.Weapons.TryGetValue(weaponName, out var weapon))
+					{
+						var args = new WarheadArgs
+						{
+							Weapon = weapon,
+							DamageModifiers = Array.Empty<int>(),
+							Source = siloPos,
+							SourceActor = self,
+							WeaponTarget = Target.FromPos(siloPos)
+						};
+						weapon.Impact(Target.FromPos(siloPos), args);
+					}
+
+					if (!silo.IsDead && !silo.Disposed)
+						silo.Kill(self);
+				});
+
+				Game.Sound.Play(SoundType.World, "kaboom1.aud", siloPos);
+				NotifyTeams(world, caster, victimOwner,
+					"CRITICAL HACK! Dr. David Evans detonated the enemy nuke inside its silo!",
+					"CRITICAL SABOTAGE! Dr. David Evans hacked your silo — missile detonated inside!",
+					"kaboom1.aud");
+			}
+			else if (roll < sabInfo.SiloExplodeChance + sabInfo.VirusResetChance)
+			{
+				// 50% VIRUS SABOTAGE OUTCOME: Destroys armed/charging missile & restarts enemy launch counter!
+				ResetEnemySiloTimers(silo);
+				Game.Sound.Play(SoundType.World, "iceblast.wav", siloPos);
+				NotifyTeams(world, caster, victimOwner,
+					"SABOTAGE SUCCESS! Dr. David Evans infected the enemy silo — missile destroyed & counter reset!",
+					"SABOTAGE ALERT! Dr. David Evans hacked your missile silo — virus destroyed missile & reset timer!",
+					"iceblast.wav");
+			}
+			else
+			{
+				// 35% FIREWALL HELD OUTCOME
+				NotifyTeams(world, caster, victimOwner,
+					"Hack attempt blocked by enemy missile silo firewall.",
+					"CYBER ALERT: Enemy hack attempt on your missile silo was blocked by firewall!",
+					"tesla1.aud");
+			}
+		}
+
+		sealed class SelectNuclearSiloTarget : OrderGenerator
+		{
+			readonly SupportPowerManager manager;
+			readonly string orderKey;
+			readonly string cursor;
+			readonly MouseButton expectedButton;
+			readonly WDist snapRadius;
+
+			public SelectNuclearSiloTarget(string order, SupportPowerManager manager, string cursor, MouseButton button, WDist snapRadius)
+			{
+				if (Game.Settings.Game.UseClassicMouseStyle)
+					manager.Self.World.Selection.Clear();
+
+				this.manager = manager;
+				orderKey = order;
+				this.cursor = cursor;
+				expectedButton = button;
+				this.snapRadius = snapRadius;
+			}
+
+			protected override IEnumerable<Order> OrderInner(World world, CPos cell, int2 worldPixel, MouseInput mi)
+			{
+				if (mi.Button != expectedButton)
+				{
+					world.CancelInputMode();
+					yield break;
+				}
+
+				if (!world.Map.Contains(cell))
+					yield break;
+
+				var silo = FindEnemyNukeSilo(world, manager.Self.Owner, world.Map.CenterOfCell(cell), snapRadius, requireExplored: true);
+				if (silo == null)
+					yield break;
+
+				world.CancelInputMode();
+				yield return new Order(orderKey, manager.Self, Target.FromCell(world, silo.Location), false) { SuppressVisualFeedback = true };
+			}
+
+			protected override void Tick(World world)
+			{
+				if (!manager.Powers.TryGetValue(orderKey, out var p) || !p.Active || !p.Ready)
+					world.CancelInputMode();
+			}
+
+			protected override IEnumerable<IRenderable> Render(WorldRenderer wr, World world) { yield break; }
+			protected override IEnumerable<IRenderable> RenderAboveShroud(WorldRenderer wr, World world) { yield break; }
+			protected override IEnumerable<IRenderable> RenderAnnotations(WorldRenderer wr, World world) { yield break; }
+
+			protected override string GetCursor(World world, CPos cell, int2 worldPixel, MouseInput mi)
+			{
+				if (!world.Map.Contains(cell))
+					return "generic-blocked";
+
+				var silo = FindEnemyNukeSilo(world, manager.Self.Owner, world.Map.CenterOfCell(cell), snapRadius, requireExplored: true);
+				return silo != null ? cursor : "generic-blocked";
+			}
+		}
+	}
 }
 
 namespace OpenRA.Mods.Ratc.Warheads
 {
 	using OpenRA.Mods.Ratc.Traits;
+
+	// =========================================================================
+	// 4a. CryoFreezeWarhead: HitShape-aware area freeze (reaches large 3x3
+	//     buildings reliably on Ice ICBM impacts!)
+	// =========================================================================
+	[Desc("Grants a freeze condition to all valid actors whose HitShape touches the impact radius.")]
+	public class CryoFreezeWarhead : Warhead
+	{
+		[Desc("Condition to grant (must match ExternalCondition on target).")]
+		public readonly string Condition = "frozen";
+
+		[Desc("Duration in ticks (1125 = 45 seconds).")]
+		public readonly int Duration = 1125;
+
+		[Desc("Splash radius to freeze units and buildings.")]
+		public readonly WDist Range = WDist.FromCells(9);
+
+		public override void DoImpact(in Target target, WarheadArgs args)
+		{
+			var firedBy = args.SourceActor;
+			if (firedBy == null || target.Type == TargetType.Invalid)
+				return;
+
+			var world = firedBy.World;
+			var pos = target.CenterPosition;
+
+			var actors = world.FindActorsOnCircle(pos, Range)
+				.Where(a => !a.IsDead && a.IsInWorld && !a.Disposed)
+				.OrderBy(a => a.ActorID)
+				.ToList();
+
+			foreach (var a in actors)
+			{
+				if (!IsValidAgainst(a, firedBy))
+					continue;
+
+				a.TraitsImplementing<ExternalCondition>()
+					.FirstOrDefault(t => t.Info.Condition == Condition && t.CanGrantCondition(firedBy))
+					?.GrantCondition(a, firedBy, Duration);
+			}
+		}
+	}
 
 	// =========================================================================
 	// 4. CryoShatterDamageWarhead: Bonus shatter damage vs frozen targets

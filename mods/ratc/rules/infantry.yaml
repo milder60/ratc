@@ -437,3 +437,53 @@ MOUNTIE:
 		Types: Veterancy
 		Prerequisites: barracks.upgraded
 
+DRDAVID:
+	Inherits: ^Infantry
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 122
+		Prerequisites: ~tent, ~infantry.canada, atek, ~techlevel.high, ~!canada.david.active
+		BuildLimit: 1
+		Description: Canadian nuclear-sabotage scientist & elite cyber hacker.\nDeploy (D) into a Cyber Uplink antenna station to hack enemy\nnuclear missile silos once every 5 minutes:\n  50% chance: virus destroys missile & restarts enemy countdown\n  15% chance: detonates the nuke right inside their silo!\nUnarmed specialist. Maximum 1 on the field.
+	ProvidesPrerequisite@davidactive:
+		Prerequisite: canada.david.active
+	Valued:
+		Cost: 1200
+	Tooltip:
+		Name: Dr. David Evans
+		GenericName: Scientist
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 9500
+	Mobile:
+		Speed: 64
+		Voice: Move
+	Guard:
+		Voice: Move
+	Passenger:
+		CustomPipType: blue
+		Voice: Move
+	RevealsShroud:
+		Range: 6c0
+	Transforms:
+		IntoActor: davidhack
+		Offset: 0,0
+		Facing: 0
+		PauseOnCondition: parachute || frozen || disoriented
+		TransformSounds: placbldg.aud
+		NoTransformNotification: BuildingCannotPlaceAudio
+		NoTransformTextNotification: Cannot deploy uplink here.
+	WithInfantryBody:
+		StandSequences: stand
+		MoveSequence: run
+		RequiresCondition: !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: parachute
+		RequiresCondition: parachute
+		Palette: player-noshadow
+		IsPlayerPalette: true
+	Voiced:
+		VoiceSet: DavidVoice
+

@@ -313,6 +313,10 @@ SEAMINER:
 	RenderDetectionCircle:
 	Rearmable:
 		RearmActors: syrd
+	NavalMineRearmer:
+		RearmActors: syrd
+		RearmRange: 3c512
+		ReloadInterval: 20
 	Explodes:
 		Weapon: SeaMineBlast
 	Targetable:

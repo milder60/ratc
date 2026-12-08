@@ -89,3 +89,12 @@ PolarBearVoice:
 		Die: bear_die1.wav
 		Burned: bear_die1.wav
 		Zapped: bear_die1.wav
+
+DavidVoice:
+	Voices:
+		Select: einah1
+		Move: einok1,einyes1
+		Action: einok1,einyes1
+		Die: dedman1,dedman2,dedman3,dedman4,dedman5,dedman7,dedman8
+		Burned: dedman10
+		Zapped: dedman6

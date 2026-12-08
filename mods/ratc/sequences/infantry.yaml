@@ -345,3 +345,11 @@ polarbear:
 		ZOffset: -511
 	icon:
 		Filename: polarbear_icon.shp
+
+drdavid:
+	Inherits: einstein
+	parachute:
+		Filename: einstein.shp
+		Start: 0
+	icon:
+		Filename: drdavid_icon.shp

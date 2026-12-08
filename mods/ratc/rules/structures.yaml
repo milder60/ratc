@@ -21,9 +21,17 @@
 		ValidRelationships: Ally, Neutral, Enemy
 		RequiresCondition: is-canada
 
+^DisableOnLowPower:
+	GrantCondition@IDISABLE:
+		RequiresCondition: lowpower || frozen
+
 ^DisableOnLowPowerOrPowerDown:
 	GrantCondition@IDISABLE:
 		RequiresCondition: lowpower || powerdown || frozen
+
+^DisabledByPowerOutage:
+	GrantCondition@IDISABLE:
+		RequiresCondition: power-outage || frozen
 
 FACT:
 	Inherits: ^Building
@@ -375,6 +383,7 @@ AFLD:
 	LooseAirstrikePower@propaganda:
 		OrderName: JapanPropaganda
 		Prerequisites: aircraft.japan
+		PauseOnCondition: frozen
 		Icon: propaganda
 		ChargeInterval: 7500
 		Name: Propaganda Sortie
@@ -496,22 +505,80 @@ AFLD:
 SYRD:
 	Production:
 		PauseOnCondition: frozen
+	RepairsUnits:
+		PauseOnCondition: frozen
 
 SPEN:
 	Production:
+		PauseOnCondition: frozen
+	RepairsUnits:
+		PauseOnCondition: frozen
+
+FIX:
+	RepairsUnits:
 		PauseOnCondition: frozen
 
 KENN:
 	Production:
 		PauseOnCondition: frozen
 
-POWR:
+DAVIDHACK:
+	Inherits: ^Building
+	Inherits@POWER: ^DisableOnLowPower
+	Tooltip:
+		Name: Dr. David Evans (Cyber Uplink)
+		GenericName: Cyber Relay
+	Valued:
+		Cost: 1200
+	Building:
+		Footprint: x
+		Dimensions: 1,1
+	Health:
+		HP: 22000
+	Armor:
+		Type: Heavy
 	Power:
-		RequiresCondition: !frozen
-
-APWR:
-	Power:
-		RequiresCondition: !frozen
+		Amount: -25
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 7c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	ProvidesPrerequisite@davidactive:
+		Prerequisite: canada.david.active
+	WithBuildingBib:
+		HasMinibib: true
+	Transforms:
+		IntoActor: drdavid
+		Offset: 0,0
+		Facing: 0
+		PauseOnCondition: frozen || being-captured || build-incomplete
+		TransformSounds: placbldg.aud
+		NoTransformNotification: BuildingCannotPlaceAudio
+	NuclearSabotagePower:
+		OrderName: DavidNukeSabotage
+		PauseOnCondition: disabled || frozen
+		Icon: davidhack
+		Cursor: ability
+		ChargeInterval: 7500
+		SiloExplodeChance: 15
+		VirusResetChance: 50
+		TargetSnapRadius: 3c0
+		FallbackExplodeWeapon: Atomic
+		Name: Nuclear Sabotage Hack
+		Description: Dr. David Evans injects a cyber-virus into an enemy nuclear silo.\n50% chance: destroys missile & resets enemy launch countdown.\n15% chance: detonates the enemy nuclear missile right inside its silo!\nUsable once every 5 minutes.
+		SelectTargetSpeechNotification: SelectTarget
+		SelectTargetTextNotification: Select enemy nuclear missile silo to sabotage.
+		BeginChargeTextNotification: Cyber-sabotage uplink charging.
+		EndChargeTextNotification: Nuclear Sabotage Hack ready.
+		DisplayTimerRelationships: Ally
+		DisplayBeacon: True
+		BeaconPoster: davidhack
+		DisplayRadarPing: True
+		SupportPowerPaletteOrder: 48
+	Selectable:
+		Bounds: 1024, 1024
 
 MSLO:
 	Buildable:
