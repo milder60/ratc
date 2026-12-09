@@ -12,6 +12,19 @@
 		RequiresSelection: false
 		ValidRelationships: Ally, Neutral, Enemy
 		RequiresCondition: is-japan
+	GrantConditionOnFaction@AUSTRALIA:
+		Factions: australia
+		Condition: is-australia
+		ResetOnOwnerChange: true
+	WithDecoration@AUSFLAG:
+		Image: auflag_unit
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 1, 1
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-australia
 	ExternalCondition@FROZEN:
 		Condition: frozen
 	CryoFrozen:
@@ -362,7 +375,7 @@ SEAMINE:
 
 LST:
 	Cargo:
-		Types: Infantry, DrArcher, Vehicle
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler, Vehicle
 
 PT:
 	Buildable:
@@ -413,10 +426,70 @@ JGUNBOAT:
 	AttackTurreted:
 	WithSpriteTurret:
 	Cargo:
-		Types: Infantry, DrArcher
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler
 		MaxWeight: 5
 		PassengerFacing: 0
 		LoadingCondition: notmobile
 	-Chronoshiftable:
 	Selectable:
 		DecorationBounds: 1536, 1536
+
+SALTCROC:
+	Inherits: ^Ship
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Boat
+		BuildPaletteOrder: 28
+		Prerequisites: ~syrd, ~ships.australia, ~techlevel.low
+		Description: Armored Australian Saltwater Crocodile amphibious stealth predator.\nSwims unseen underwater, then lunges straight onto beaches and land\nto ambush enemy ships, submarines, and coastal infantry!\nBoosted by Lexie's Wildlife Rally Aura.\n  Strong vs Ships, Submarines, Coastal Infantry\n  Weak vs Heavy Tanks, Aircraft
+	Valued:
+		Cost: 900
+	Tooltip:
+		Name: Armored Saltwater Croc
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 34000
+	Armor:
+		Type: Heavy
+	Mobile:
+		Locomotor: amphibious
+		TurnSpeed: 28
+		Speed: 98
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 7c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	DetectCloaked:
+		DetectionTypes: Underwater, SeaMine
+		Range: 6c0
+	Cloak:
+		DetectionTypes: Underwater
+		InitialDelay: 25
+		CloakDelay: 75
+		CloakSound: subshow1.aud
+		UncloakSound: subshow1.aud
+		Palette: submerged
+		UncloakOn: Attack, Damage
+	ExternalCondition@LEXIERALLY:
+		Condition: lexie-rally
+	SpeedMultiplier@LEXIERALLY:
+		Modifier: 120
+		RequiresCondition: lexie-rally
+	FirepowerMultiplier@LEXIERALLY:
+		Modifier: 125
+		RequiresCondition: lexie-rally
+	Armament@PRIMARY:
+		Weapon: CrocJaws
+	AttackFrontal:
+		FacingTolerance: 64
+	AutoTargetPriority@DEFAULT:
+		ValidTargets: GroundActor, WaterActor, Underwater
+		InvalidTargets: NoAutoTarget, Structure
+	AutoTargetPriority@ATTACKANYTHING:
+		ValidTargets: GroundActor, WaterActor, Underwater
+	Selectable:
+		DecorationBounds: 1280, 1280

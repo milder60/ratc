@@ -86,3 +86,11 @@ propplane:
 		Filename: propplane.shp
 		Facings: 32
 		InterpolatedFacings: 64
+
+stealthbomb:
+	idle:
+		Filename: stealthbomb.shp
+		Facings: 32
+		InterpolatedFacings: 64
+	icon:
+		Filename: stealthbomb_icon.shp

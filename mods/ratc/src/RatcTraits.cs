@@ -1451,6 +1451,15 @@ namespace OpenRA.Mods.Ratc.Traits
 			});
 		}
 
+		public void ForceEmergencySurface()
+		{
+			if (phase == PhaseUnderground || phase == PhaseBurrowing)
+			{
+				destCell = self.World.Map.CellContaining(self.CenterPosition);
+				FinishSurfacingAndUnload();
+			}
+		}
+
 		void FinishSurfacingAndUnload()
 		{
 			var emergeCell = FindNearestFreeEmergeCell(destCell);
@@ -2125,6 +2134,641 @@ namespace OpenRA.Mods.Ratc.Traits
 
 				var silo = FindEnemyNukeSilo(world, manager.Self.Owner, world.Map.CenterOfCell(cell), snapRadius, requireExplored: true);
 				return silo != null ? cursor : "generic-blocked";
+			}
+		}
+	}
+
+	// =========================================================================
+	// 3k. MegaMechWeaponCycler: Rotates Dr. Archer's Mega-Mech through its
+	//     3 signature weapon phases: Missiles -> Flame -> Blinding Chemicals!
+	// =========================================================================
+	[Desc("Cycles an actor's active weapon condition across Missiles, Flame, and Chemicals after each salvo.")]
+	public class MegaMechWeaponCyclerInfo : TraitInfo
+	{
+		[GrantedConditionReference]
+		public readonly string MissilesCondition = "megamech-missiles";
+
+		[GrantedConditionReference]
+		public readonly string FlameCondition = "megamech-flame";
+
+		[GrantedConditionReference]
+		public readonly string ChemCondition = "megamech-chem";
+
+		[Desc("Shots fired in Missile phase before rotating to Flame.")]
+		public readonly int MissileShots = 4;
+
+		[Desc("Shots fired in Flame phase before rotating to Chemicals.")]
+		public readonly int FlameShots = 4;
+
+		[Desc("Shots fired in Chemical phase before rotating back to Missiles.")]
+		public readonly int ChemShots = 2;
+
+		[Desc("Fallback idle ticks in Flame/Chem phase before rotating back to Missiles (e.g. if target moves out of close range).")]
+		public readonly int PhaseTimeoutTicks = 75;
+
+		public override object Create(ActorInitializer init) { return new MegaMechWeaponCycler(init.Self, this); }
+	}
+
+	public class MegaMechWeaponCycler : INotifyCreated, INotifyAttack, ITick, ISync
+	{
+		readonly Actor self;
+		readonly MegaMechWeaponCyclerInfo info;
+
+		[Sync]
+		int phase; // 0 = missiles, 1 = flame, 2 = chem
+
+		[Sync]
+		int shotsInPhase;
+
+		[Sync]
+		int ticksSinceShot;
+
+		int activeToken = Actor.InvalidConditionToken;
+
+		public MegaMechWeaponCycler(Actor self, MegaMechWeaponCyclerInfo info)
+		{
+			this.self = self;
+			this.info = info;
+		}
+
+		public int CurrentPhase => phase;
+
+		void INotifyCreated.Created(Actor self)
+		{
+			ApplyPhaseCondition(0);
+		}
+
+		void ApplyPhaseCondition(int newPhase)
+		{
+			phase = newPhase % 3;
+			shotsInPhase = 0;
+			ticksSinceShot = 0;
+
+			if (activeToken != Actor.InvalidConditionToken)
+				activeToken = self.RevokeCondition(activeToken);
+
+			var cond = phase == 0 ? info.MissilesCondition : (phase == 1 ? info.FlameCondition : info.ChemCondition);
+			if (!string.IsNullOrEmpty(cond))
+				activeToken = self.GrantCondition(cond);
+		}
+
+		void INotifyAttack.PreparingAttack(Actor self, in Target target, Armament a, Barrel barrel) { }
+
+		void INotifyAttack.Attacking(Actor self, in Target target, Armament a, Barrel barrel)
+		{
+			ticksSinceShot = 0;
+			shotsInPhase++;
+
+			var limit = phase == 0 ? info.MissileShots : (phase == 1 ? info.FlameShots : info.ChemShots);
+			if (shotsInPhase >= limit)
+				ApplyPhaseCondition((phase + 1) % 3);
+		}
+
+		void ITick.Tick(Actor self)
+		{
+			if (self.IsDead || !self.IsInWorld)
+				return;
+
+			// If in close-range Flame or Chem phase and haven't fired for PhaseTimeoutTicks, rotate back to long-range Missiles
+			if (phase != 0)
+			{
+				ticksSinceShot++;
+				if (ticksSinceShot >= info.PhaseTimeoutTicks)
+					ApplyPhaseCondition(0);
+			}
+		}
+	}
+
+	// =========================================================================
+	// 3l. KangarooLeap: Lets Australia's Genetically Modified Super Kangaroo
+	//     leap over walls, cliffs, and rivers, landing with a seismic stomp!
+	// =========================================================================
+	[Desc("Allows the Super Kangaroo to perform a parabolic leap over walls and rivers with a landing shockwave.")]
+	public class KangarooLeapInfo : TraitInfo, Requires<MobileInfo>
+	{
+		[Desc("Maximum leap distance.")]
+		public readonly WDist LeapRange = WDist.FromCells(6);
+
+		[Desc("Flight duration in ticks (20 = 0.8s).")]
+		public readonly int LeapDuration = 20;
+
+		[Desc("Peak jump height in world units.")]
+		public readonly int PeakAltitude = 2048;
+
+		[Desc("Cooldown in ticks between leaps (150 = 6s).")]
+		public readonly int CooldownTicks = 150;
+
+		[Desc("Reduced cooldown in ticks when Lexie is inside the pouch (85 = 3.4s).")]
+		public readonly int LexieCooldownTicks = 85;
+
+		[GrantedConditionReference]
+		[Desc("Condition granted while airborne mid-leap.")]
+		public readonly string LeapingCondition = "kangaroo-leaping";
+
+		[WeaponReference]
+		[Desc("Shockwave weapon detonated on landing.")]
+		public readonly string ImpactWeapon = "KangarooStomp";
+
+		[Desc("Sound played on takeoff.")]
+		public readonly string LeapSound = "appear1.aud";
+
+		[Desc("Sound played on landing.")]
+		public readonly string LandSound = "kaboom12.aud";
+
+		[VoiceReference]
+		public readonly string Voice = "Move";
+
+		public override object Create(ActorInitializer init) { return new KangarooLeap(init.Self, this); }
+	}
+
+	public class KangarooLeap : IIssueOrder, IResolveOrder, ITick, INotifyCreated, IOrderVoice, ISync
+	{
+		readonly Actor self;
+		readonly KangarooLeapInfo info;
+		Mobile mobile;
+		Cargo cargo;
+
+		[Sync]
+		bool leaping;
+
+		[Sync]
+		int leapTick;
+
+		[Sync]
+		int cooldown;
+
+		[Sync]
+		WPos startPos;
+
+		[Sync]
+		WPos endPos;
+
+		[Sync]
+		CPos destCell;
+
+		int leapToken = Actor.InvalidConditionToken;
+
+		public KangarooLeap(Actor self, KangarooLeapInfo info)
+		{
+			this.self = self;
+			this.info = info;
+		}
+
+		public bool IsLeaping => leaping;
+		public bool IsReady => !leaping && cooldown <= 0;
+
+		void INotifyCreated.Created(Actor self)
+		{
+			mobile = self.Trait<Mobile>();
+			cargo = self.TraitOrDefault<Cargo>();
+		}
+
+		bool HasLexieInPouch()
+		{
+			return cargo != null && cargo.Passengers.Any(p => p.Info.Name == "lexie");
+		}
+
+		bool CanLeapTo(CPos cell)
+		{
+			if (!self.World.Map.Contains(cell))
+				return false;
+
+			var targetPos = self.World.Map.CenterOfCell(cell);
+			var distSq = (targetPos - self.CenterPosition).HorizontalLengthSquared;
+			var maxSq = (long)info.LeapRange.Length * info.LeapRange.Length;
+			if (distSq < 1024L * 1024L || distSq > maxSq)
+				return false;
+
+			return mobile.CanEnterCell(cell, self, BlockedByActor.All);
+		}
+
+		IEnumerable<IOrderTargeter> IIssueOrder.Orders
+		{
+			get
+			{
+				yield return new KangarooLeapOrderTargeter(this);
+			}
+		}
+
+		Order IIssueOrder.IssueOrder(Actor self, IOrderTargeter order, in Target target, bool queued)
+		{
+			if (order.OrderID == "KangarooLeap")
+				return new Order("KangarooLeap", self, target, queued);
+
+			return null;
+		}
+
+		string IOrderVoice.VoicePhraseForOrder(Actor self, Order order)
+		{
+			return order.OrderString == "KangarooLeap" ? info.Voice : null;
+		}
+
+		void IResolveOrder.ResolveOrder(Actor self, Order order)
+		{
+			if (order.OrderString != "KangarooLeap" || !IsReady)
+				return;
+
+			var cell = self.World.Map.CellContaining(order.Target.CenterPosition);
+			if (!CanLeapTo(cell))
+				return;
+
+			self.CancelActivity();
+			leaping = true;
+			leapTick = 0;
+			startPos = self.CenterPosition;
+			destCell = cell;
+			endPos = self.World.Map.CenterOfCell(cell);
+
+			// Face jump direction
+			var delta = endPos - startPos;
+			if (delta.HorizontalLengthSquared > 0)
+				mobile.Facing = delta.Yaw;
+
+			if (leapToken == Actor.InvalidConditionToken && !string.IsNullOrEmpty(info.LeapingCondition))
+				leapToken = self.GrantCondition(info.LeapingCondition);
+
+			if (!string.IsNullOrEmpty(info.LeapSound))
+				Game.Sound.Play(SoundType.World, info.LeapSound, startPos);
+
+			self.ShowTargetLines();
+		}
+
+		void ITick.Tick(Actor self)
+		{
+			if (self.IsDead || !self.IsInWorld)
+				return;
+
+			if (cooldown > 0)
+				cooldown--;
+
+			if (!leaping)
+				return;
+
+			leapTick++;
+			var dur = Math.Max(1, info.LeapDuration);
+			if (leapTick < dur)
+			{
+				var t = leapTick / (float)dur;
+				var x = startPos.X + (int)((endPos.X - startPos.X) * t);
+				var y = startPos.Y + (int)((endPos.Y - startPos.Y) * t);
+				var z = (int)(4f * t * (1f - t) * info.PeakAltitude);
+				mobile.SetCenterPosition(self, new WPos(x, y, z));
+				return;
+			}
+
+			// Land! Verify cell is still open; fallback to nearest open cell if blocked mid-flight
+			var landCell = destCell;
+			if (!mobile.CanEnterCell(landCell, self, BlockedByActor.All))
+			{
+				for (var r = 1; r <= 3; r++)
+				{
+					var found = self.World.Map.FindTilesInAnnulus(destCell, r, r)
+						.FirstOrDefault(c => self.World.Map.Contains(c) && mobile.CanEnterCell(c, self, BlockedByActor.All));
+					if (found != default)
+					{
+						landCell = found;
+						break;
+					}
+				}
+			}
+
+			leaping = false;
+			cooldown = HasLexieInPouch() ? info.LexieCooldownTicks : info.CooldownTicks;
+			mobile.SetPosition(self, landCell);
+
+			if (leapToken != Actor.InvalidConditionToken)
+				leapToken = self.RevokeCondition(leapToken);
+
+			var landPos = self.World.Map.CenterOfCell(landCell);
+			if (!string.IsNullOrEmpty(info.LandSound))
+				Game.Sound.Play(SoundType.World, info.LandSound, landPos);
+
+			self.World.WorldActor.TraitOrDefault<ScreenShaker>()?.AddEffect(10, landPos, 2);
+
+			if (!string.IsNullOrEmpty(info.ImpactWeapon) && self.World.Map.Rules.Weapons.TryGetValue(info.ImpactWeapon.ToLowerInvariant(), out var weapon))
+				weapon.Impact(Target.FromPos(landPos), self);
+		}
+
+		sealed class KangarooLeapOrderTargeter : IOrderTargeter
+		{
+			readonly KangarooLeap leap;
+			public KangarooLeapOrderTargeter(KangarooLeap leap) { this.leap = leap; }
+			public string OrderID => "KangarooLeap";
+			public int OrderPriority => 8;
+			public bool IsQueued => false;
+			public bool TargetOverridesSelection(Actor self, in Target target, List<Actor> actorsAt, CPos xy, TargetModifiers modifiers) => false;
+
+			public bool CanTarget(Actor self, in Target target, ref TargetModifiers modifiers, ref string cursor)
+			{
+				if (!modifiers.HasModifier(TargetModifiers.ForceMove) || !leap.IsReady)
+					return false;
+
+				var cell = self.World.Map.CellContaining(target.CenterPosition);
+				if (!leap.CanLeapTo(cell))
+					return false;
+
+				cursor = "ability";
+				return true;
+			}
+		}
+	}
+
+	// =========================================================================
+	// 3m. HeroWildlifeAura: Lexie rallies nearby Australian wildlife (and
+	//     also works while Lexie is riding inside the Super Kangaroo pouch!).
+	// =========================================================================
+	[Desc("Grants a combat rally condition to nearby allied wildlife units.")]
+	public class HeroWildlifeAuraInfo : TraitInfo
+	{
+		[Desc("Radius to rally nearby allied wildlife.")]
+		public readonly WDist Range = WDist.FromCells(6);
+
+		[Desc("Condition granted to nearby allied wildlife.")]
+		public readonly string Condition = "lexie-rally";
+
+		[Desc("Duration granted each pulse (ticks).")]
+		public readonly int Duration = 30;
+
+		[Desc("Pulse interval in ticks.")]
+		public readonly int Interval = 15;
+
+		[ActorReference]
+		[Desc("Wildlife actor types buffed by this aura.")]
+		public readonly HashSet<string> AffectedActors = new() { "superroo", "emu", "saltcroc" };
+
+		public override object Create(ActorInitializer init) { return new HeroWildlifeAura(this); }
+	}
+
+	public class HeroWildlifeAura : ITick, ISync
+	{
+		readonly HeroWildlifeAuraInfo info;
+
+		[Sync]
+		int ticks;
+
+		public HeroWildlifeAura(HeroWildlifeAuraInfo info)
+		{
+			this.info = info;
+		}
+
+		void ITick.Tick(Actor self)
+		{
+			if (self.IsDead)
+				return;
+
+			// Determine origin: either Lexie's position on foot OR the transport carrying her!
+			var originActor = self.IsInWorld ? self : self.TraitOrDefault<Passenger>()?.Transport;
+			if (originActor == null || originActor.IsDead || !originActor.IsInWorld)
+				return;
+
+			ticks++;
+			if (ticks < info.Interval)
+				return;
+			ticks = 0;
+
+			var nearby = originActor.World.FindActorsInCircle(originActor.CenterPosition, info.Range)
+				.Where(a => !a.IsDead && a.IsInWorld && !a.Disposed
+					&& originActor.Owner.RelationshipWith(a.Owner) == PlayerRelationship.Ally
+					&& info.AffectedActors.Contains(a.Info.Name.ToLowerInvariant()))
+				.OrderBy(a => a.ActorID);
+
+			foreach (var ally in nearby)
+			{
+				var ext = ally.TraitsImplementing<ExternalCondition>()
+					.FirstOrDefault(t => t.Info.Condition == info.Condition && t.CanGrantCondition(originActor));
+				if (ext != null)
+					ext.GrantCondition(ally, originActor, info.Duration);
+			}
+		}
+	}
+
+	// =========================================================================
+	// 3n. VenomPoisoned: Taipan bio-venom damage over time on biological units.
+	// =========================================================================
+	[Desc("Deals periodic bio-venom damage while active.")]
+	public class VenomPoisonedInfo : ConditionalTraitInfo
+	{
+		[Desc("Ticks between venom damage pulses.")]
+		public readonly int Interval = 15;
+
+		[Desc("Damage dealt per pulse.")]
+		public readonly int DamagePerPulse = 400;
+
+		public override object Create(ActorInitializer init) { return new VenomPoisoned(this); }
+	}
+
+	public class VenomPoisoned : ConditionalTrait<VenomPoisonedInfo>, ITick, ISync
+	{
+		[Sync]
+		int ticks;
+
+		public VenomPoisoned(VenomPoisonedInfo info) : base(info) { }
+
+		void ITick.Tick(Actor self)
+		{
+			if (IsTraitDisabled || self.IsDead || !self.IsInWorld)
+				return;
+
+			ticks++;
+			if (ticks >= Info.Interval)
+			{
+				ticks = 0;
+				self.InflictDamage(self, new Damage(Info.DamagePerPulse));
+			}
+		}
+	}
+
+	// =========================================================================
+	// 3o. DingoFenceZap: Electrified Australian Dingo Fence zaps nearby enemy
+	//     infantry and wildlife that approach the perimeter!
+	// =========================================================================
+	[Desc("Zaps nearby enemy infantry and wildlife approaching the electrified fence.")]
+	public class DingoFenceZapInfo : TraitInfo
+	{
+		[Desc("Zap radius around this fence segment.")]
+		public readonly WDist Range = new(1536);
+
+		[Desc("Ticks between electric shock checks.")]
+		public readonly int Interval = 20;
+
+		[Desc("Damage dealt to zapped enemy infantry/wildlife.")]
+		public readonly int ZapDamage = 1200;
+
+		[Desc("Sound played when zapping an intruder.")]
+		public readonly string ZapSound = "tesla1.aud";
+
+		public override object Create(ActorInitializer init) { return new DingoFenceZap(this); }
+	}
+
+	public class DingoFenceZap : ITick, ISync
+	{
+		readonly DingoFenceZapInfo info;
+
+		[Sync]
+		int ticks;
+
+		public DingoFenceZap(DingoFenceZapInfo info) { this.info = info; }
+
+		void ITick.Tick(Actor self)
+		{
+			if (self.IsDead || !self.IsInWorld)
+				return;
+
+			ticks++;
+			if (ticks < info.Interval)
+				return;
+			ticks = 0;
+
+			var target = self.World.FindActorsInCircle(self.CenterPosition, info.Range)
+				.Where(a => !a.IsDead && a.IsInWorld && !a.Disposed
+					&& self.Owner.RelationshipWith(a.Owner) == PlayerRelationship.Enemy
+					&& a.GetEnabledTargetTypes().Contains("Infantry"))
+				.OrderBy(a => a.ActorID)
+				.FirstOrDefault();
+
+			if (target == null)
+				return;
+
+			target.InflictDamage(self, new Damage(info.ZapDamage));
+			if (!string.IsNullOrEmpty(info.ZapSound))
+				Game.Sound.Play(SoundType.World, info.ZapSound, target.CenterPosition);
+
+			var zapPos = target.CenterPosition;
+			self.World.AddFrameEndTask(w =>
+			{
+				w.Add(new SpriteEffect(zapPos, w, "litning", "bright", "effect"));
+			});
+		}
+	}
+
+	// =========================================================================
+	// 3p. OutbackDustStormPower & DustStormHazard: Australia's Red Cyclone
+	//     superweapon — blinds/scours enemies & buffs Australian units!
+	// =========================================================================
+	[Desc("Calls down an Australian Red Outback Dust Cyclone that scours & disorients enemies while buffing allies.")]
+	public class OutbackDustStormPowerInfo : SupportPowerInfo
+	{
+		[ActorReference]
+		[Desc("Storm hazard controller actor spawned at the target location.")]
+		public readonly string StormActor = "camera.duststorm";
+
+		public override object Create(ActorInitializer init) { return new OutbackDustStormPower(init.Self, this); }
+	}
+
+	public class OutbackDustStormPower : SupportPower
+	{
+		readonly OutbackDustStormPowerInfo stormInfo;
+
+		public OutbackDustStormPower(Actor self, OutbackDustStormPowerInfo info) : base(self, info)
+		{
+			stormInfo = info;
+		}
+
+		public override void Activate(Actor self, Order order, SupportPowerManager manager)
+		{
+			base.Activate(self, order, manager);
+			PlayLaunchSounds();
+
+			var world = self.World;
+			var targetCell = world.Map.CellContaining(order.Target.CenterPosition);
+			var targetPos = world.Map.CenterOfCell(targetCell);
+
+			world.WorldActor.TraitOrDefault<ScreenShaker>()?.AddEffect(35, targetPos, 2);
+			TextNotificationsManager.AddTransientLine("OUTBACK RED CYCLONE UNLEASHED!", self.Owner);
+			foreach (var p in world.Players)
+				if (p != self.Owner && !p.NonCombatant)
+					TextNotificationsManager.AddTransientLine("WARNING: Australian Outback Dust Cyclone incoming!", p);
+
+			world.AddFrameEndTask(w =>
+			{
+				w.CreateActor(stormInfo.StormActor, new TypeDictionary
+				{
+					new LocationInit(targetCell),
+					new OwnerInit(self.Owner)
+				});
+			});
+		}
+	}
+
+	[Desc("Active Red Outback Dust Cyclone hazard: swirls red dust, scours/blinds enemies, buffs allied units.")]
+	public class DustStormHazardInfo : TraitInfo
+	{
+		[Desc("Cyclone radius.")]
+		public readonly WDist Range = WDist.FromCells(7);
+
+		[Desc("Ticks between storm scour pulses.")]
+		public readonly int PulseInterval = 12;
+
+		[Desc("Sand-scouring damage dealt to enemies per pulse.")]
+		public readonly int EnemyDamage = 1400;
+
+		[Desc("Extra damage dealt to aircraft caught in the cyclone.")]
+		public readonly int AircraftDamage = 2600;
+
+		[Desc("Duration of blinding/disoriented effect applied to enemy units.")]
+		public readonly int BlindDuration = 40;
+
+		public override object Create(ActorInitializer init) { return new DustStormHazard(this); }
+	}
+
+	public class DustStormHazard : ITick, ISync
+	{
+		readonly DustStormHazardInfo info;
+
+		[Sync]
+		int ticks;
+
+		public DustStormHazard(DustStormHazardInfo info) { this.info = info; }
+
+		void ITick.Tick(Actor self)
+		{
+			if (self.IsDead || !self.IsInWorld)
+				return;
+
+			ticks++;
+
+			// Spawn swirling dust effects every 4 ticks
+			if (ticks % 4 == 0)
+			{
+				var rng = self.World.SharedRandom;
+				var center = self.CenterPosition;
+				var maxR = info.Range.Length;
+				self.World.AddFrameEndTask(w =>
+				{
+					for (var i = 0; i < 4; i++)
+					{
+						var angle = (ticks * 17 + i * 90) % 360;
+						var rad = rng.Next(maxR / 5, maxR);
+						var ox = (int)(Math.Cos(angle * Math.PI / 180.0) * rad);
+						var oy = (int)(Math.Sin(angle * Math.PI / 180.0) * rad);
+						var oz = rng.Next(32, 320);
+						w.Add(new SpriteEffect(center + new WVec(ox, oy, oz), w, "smokey", "idle", "effect"));
+					}
+				});
+			}
+
+			if (ticks % info.PulseInterval != 0)
+				return;
+
+			var victims = self.World.FindActorsOnCircle(self.CenterPosition, info.Range)
+				.Where(a => !a.IsDead && a.IsInWorld && !a.Disposed && a != self)
+				.OrderBy(a => a.ActorID)
+				.ToList();
+
+			foreach (var v in victims)
+			{
+				var rel = self.Owner.RelationshipWith(v.Owner);
+				if (rel == PlayerRelationship.Enemy)
+				{
+					var isAir = v.TraitOrDefault<Aircraft>() != null;
+					v.InflictDamage(self, new Damage(isAir ? info.AircraftDamage : info.EnemyDamage));
+
+					// Disorient/blind enemy mobile units inside the blinding red dust storm
+					var ext = v.TraitsImplementing<ExternalCondition>()
+						.FirstOrDefault(t => t.Info.Condition == "disoriented" && t.CanGrantCondition(self));
+					if (ext != null)
+						ext.GrantCondition(v, self, info.BlindDuration);
+				}
 			}
 		}
 	}
@@ -2865,6 +3509,38 @@ namespace OpenRA.Mods.Ratc.Warheads
 			}
 		}
 	}
+
+	// =========================================================================
+	// 4e. SonicUnburrowWarhead: Didgeridoo Sonic Tower shockwave forces
+	//     underground Subterranean Drillers to emergency-surface!
+	// =========================================================================
+	[Desc("Forces any underground Subterranean Drillers in range to emergency-surface.")]
+	public class SonicUnburrowWarhead : Warhead
+	{
+		[Desc("Radius to shake underground drillers to the surface.")]
+		public readonly WDist Range = WDist.FromCells(4);
+
+		public override void DoImpact(in Target target, WarheadArgs args)
+		{
+			var firedBy = args.SourceActor;
+			if (firedBy == null)
+				return;
+
+			var world = firedBy.World;
+			var pos = target.Type != TargetType.Invalid ? target.CenterPosition : firedBy.CenterPosition;
+			var maxSq = (long)Range.Length * Range.Length;
+
+			var drillers = world.Actors
+				.Where(a => !a.IsDead && !a.Disposed
+					&& firedBy.Owner.RelationshipWith(a.Owner) == PlayerRelationship.Enemy
+					&& (a.CenterPosition - pos).HorizontalLengthSquared <= maxSq)
+				.OrderBy(a => a.ActorID)
+				.ToList();
+
+			foreach (var d in drillers)
+				d.TraitOrDefault<SubterraneanDriller>()?.ForceEmergencySurface();
+		}
+	}
 }
 
 namespace OpenRA.Mods.Ratc.Widgets.Logic
@@ -2888,49 +3564,57 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 			{
 				Collection = "storyslides-a",
 				Image = "slide1",
-				Chapter = "ACT I OF VI // BETRAYAL IN CANADA - ESCAPE TO JAPAN",
+				Chapter = "ACT I OF VII // BETRAYAL IN CANADA - ESCAPE TO JAPAN",
 				Headline = "PACIFIC NUCLEAR SUBMARINE ESCAPE",
-				Body = "FRAMED BY OTTAWA FOR HIS RADICAL WEAPONS RESEARCH, DR. ARCHER HIJACKED A STEALTH NUCLEAR SUB AND FLED ACROSS THE PACIFIC TO TOKYO—IGNITING TOTAL WAR BETWEEN THE ALLIES (CANADA & UK) AND AXIS (JAPAN & GERMANY)."
+				Body = "FRAMED BY OTTAWA FOR HIS RADICAL WEAPONS RESEARCH, DR. ARCHER HIJACKED A STEALTH NUCLEAR SUB AND FLED TO TOKYO—THREATENING THE PEACE OF THE CORAL SEA AND WESTERN PACIFIC, IGNITING TOTAL WAR BETWEEN THE ALLIES (CANADA, AUSTRALIA & UK) AND AXIS (JAPAN & GERMANY)."
 			},
 			new()
 			{
 				Collection = "storyslides-a",
 				Image = "slide2",
-				Chapter = "ACT II OF VI // AXIS DOSSIER",
+				Chapter = "ACT II OF VII // AXIS DOSSIER",
 				Headline = "DR. ARCHER EVANS (JAPAN)",
-				Body = "ONCE CANADA'S GREATEST SCIENTIST, DR. ARCHER NOW RULES JAPAN'S SECRET RESEARCH CITADEL. CLOAKED IN AN OPTICAL STEALTH LAB COAT WITH DUAL PISTOLS AND C4, HE FORGED AN AXIS PACT WITH GERMANY FOR VENGEANCE."
+				Body = "ONCE CANADA'S GREATEST SCIENTIST, DR. ARCHER NOW RULES JAPAN'S SECRET RESEARCH CITADEL AND ADVANCED CYBERNETICS LAB. CLOAKED IN AN OPTICAL STEALTH LAB COAT—AND PILOTING HIS TOWERING MEGA-MECH—HE FORGED AN AXIS PACT WITH GERMANY FOR VENGEANCE."
 			},
 			new()
 			{
 				Collection = "storyslides-a",
 				Image = "slide3",
-				Chapter = "ACT III OF VI // JAPAN'S WAR DOCTRINE",
+				Chapter = "ACT III OF VII // JAPAN'S WAR DOCTRINE",
 				Headline = "INSTRUMENTS OF VENGEANCE",
-				Body = "JAPAN STRIKES WITH RUTHLESS HIGH-TECH AGGRESSION: SCORCHING THERMAL, CHEMICAL-BLINDING, AND NUCLEAR ARMOR, TELEPORTING LOGISTICS, AUTONOMOUS DRONES, AND RECKLESS AIR DOMINANCE. AT SEA AND FROM ABOVE, PROPAGANDA SORTIES, NAPALM, AND TECTONIC SUPERWEAPONS SHATTER ENEMY RESOLVE."
+				Body = "JAPAN STRIKES WITH RUTHLESS HIGH-TECH AGGRESSION: AN ADVANCED CYBERNETICS LAB BUILDING SHOGUN MECHS AND DR. ARCHER'S TRI-WEAPON MEGA-MECH, PLUS THERMAL, CHEMICAL-BLINDING, AND NUCLEAR ARMOR, PROPAGANDA SORTIES, AND TECTONIC SUPERWEAPONS."
 			},
 			new()
 			{
 				Collection = "storyslides-a",
 				Image = "slide4",
-				Chapter = "ACT IV OF VI // ALLIED DOSSIER",
+				Chapter = "ACT IV OF VII // ALLIED DOSSIER",
 				Headline = "GENERAL OWEN EVANS (CANADA)",
-				Body = "FURIOUS AT HIS BROTHER'S ESCAPE, CANADA DISPATCHED THE ONE COMMANDER WHO KNOWS HOW ARCHER THINKS—GENERAL OWEN EVANS. SUPER-MUSCULAR, FEARLESS, AND FIGHTING ALONGSIDE THE UK, HE MARCHES TO BRING ARCHER BACK."
+				Body = "FURIOUS AT HIS BROTHER'S ESCAPE, CANADA DISPATCHED THE ONE COMMANDER WHO KNOWS HOW ARCHER THINKS—GENERAL OWEN EVANS. SUPER-MUSCULAR AND FEARLESS, HE RALLIED BOTH THE UK AND HIS AUSTRALIAN COUSINS TO BRING ARCHER HOME."
 			},
 			new()
 			{
 				Collection = "storyslides-b",
 				Image = "slide5",
-				Chapter = "ACT V OF VI // CANADA'S WAR DOCTRINE",
+				Chapter = "ACT V OF VII // CANADA'S WAR DOCTRINE",
 				Headline = "THE NORTHERN TASK FORCE",
-				Body = "CANADA DOMINATES THROUGH ARCTIC CRYO-WARFARE AND COMBINED-ARMS PRECISION: FREEZING ENEMY ARMOR SOLID BEFORE SHATTERING IT, TUNNELING UNDERGROUND WITH SUBTERRANEAN DRILLERS, MINING THE SEAS, AND LOCKING DOWN EVERY FRONT WITH POLAR SCOUTS, MOUNTIES, AND ICE ICBMS."
+				Body = "CANADA DOMINATES THROUGH ARCTIC CRYO-WARFARE AND COMBINED-ARMS PRECISION: FREEZING ENEMY ARMOR AND BUILDINGS SOLID (+25% DAMAGE), TUNNELING WITH SUBTERRANEAN DRILLERS, HACKING ENEMY NUKES WITH DR. DAVID EVANS, AND STRIKING WITH ICE ICBMS."
+			},
+			new()
+			{
+				Collection = "storyslides-b",
+				Image = "slide7",
+				Chapter = "ACT VI OF VII // CORAL SEA ALLIANCE - AUSTRALIA",
+				Headline = "THE OUTBACK COUSINS JOIN THE FIGHT",
+				Body = "ANSWERING COUSIN OWEN'S CALL ACROSS THE CORAL SEA, AUSTRALIA ENTERS THE WAR! LEXIE (SUPER KANGAROO), AIDAN (STEALTH BOMBER), ZAC (BUSHRANGER TANK), AND TYLER (V8 INTERCEPTOR) LEAD ARMORED WILDLIFE, SONIC TOWERS, AND RED CYCLONES TO STOP DR. ARCHER."
 			},
 			new()
 			{
 				Collection = "storyslides-b",
 				Image = "slide6",
-				Chapter = "ACT VI OF VI // FINAL DIRECTIVE",
+				Chapter = "ACT VII OF VII // FINAL DIRECTIVE",
 				Headline = "RED ALERT: THE REVENGE OF DR. ARCHER",
-				Body = "GENERAL OWEN ON THE LEFT. DR. ARCHER ON THE RIGHT. TWO BROTHERS AND TWO HIGH-TECH SUPERPOWERS LOCKED IN TOTAL WAR—CANADA & UK AGAINST JAPAN & GERMANY. COMMANDER... THE BATTLE BEGINS NOW."
+				Body = "GENERAL OWEN AND HIS AUSTRALIAN COUSINS ON ONE SIDE. DR. ARCHER AND HIS MEGA-MECH ON THE OTHER. CANADA, AUSTRALIA & UK AGAINST JAPAN & GERMANY ACROSS THE INDO-PACIFIC. COMMANDER... THE BATTLE BEGINS NOW."
 			}
 		};
 

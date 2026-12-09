@@ -12,6 +12,19 @@
 		RequiresSelection: false
 		ValidRelationships: Ally, Neutral, Enemy
 		RequiresCondition: is-japan
+	GrantConditionOnFaction@AUSTRALIA:
+		Factions: australia
+		Condition: is-australia
+		ResetOnOwnerChange: true
+	WithDecoration@AUSFLAG:
+		Image: auflag_unit
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 1, 1
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-australia
 	ExternalCondition@FROZEN:
 		Condition: frozen
 	CryoFrozen:
@@ -54,17 +67,17 @@
 
 JEEP:
 	Buildable:
-		Prerequisites: ~vehicles.allies, ~techlevel.low, ~!structures.canada
+		Prerequisites: ~vehicles.allies, ~techlevel.low, ~!structures.canada, ~!structures.australia
 	Cargo:
-		Types: Infantry, DrArcher
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler
 
 APC:
 	Cargo:
-		Types: Infantry, DrArcher
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler
 
 STNK:
 	Cargo:
-		Types: Infantry, DrArcher
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler
 
 HARV:
 	Buildable:
@@ -254,9 +267,10 @@ DRONETRUCK:
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Buildable:
 		Queue: Vehicle
+		BuildAtProductionType: CyberMech
 		BuildPaletteOrder: 335
-		Prerequisites: stek, ~vehicles.japan, ~techlevel.high
-		Description: Modern autonomous drone carrier engineered by Dr. Archer.\nLaunches 3 attack drones that strike targets and\nautomatically return to the truck to reload.\n  Strong vs Infantry, Light armor, Buildings\n  Weak vs Anti-Air, Heavy Tanks
+		Prerequisites: ~cyberlab, ~structures.japan, ~techlevel.medium
+		Description: Modern autonomous drone carrier engineered at the Advanced Cybernetics Lab.\nLaunches 3 attack drones that strike targets and\nautomatically return to the truck to reload.\n  Strong vs Infantry, Light armor, Buildings\n  Weak vs Anti-Air, Heavy Tanks
 	Valued:
 		Cost: 1650
 	Tooltip:
@@ -382,7 +396,7 @@ SNOWMOBILE:
 		FacingTolerance: 64
 	WithMuzzleOverlay:
 	Cargo:
-		Types: Infantry, DrArcher
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler
 		MaxWeight: 1
 		LoadingCondition: notmobile
 	ProducibleWithLevel:
@@ -482,9 +496,10 @@ SHOGUNMECH:
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Buildable:
 		Queue: Vehicle
+		BuildAtProductionType: CyberMech
 		BuildPaletteOrder: 330
-		Prerequisites: fix, stek, ~vehicles.japan, ~techlevel.high
-		Description: Sleek bipedal Japanese samurai assault mech.\nArmed with twin shoulder plasma cannons and anti-air/ground\nmicro-rockets. Steps over walls and crushes infantry.\n  Strong vs Heavy Armor, Infantry, Buildings, Aircraft\n  Weak vs Massed Artillery
+		Prerequisites: ~cyberlab, stek, ~structures.japan, ~techlevel.high
+		Description: Sleek bipedal Japanese samurai assault mech built at the Cybernetics Lab.\nArmed with twin shoulder plasma cannons and anti-air/ground\nmicro-rockets. Steps over walls and crushes infantry.\n  Strong vs Heavy Armor, Infantry, Buildings, Aircraft\n  Weak vs Massed Artillery
 	Valued:
 		Cost: 2100
 	Tooltip:
@@ -493,7 +508,7 @@ SHOGUNMECH:
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 73600
+		HP: 62500
 	Voiced:
 		VoiceSet: ShogunVoice
 	Armor:
@@ -563,7 +578,7 @@ DRILLER:
 	RevealsShroud@GAPGEN:
 		Range: 3c0
 	Cargo:
-		Types: Infantry, DrArcher
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler
 		MaxWeight: 1
 		EjectOnDeath: false
 		LoadingCondition: notmobile
@@ -626,6 +641,411 @@ CHEMTANK:
 		VoiceSet: ChemVoice
 	Selectable:
 		DecorationBounds: 1536, 1536, 0, -120
+	ProducibleWithLevel:
+		Prerequisites: vehicles.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: vehicles.upgraded
+
+# =============================================================================
+# AUSTRALIA SIGNATURE HERO CRAFT & OUTBACK VEHICLES
+# =============================================================================
+
+SUPERROO:
+	Inherits: ^Vehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@CARGOPIPS: ^CargoPips
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 210
+		Prerequisites: ~vehicles.australia, atek, ~techlevel.high
+		BuildLimit: 2
+		Description: Genetically modified cyber-armored Australian Super Kangaroo!\nPummels foes with titanium boxing gauntlets & shoulder rockets,\nand Force-Move (Alt+Click) leaps right over walls and rivers!\nLexie can jump into its pouch for Overdrive (+35% dmg, +25% spd, +30% armor)!\n  Strong vs Infantry, Armor, Aircraft, Walls
+	Valued:
+		Cost: 1600
+	Tooltip:
+		Name: Super Kangaroo
+		GenericName: Bio-Armor
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 52000
+	Armor:
+		Type: Heavy
+	Mobile:
+		Speed: 92
+		TurnSpeed: 28
+		Locomotor: tracked
+		PauseOnCondition: notmobile || kangaroo-leaping || frozen || being-captured
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 7c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	Cargo:
+		Types: HeroLexie
+		MaxWeight: 1
+		EjectOnDeath: true
+		LoadingCondition: notmobile
+		PassengerConditions:
+			lexie: hero-overdrive
+	KangarooLeap:
+		LeapRange: 6c0
+		LeapDuration: 20
+		PeakAltitude: 2048
+		CooldownTicks: 150
+		LexieCooldownTicks: 85
+		LeapingCondition: kangaroo-leaping
+		ImpactWeapon: KangarooStomp
+		Voice: Action
+	ExternalCondition@LEXIERALLY:
+		Condition: lexie-rally
+	FirepowerMultiplier@OVERDRIVE:
+		Modifier: 135
+		RequiresCondition: hero-overdrive
+	SpeedMultiplier@OVERDRIVE:
+		Modifier: 125
+		RequiresCondition: hero-overdrive
+	DamageMultiplier@OVERDRIVE:
+		Modifier: 70
+		RequiresCondition: hero-overdrive
+	FirepowerMultiplier@RALLY:
+		Modifier: 115
+		RequiresCondition: lexie-rally && !hero-overdrive
+	WithColoredOverlay@OVERDRIVE:
+		Color: FFDD5548
+		RequiresCondition: hero-overdrive
+	Armament@PRIMARY:
+		Weapon: SuperRooBoxing
+	Armament@SECONDARY:
+		Name: secondary
+		Weapon: SuperRooRockets
+		LocalOffset: 0,180,380, 0,-180,380
+	AttackFrontal:
+		FacingTolerance: 64
+	Selectable:
+		DecorationBounds: 1536, 1536
+	ProducibleWithLevel:
+		Prerequisites: vehicles.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: vehicles.upgraded
+
+ZACTANK:
+	Inherits: ^TrackedVehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@CARGOPIPS: ^CargoPips
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 212
+		Prerequisites: ~vehicles.australia, atek, ~techlevel.high
+		BuildLimit: 2
+		Description: Zac's rugged Australian Bushranger Heavy Rail-Tank.\nDual high-velocity rail cannons tear through heavy enemy armor.\nZac can board it for Bushranger Overdrive (+35% firepower, +25% armor)!\n  Strong vs Heavy Armor, Buildings\n  Weak vs Aircraft
+	Valued:
+		Cost: 1650
+	Tooltip:
+		Name: Zac's Bushranger Tank
+		GenericName: Tank
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 64000
+	Armor:
+		Type: Heavy
+	Mobile:
+		Speed: 64
+		PauseOnCondition: notmobile || frozen || being-captured
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 7c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	Cargo:
+		Types: HeroZac
+		MaxWeight: 1
+		EjectOnDeath: true
+		LoadingCondition: notmobile
+		PassengerConditions:
+			zac: hero-overdrive
+	FirepowerMultiplier@OVERDRIVE:
+		Modifier: 135
+		RequiresCondition: hero-overdrive
+	DamageMultiplier@OVERDRIVE:
+		Modifier: 75
+		RequiresCondition: hero-overdrive
+	WithColoredOverlay@OVERDRIVE:
+		Color: 55EEFF40
+		RequiresCondition: hero-overdrive
+	Turreted:
+		TurnSpeed: 20
+	Armament:
+		Weapon: ZacRailCannon
+		LocalOffset: 680,-110,220, 680,110,220
+		Recoil: 100
+		RecoilRecovery: 28
+		MuzzleSequence: muzzle
+	AttackTurreted:
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	Selectable:
+		DecorationBounds: 1536, 1536
+	ProducibleWithLevel:
+		Prerequisites: vehicles.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: vehicles.upgraded
+
+INTERCEPTOR:
+	Inherits: ^Vehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@CARGOPIPS: ^CargoPips
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 214
+		Prerequisites: ~vehicles.australia, dome, ~techlevel.medium
+		BuildLimit: 2
+		Description: Tyler's souped-up Mad-Max Outback V8 Muscle Interceptor!\nBlazing speed with supercharger blower and twin anti-ground/AA autocannons.\nTyler can hop in the driver's seat for Nitro Overdrive (+35% spd/dmg & self-repair)!\n  Strong vs Infantry, Light Armor, Aircraft\n  Weak vs Heavy Tanks
+	Valued:
+		Cost: 1350
+	Tooltip:
+		Name: Tyler's V8 Interceptor
+		GenericName: Interceptor
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 34000
+	Armor:
+		Type: Light
+	Mobile:
+		Speed: 132
+		TurnSpeed: 32
+		Locomotor: heavywheeled
+		PauseOnCondition: notmobile || frozen || being-captured
+	RevealsShroud:
+		MinRange: 6c0
+		Range: 8c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 6c0
+	Cargo:
+		Types: HeroTyler
+		MaxWeight: 1
+		EjectOnDeath: true
+		LoadingCondition: notmobile
+		PassengerConditions:
+			tyler: hero-overdrive
+	FirepowerMultiplier@OVERDRIVE:
+		Modifier: 135
+		RequiresCondition: hero-overdrive
+	SpeedMultiplier@OVERDRIVE:
+		Modifier: 135
+		RequiresCondition: hero-overdrive
+	ChangesHealth@OVERDRIVE:
+		Step: 500
+		Delay: 15
+		StartIfBelow: 100
+		DamageCooldown: 50
+		RequiresCondition: hero-overdrive
+	WithColoredOverlay@OVERDRIVE:
+		Color: FF993348
+		RequiresCondition: hero-overdrive
+	LeavesTrails@NITRO:
+		Offsets: -512,0,0
+		MovingInterval: 3
+		Image: smokey
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+		RequiresCondition: hero-overdrive
+	Armament@PRIMARY:
+		Weapon: InterceptorTwinAuto
+		LocalOffset: 380,-100,240, 380,100,240
+	AttackFrontal:
+		FacingTolerance: 64
+	Selectable:
+		DecorationBounds: 1280, 1280
+	ProducibleWithLevel:
+		Prerequisites: vehicles.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: vehicles.upgraded
+
+DINGO:
+	Inherits: ^Vehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 50
+		Prerequisites: ~vehicles.australia, ~techlevel.low
+		Description: Fast Australian Outback desert recon dune buggy.\nReplaces the Ranger with twin MGs, long vision, and stealth detection.\n  Strong vs Infantry, Scouts, Stealth\n  Weak vs Tanks
+	Valued:
+		Cost: 600
+	Tooltip:
+		Name: Dingo Recon Buggy
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 18000
+	Armor:
+		Type: Light
+	Mobile:
+		Speed: 125
+		TurnSpeed: 32
+	RevealsShroud:
+		MinRange: 7c0
+		Range: 9c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 7c0
+	DetectCloaked:
+		DetectionTypes: Cloak, ArcherStealth
+		Range: 6c512
+	RenderDetectionCircle:
+	Armament:
+		Weapon: DingoTwinMG
+		LocalOffset: 256,-64,256, 256,64,256
+	AttackFrontal:
+		FacingTolerance: 64
+	ProducibleWithLevel:
+		Prerequisites: vehicles.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: vehicles.upgraded
+
+ROADTRAIN:
+	Inherits: ^Vehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@CARGOPIPS: ^CargoPips
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 78
+		Prerequisites: ~vehicles.australia, dome, ~techlevel.medium
+		Description: Massive 6-wheel armored Outback battle-hauler.\nCarries up to 6 infantry who fire out of armored gun ports,\nand crushes walls and mines with its heavy steel bull-bar.\n  Strong vs Infantry (when loaded), Walls\n  Weak vs Heavy Artillery, Aircraft
+	Valued:
+		Cost: 1150
+	Tooltip:
+		Name: Bushmaster Road-Train
+		GenericName: Transport
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 52000
+	Armor:
+		Type: Heavy
+	Mobile:
+		Speed: 84
+		TurnSpeed: 18
+		Locomotor: heavywheeled
+		PauseOnCondition: notmobile || frozen || being-captured
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 6c512
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	Cargo:
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler
+		MaxWeight: 6
+		LoadingCondition: notmobile
+	AttackGarrisoned:
+		PortOffsets: 256,-256,220, 256,256,220, -256,-256,220, -256,256,220
+		PortYaws: 256, 768, 256, 768
+		PortCones: 256, 256, 256, 256
+	Selectable:
+		DecorationBounds: 1792, 1792
+	ProducibleWithLevel:
+		Prerequisites: vehicles.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: vehicles.upgraded
+
+# =============================================================================
+# DR. ARCHER'S TOWERING MEGA-MECH ($5000 BOSS TITAN — MUST BE PILOTED BY DR. ARCHER!)
+# =============================================================================
+
+MEGAMECH:
+	Inherits: ^TrackedVehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@CARGOPIPS: ^CargoPips
+	Buildable:
+		Queue: Vehicle
+		BuildAtProductionType: CyberMech
+		BuildPaletteOrder: 340
+		Prerequisites: ~cyberlab, stek, ~structures.japan, ~techlevel.high
+		BuildLimit: 1
+		Description: Dr. Archer's colossal $5000 Japanese boss titan built at the Advanced Cybernetics Lab!\n2.5x stronger than a Shogun Mech, alternating quad missiles, scorching flames,\nand blinding chemical clouds! DORMANT until Dr. Archer climbs into the cockpit.\nMaximum 1 can be constructed.\n  Strong vs Everything\n  Requires: Dr. Archer aboard to move and fire!
+	Valued:
+		Cost: 5000
+	Tooltip:
+		Name: Dr. Archer's Mega-Mech
+		GenericName: Boss Mech
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 165000
+	Armor:
+		Type: Heavy
+	Mobile:
+		Speed: 48
+		TurnSpeed: 14
+		Locomotor: heavytracked
+		PauseOnCondition: !archer-piloted || notmobile || frozen || being-captured
+	RevealsShroud:
+		MinRange: 7c0
+		Range: 9c512
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 7c0
+	Cargo:
+		Types: DrArcher
+		MaxWeight: 1
+		EjectOnDeath: true
+		LoadingCondition: notmobile
+		PassengerConditions:
+			archer: archer-piloted
+	MegaMechWeaponCycler:
+		MissilesCondition: megamech-missiles
+		FlameCondition: megamech-flame
+		ChemCondition: megamech-chem
+		MissileShots: 4
+		FlameShots: 4
+		ChemShots: 2
+		PhaseTimeoutTicks: 75
+	WithColoredOverlay@DORMANT:
+		Color: 10183075
+		RequiresCondition: !archer-piloted
+	Turreted:
+		TurnSpeed: 16
+	Armament@MISSILES:
+		Name: missiles
+		Weapon: MegaMechMissiles
+		LocalOffset: -180,-420,640, -180,420,640
+		PauseOnCondition: !archer-piloted || !megamech-missiles
+	Armament@FLAME:
+		Name: flame
+		Weapon: MegaMechFlame
+		LocalOffset: 820,460,420
+		PauseOnCondition: !archer-piloted || !megamech-flame
+	Armament@CHEM:
+		Name: chem
+		Weapon: MegaMechChem
+		LocalOffset: 820,-460,420
+		PauseOnCondition: !archer-piloted || !megamech-chem
+	AttackTurreted:
+		Armaments: missiles, flame, chem
+		PauseOnCondition: !archer-piloted
+	WithSpriteTurret:
+	Voiced:
+		VoiceSet: MegaMechVoice
+	Selectable:
+		Bounds: 2400, 2400
+		DecorationBounds: 2400, 2400
 	ProducibleWithLevel:
 		Prerequisites: vehicles.upgraded
 	WithProductionIconOverlay:

@@ -13,6 +13,19 @@
 		RequiresSelection: false
 		ValidRelationships: Ally, Neutral, Enemy
 		RequiresCondition: is-japan
+	GrantConditionOnFaction@AUSTRALIA:
+		Factions: australia
+		Condition: is-australia
+		ResetOnOwnerChange: true
+	WithDecoration@AUSFLAG:
+		Image: auflag_unit
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 1, 1
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-australia
 
 HELI:
 	Buildable:
@@ -659,7 +672,114 @@ BLIZZARD.Husk:
 
 TRAN:
 	Cargo:
-		Types: Infantry, DrArcher
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler
+
+STEALTHBOMB:
+	Inherits: ^Helicopter
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@CARGOPIPS: ^CargoPips
+	Buildable:
+		Queue: Aircraft
+		BuildAtProductionType: Helicopter
+		BuildPaletteOrder: 38
+		Prerequisites: ~hpad, atek, ~aircraft.australia, ~techlevel.high
+		BuildLimit: 2
+		Description: Aidan's sleek Australian Outback flying-wing Stealth Bomber.\nCloaks in flight and delivers precision heavy cluster strikes.\nLand it so Aidan can climb into the cockpit for Stealth Overdrive\n(+35% firepower, +25% speed, +30% armor)!\n  Strong vs Buildings, Heavy Armor\n  Weak vs Anti-Air Detectors
+	Valued:
+		Cost: 2200
+	Tooltip:
+		Name: Aidan's Stealth Bomber
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 18500
+	Armor:
+		Type: Light
+	RevealsShroud:
+		MinRange: 10c0
+		Range: 12c0
+		Type: GroundPosition
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 10c0
+		Type: GroundPosition
+	Aircraft:
+		CruiseAltitude: 2304
+		TurnSpeed: 22
+		Speed: 195
+		AltitudeVelocity: 0c96
+		IdleBehavior: Land
+		TakeOffOnResupply: false
+	Cloak:
+		InitialDelay: 25
+		CloakDelay: 75
+		CloakSound: appear1.aud
+		UncloakSound: appear1.aud
+		DetectionTypes: Cloak
+		IsPlayerPalette: true
+		UncloakOn: Attack, Damage, Load, Unload
+	Cargo:
+		Types: HeroAidan
+		MaxWeight: 1
+		EjectOnDeath: true
+		PassengerConditions:
+			aidan: hero-overdrive
+	FirepowerMultiplier@OVERDRIVE:
+		Modifier: 135
+		RequiresCondition: hero-overdrive
+	SpeedMultiplier@OVERDRIVE:
+		Modifier: 125
+		RequiresCondition: hero-overdrive
+	DamageMultiplier@OVERDRIVE:
+		Modifier: 70
+		RequiresCondition: hero-overdrive
+	WithColoredOverlay@OVERDRIVE:
+		Color: 44DDFF48
+		RequiresCondition: hero-overdrive
+	Armament@PRIMARY:
+		Weapon: StealthBomberPayload
+		LocalOffset: 0,-256,-64, 0,256,-64
+		PauseOnCondition: !ammo
+	AttackAircraft:
+		FacingTolerance: 80
+		PersistentTargeting: false
+		AttackType: Hover
+		OpportunityFire: False
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+	AmmoPool:
+		Ammo: 4
+		AmmoCondition: ammo
+	Rearmable:
+		RearmActors: hpad
+	-SpawnActorOnDeath:
+	-EjectOnDeath:
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		Margin: 4, 3
+		RequiresSelection: true
+	GrantConditionOnFaction@AUSTRALIA:
+		Factions: australia
+		Condition: is-australia
+		ResetOnOwnerChange: true
+	WithDecoration@AUSFLAG:
+		Image: auflag_unit
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 1, 1
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-australia
+	Selectable:
+		Bounds: 1536, 1536
+		DecorationBounds: 1536, 1536
+	ProducibleWithLevel:
+		Prerequisites: aircraft.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: aircraft.upgraded
 
 PROPPLANE:
 	Inherits: BADR.Bomber

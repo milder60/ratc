@@ -49,12 +49,14 @@ storyslides-b:
 		slide5: 0, 0, 960, 440
 		slide6: 960, 0, 960, 440
 		story_sub: 0, 440, 110, 50
+		slide7: 960, 440, 960, 440
 
 flags:
 	Inherits: ^Glyphs
 	Regions:
 		japan: 226, 129, 30, 15
 		canada: 226, 113, 30, 15
+		australia: 194, 129, 30, 15
 		axis: 226, 193, 30, 15
 		RandomAxis: 226, 209, 30, 15
 
@@ -112,5 +114,50 @@ command-button-canada-highlighted-pressed:
 command-button-canada-disabled:
 	Inherits: command-button-allies-disabled
 command-button-canada-highlighted-disabled:
+	Inherits: command-button-allies-highlighted-disabled
+
+sidebar-australia:
+	Inherits: ^Sidebar
+	Regions:
+		radar: 738, 68, 222, 222
+		background-top: 0, 185, 238, 262
+		background-moneybin: 0, 85, 238, 28
+		background-iconbg: 12, 227, 190, 47
+		background-iconrow: 0, 116, 238, 47
+		background-bottom: 0, 166, 238, 8
+		background-supportoverlay: 12, 324, 64, 48
+
+sidebar-button-australia:
+	Inherits: sidebar-button-allies
+sidebar-button-australia-hover:
+	Inherits: sidebar-button-allies-hover
+sidebar-button-australia-pressed:
+	Inherits: sidebar-button-allies-pressed
+sidebar-button-australia-highlighted:
+	Inherits: sidebar-button-allies-highlighted
+sidebar-button-australia-highlighted-hover:
+	Inherits: sidebar-button-allies-highlighted-hover
+sidebar-button-australia-highlighted-pressed:
+	Inherits: sidebar-button-allies-highlighted-pressed
+sidebar-button-australia-disabled:
+	Inherits: sidebar-button-allies-disabled
+sidebar-button-australia-highlighted-disabled:
+	Inherits: sidebar-button-allies-highlighted-disabled
+
+command-button-australia:
+	Inherits: command-button-allies
+command-button-australia-hover:
+	Inherits: command-button-allies-hover
+command-button-australia-pressed:
+	Inherits: command-button-allies-pressed
+command-button-australia-highlighted:
+	Inherits: command-button-allies-highlighted
+command-button-australia-highlighted-hover:
+	Inherits: command-button-allies-highlighted-hover
+command-button-australia-highlighted-pressed:
+	Inherits: command-button-allies-highlighted-pressed
+command-button-australia-disabled:
+	Inherits: command-button-allies-disabled
+command-button-australia-highlighted-disabled:
 	Inherits: command-button-allies-highlighted-disabled
 

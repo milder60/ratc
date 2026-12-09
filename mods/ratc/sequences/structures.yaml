@@ -166,6 +166,8 @@ icon:
 		Filename: napalmnuke_icon.shp
 	davidhack:
 		Filename: davidhack_icon.shp
+	duststorm:
+		Filename: duststorm_icon.shp
 
 beacon:
 	iceicbm:
@@ -178,6 +180,68 @@ beacon:
 		Filename: napalmnuke_icon.shp
 	davidhack:
 		Filename: davidhack_icon.shp
+	duststorm:
+		Filename: duststorm_icon.shp
+
+dingofence:
+	Defaults:
+		Filename: dingofence.shp
+	idle:
+		Length: 16
+	scratched-idle:
+		Start: 16
+		Length: 16
+	damaged-idle:
+		Start: 16
+		Length: 16
+	icon:
+		Filename: dingofence_icon.shp
+
+sonictower:
+	idle:
+		Filename: sonictower.shp
+		Length: 8
+		Tick: 110
+		Offset: 0,-6
+	make:
+		Filename: sonictowermake.shp
+		Length: *
+		Offset: 0,-6
+	bib:
+		TilesetFilenames:
+			SNOW: mbAGUN.sno
+			INTERIOR: mbAGUN.int
+			TEMPERAT: mbAGUN.tem
+			DESERT: mbAGUN.des
+		Length: *
+	icon:
+		Filename: sonictower_icon.shp
+
+stormspire:
+	idle:
+		Filename: stormspire.shp
+		Length: 8
+		Tick: 100
+		Offset: 0,-6
+	make:
+		Filename: stormspiremake.shp
+		Length: *
+		Offset: 0,-6
+	icon:
+		Filename: stormspire_icon.shp
+
+cyberlab:
+	idle:
+		Filename: cyberlab.shp
+		Length: 8
+		Tick: 115
+		Offset: 0,-6
+	make:
+		Filename: cyberlabmake.shp
+		Length: *
+		Offset: 0,-6
+	icon:
+		Filename: cyberlab_icon.shp
 
 
 #newairfield:

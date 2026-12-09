@@ -108,6 +108,11 @@ jpnflag_unit:
 		Filename: jpnflag_unit.shp
 		Length: 1
 
+auflag_unit:
+	idle:
+		Filename: auflag_unit.shp
+		Length: 1
+
 distress_icon:
 	idle:
 		Filename: distress_icon.shp
@@ -213,5 +218,61 @@ disoriented_icon:
 		Length: *
 		Tick: 80
 		ZOffset: 2047
+
+superroo:
+	idle:
+		Filename: superroo.shp
+		Facings: 32
+	icon:
+		Filename: superroo_icon.shp
+
+zactank:
+	idle:
+		Filename: zactank.shp
+		Facings: 32
+	turret:
+		Filename: zactank.shp
+		Start: 32
+		Facings: 32
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+	icon:
+		Filename: zactank_icon.shp
+
+interceptor:
+	idle:
+		Filename: interceptor.shp
+		Facings: 32
+	icon:
+		Filename: interceptor_icon.shp
+
+dingo:
+	idle:
+		Filename: dingo.shp
+		Facings: 32
+	icon:
+		Filename: dingo_icon.shp
+
+roadtrain:
+	idle:
+		Filename: roadtrain.shp
+		Facings: 32
+	icon:
+		Filename: roadtrain_icon.shp
+
+megamech:
+	idle:
+		Filename: megamech.shp
+		Facings: 32
+	turret:
+		Filename: megamech.shp
+		Start: 32
+		Facings: 32
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+	icon:
+		Filename: megamech_icon.shp
 
 

@@ -98,3 +98,59 @@ DavidVoice:
 		Die: dedman1,dedman2,dedman3,dedman4,dedman5,dedman7,dedman8
 		Burned: dedman10
 		Zapped: dedman6
+
+LexieVoice:
+	DefaultVariant:
+	Voices:
+		Select: lexie_sel1.wav,lexie_sel2.wav
+		Move: lexie_act1.wav,lexie_act2.wav
+		Action: lexie_act1.wav,lexie_act2.wav
+		Attack: lexie_atk1.wav,lexie_atk2.wav
+		Demolish: lexie_atk1.wav
+		Die: dedman1.aud,dedman2.aud,dedman3.aud
+		Burned: dedman10.aud
+		Zapped: dedman6.aud
+
+AidanVoice:
+	DefaultVariant:
+	Voices:
+		Select: aidan_sel1.wav,aidan_sel2.wav
+		Move: aidan_act1.wav,aidan_act2.wav
+		Action: aidan_act1.wav,aidan_act2.wav
+		Attack: aidan_atk1.wav,aidan_atk2.wav
+		Demolish: aidan_atk1.wav
+		Die: dedman1.aud,dedman2.aud,dedman3.aud
+		Burned: dedman10.aud
+		Zapped: dedman6.aud
+
+ZacVoice:
+	DefaultVariant:
+	Voices:
+		Select: zac_sel1.wav,zac_sel2.wav
+		Move: zac_act1.wav,zac_act2.wav
+		Action: zac_act1.wav,zac_act2.wav
+		Attack: zac_atk1.wav,zac_atk2.wav
+		Demolish: zac_atk1.wav
+		Die: dedman1.aud,dedman2.aud,dedman3.aud
+		Burned: dedman10.aud
+		Zapped: dedman6.aud
+
+TylerVoice:
+	DefaultVariant:
+	Voices:
+		Select: tyler_sel1.wav,tyler_sel2.wav
+		Move: tyler_act1.wav,tyler_act2.wav
+		Action: tyler_act1.wav,tyler_act2.wav
+		Attack: tyler_atk1.wav,tyler_atk2.wav
+		Demolish: tyler_atk1.wav
+		Die: dedman1.aud,dedman2.aud,dedman3.aud
+		Burned: dedman10.aud
+		Zapped: dedman6.aud
+
+MegaMechVoice:
+	DefaultVariant:
+	Voices:
+		Select: megamech_sel1.wav
+		Move: megamech_act1.wav,megamech_sel1.wav
+		Action: megamech_act1.wav
+		Attack: megamech_atk1.wav,megamech_act1.wav

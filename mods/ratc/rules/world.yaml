@@ -88,6 +88,18 @@
         TerrainSpeeds:
             Water: 100
             Beach: 70
+    Locomotor@AMPHIBIOUS:
+        Name: amphibious
+        Crushes: crate, seamine
+        TerrainSpeeds:
+            Clear: 85
+            Rough: 75
+            Road: 90
+            Bridge: 90
+            Ore: 80
+            Gems: 80
+            Beach: 90
+            Water: 100
     Locomotor@IMMOBILE:
         Name: immobile
         TerrainSpeeds:
@@ -138,12 +150,17 @@
         Name: Japan
         InternalName: japan
         Side: Axis
-        Description: Japan: High-Tech Warfare led by Dr. Archer\nHero Unit: Dr. Archer (Stealth Commando)\nSpecial Units: Robot Soldier, Shogun Mech, Atomic Tank, Chemical Tank, Flame Tank, Drone Truck, Chrono Ore Truck, Zero Fighter, Kamikaze, Helios Spire, Assault Gunboat, Beluga Disruptor, Kuroshio Sub, Yamato Dreadnought
+        Description: Japan: High-Tech Warfare led by Dr. Archer\nHero Unit: Dr. Archer (Stealth Commando & Mega-Mech Pilot)\nSpecial Units: Advanced Cybernetics Lab, Dr. Archer's Mega-Mech, Shogun Mech, Robot Soldier, Atomic Tank, Chemical Tank, Flame Tank, Drone Truck, Chrono Ore Truck, Zero Fighter, Kamikaze, Helios Spire, Assault Gunboat, Beluga Disruptor, Kuroshio Sub, Yamato Dreadnought
     Faction@canada:
         Name: Canada
         InternalName: canada
         Side: Allies
         Description: Canada: Cryo & Arctic Northern Task Force\nHero Units: General Owen & Dr. David Evans (Nuke Hacker)\nSpecial Units: Ice Tank, Kodiak Shatter Tank, Subterranean Driller, Arctic Snowmobile, Armored Ore Rig, Battle Polar Bear, Mountie Sniper, Enhanced Soldier, Avro Arrow, Blizzard Chopper, Ice Wall, Ice Turret, Aurora Prism Tower, Sea Miner, Icebreaker Battleship
+    Faction@australia:
+        Name: Australia
+        InternalName: australia
+        Side: Allies
+        Description: Australia: Coral Sea Outback Task Force allied with Cousin Owen\nHero Units & Craft: Lexie (Super Kangaroo), Aidan (Stealth Bomber), Zac (Bushranger Tank), Tyler (V8 Interceptor)\nSpecial Units: Emu Shock Cavalry, Taipan Venom Trooper, Dingo Recon Buggy, Bushmaster Road-Train, Armored Saltwater Croc, Electrified Dingo Fence, Didgeridoo Sonic Tower, Outback Red Cyclone
     Faction@random:
         Name: Any
         InternalName: Random
@@ -153,9 +170,9 @@
     Faction@randomallies:
         Name: Allies
         InternalName: RandomAllies
-        RandomFactionMembers: england, canada
+        RandomFactionMembers: england, canada, australia
         Side: Random
-        Description: Random Allied Country\nUK or Canada will be chosen when the game starts.
+        Description: Random Allied Country\nUK, Canada, or Australia will be chosen when the game starts.
     Faction@randomsoviet:
         Name: Axis
         InternalName: RandomAxis
@@ -254,7 +271,7 @@ World:
     StartingUnits@mcvonly:
         Class: none
         ClassName: options-starting-units.mcv-only
-        Factions: allies, england, france, germany, canada, soviet, russia, ukraine, japan
+        Factions: allies, england, france, germany, canada, australia, soviet, russia, ukraine, japan
         BaseActor: mcv
     StartingUnits@lightallies:
         Class: light
@@ -270,6 +287,14 @@ World:
         Factions: canada
         BaseActor: mcv
         SupportActors: e1,e1,e1,e3,e3,snowmobile,1tnk
+        InnerSupportRadius: 3
+        OuterSupportRadius: 5
+    StartingUnits@lightaustralia:
+        Class: light
+        ClassName: options-starting-units.light-support
+        Factions: australia
+        BaseActor: mcv
+        SupportActors: e1,e1,emu,emu,e3,dingo,1tnk
         InnerSupportRadius: 3
         OuterSupportRadius: 5
     StartingUnits@lightsoviet:
@@ -302,6 +327,14 @@ World:
         Factions: canada
         BaseActor: mcv
         SupportActors: e1,e1,e1,e3,e3,snowmobile,1tnk,icetank,2tnk,2tnk
+        InnerSupportRadius: 3
+        OuterSupportRadius: 5
+    StartingUnits@heavyaustralia:
+        Class: heavy
+        ClassName: options-starting-units.heavy-support
+        Factions: australia
+        BaseActor: mcv
+        SupportActors: e1,taipan,emu,emu,e3,dingo,1tnk,2tnk,2tnk
         InnerSupportRadius: 3
         OuterSupportRadius: 5
     StartingUnits@heavysoviet:

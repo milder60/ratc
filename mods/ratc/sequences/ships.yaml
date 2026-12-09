@@ -69,3 +69,10 @@ jgunboat:
 		Facings: 32
 	icon:
 		Filename: jgunboat_icon.shp
+
+saltcroc:
+	idle:
+		Filename: saltcroc.shp
+		Facings: 32
+	icon:
+		Filename: saltcroc_icon.shp

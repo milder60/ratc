@@ -353,3 +353,35 @@ drdavid:
 		Start: 0
 	icon:
 		Filename: drdavid_icon.shp
+
+lexie:
+	Inherits: e1
+	icon:
+		Filename: lexie_icon.shp
+
+aidan:
+	Inherits: e1
+	icon:
+		Filename: aidan_icon.shp
+
+zac:
+	Inherits: e1
+	icon:
+		Filename: zac_icon.shp
+
+tyler:
+	Inherits: e1
+	icon:
+		Filename: tyler_icon.shp
+
+taipan:
+	Inherits: shok
+	icon:
+		Filename: taipan_icon.shp
+
+emu:
+	idle:
+		Filename: emu.shp
+		Facings: 32
+	icon:
+		Filename: emu_icon.shp

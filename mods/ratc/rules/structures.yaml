@@ -20,6 +20,19 @@
 		RequiresSelection: false
 		ValidRelationships: Ally, Neutral, Enemy
 		RequiresCondition: is-canada
+	GrantConditionOnFaction@AUSTRALIA:
+		Factions: australia
+		Condition: is-australia
+		ResetOnOwnerChange: true
+	WithDecoration@AUSFLAG:
+		Image: auflag_unit
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 4, 4
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-australia
 
 ^DisableOnLowPower:
 	GrantCondition@IDISABLE:
@@ -47,13 +60,13 @@ FACT:
 		Prerequisites: ~disabled
 		Description: Produces structures.
 	ProvidesPrerequisite@allies:
-		Factions: allies, england, france, germany, canada
+		Factions: allies, england, france, germany, canada, australia
 		Prerequisite: structures.allies
 	ProvidesPrerequisite@alliesvanilla:
 		Factions: allies
 		Prerequisite: structures.alliesvanilla
 	ProvidesPrerequisite@england:
-		Factions: england, canada
+		Factions: england, canada, australia
 		Prerequisite: structures.england
 	ProvidesPrerequisite@france:
 		Factions: france
@@ -64,6 +77,9 @@ FACT:
 	ProvidesPrerequisite@canada:
 		Factions: canada
 		Prerequisite: structures.canada
+	ProvidesPrerequisite@australia:
+		Factions: australia
+		Prerequisite: structures.australia
 	ProvidesPrerequisite@soviet:
 		Factions: soviet, russia, ukraine, japan
 		Prerequisite: structures.soviet
@@ -334,7 +350,7 @@ HELIOS:
 
 BRIK:
 	Buildable:
-		Prerequisites: fact, ~techlevel.medium, ~!structures.canada
+		Prerequisites: fact, ~techlevel.medium, ~!structures.canada, ~!structures.australia
 
 ICEWALL:
 	Inherits: ^Wall
@@ -409,14 +425,17 @@ AFLD:
 
 WEAP:
 	ProvidesPrerequisite@allies:
-		Factions: allies, england, france, germany, canada
+		Factions: allies, england, france, germany, canada, australia
 		Prerequisite: vehicles.allies
 	ProvidesPrerequisite@england:
-		Factions: england, canada
+		Factions: england, canada, australia
 		Prerequisite: vehicles.england
 	ProvidesPrerequisite@canada:
 		Factions: canada
 		Prerequisite: vehicles.canada
+	ProvidesPrerequisite@australia:
+		Factions: australia
+		Prerequisite: vehicles.australia
 	ProvidesPrerequisite@soviet:
 		Factions: soviet, russia, ukraine, japan
 		Prerequisite: vehicles.soviet
@@ -429,36 +448,45 @@ WEAP:
 
 TENT:
 	ProvidesPrerequisite@allies:
-		Factions: allies, england, france, germany, canada
+		Factions: allies, england, france, germany, canada, australia
 		Prerequisite: infantry.allies
 	ProvidesPrerequisite@england:
-		Factions: england, canada
+		Factions: england, canada, australia
 		Prerequisite: infantry.england
 	ProvidesPrerequisite@canada:
 		Factions: canada
 		Prerequisite: infantry.canada
+	ProvidesPrerequisite@australia:
+		Factions: australia
+		Prerequisite: infantry.australia
 
 HPAD:
 	ProvidesPrerequisite@allies:
-		Factions: allies, england, france, germany, canada
+		Factions: allies, england, france, germany, canada, australia
 		Prerequisite: aircraft.allies
 	ProvidesPrerequisite@england:
-		Factions: england, canada
+		Factions: england, canada, australia
 		Prerequisite: aircraft.england
 	ProvidesPrerequisite@canada:
 		Factions: canada
 		Prerequisite: aircraft.canada
+	ProvidesPrerequisite@australia:
+		Factions: australia
+		Prerequisite: aircraft.australia
 
 SYRD:
 	ProvidesPrerequisite@allies:
-		Factions: allies, england, france, germany, canada
+		Factions: allies, england, france, germany, canada, australia
 		Prerequisite: ships.allies
 	ProvidesPrerequisite@england:
-		Factions: england, canada
+		Factions: england, canada, australia
 		Prerequisite: ships.england
 	ProvidesPrerequisite@canada:
 		Factions: canada
 		Prerequisite: ships.canada
+	ProvidesPrerequisite@australia:
+		Factions: australia
+		Prerequisite: ships.australia
 
 BARR:
 	ProvidesPrerequisite@soviet:
@@ -582,15 +610,15 @@ DAVIDHACK:
 
 PBOX:
 	Cargo:
-		Types: Infantry, DrArcher
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler
 
 HBOX:
 	Cargo:
-		Types: Infantry, DrArcher
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler
 
 MSLO:
 	Buildable:
-		Prerequisites: techcenter, ~techlevel.unrestricted, ~!structures.canada, ~!structures.japan
+		Prerequisites: techcenter, ~techlevel.unrestricted, ~!structures.canada, ~!structures.japan, ~!structures.australia
 
 QUAKEMSLO:
 	Inherits: MSLO
@@ -718,6 +746,200 @@ ICEMSLO:
 		ClockSequence: clock
 		CircleSequence: circles
 		SupportPowerPaletteOrder: 70
+
+# =============================================================================
+# AUSTRALIA DEFENSES, WALL & SUPERWEAPON
+# =============================================================================
+
+DINGOFENCE:
+	Inherits: ^Wall
+	Buildable:
+		Queue: Defense
+		BuildPaletteOrder: 30
+		Prerequisites: fact, ~structures.australia, ~techlevel.medium
+		Description: Electrified Australian Outback perimeter fence.\nBlocks enemy vehicles & projectiles and zaps enemy infantry\nor wildlife that approach it!
+	Valued:
+		Cost: 200
+	CustomSellValue:
+		Value: 0
+	Tooltip:
+		Name: Electrified Dingo Fence
+	Health:
+		HP: 36000
+	Armor:
+		Type: Concrete
+	Crushable:
+		CrushClasses: heavywall
+	BlocksProjectiles:
+	LineBuild:
+		NodeTypes: dingofence
+	LineBuildNode:
+		Types: dingofence
+	WithWallSpriteBody:
+		Type: dingofence
+	DingoFenceZap:
+		Range: 1c512
+		Interval: 20
+		ZapDamage: 1200
+
+SONICTOWER:
+	Inherits: ^Defense
+	Inherits@POWER: ^DisableOnLowPower
+	Inherits@AUTOTARGET: ^AutoTargetGround
+	Buildable:
+		Queue: Defense
+		BuildPaletteOrder: 95
+		Prerequisites: dome, ~structures.australia, ~techlevel.medium
+		Description: Australian Didgeridoo acoustic resonator tower.\nBlasts deep sonic shockwaves that shatter enemy armor,\ndetect cloaked enemies, and force underground Drillers to surface!\n  Requires power to operate.\n  Strong vs Tanks, Infantry, Stealth, Drillers
+	Valued:
+		Cost: 1250
+	Tooltip:
+		Name: Didgeridoo Sonic Tower
+	Health:
+		HP: 52000
+	Armor:
+		Type: Heavy
+	Power:
+		Amount: -65
+	Building:
+		Footprint: x
+		Dimensions: 1,1
+	RevealsShroud:
+		MinRange: 6c0
+		Range: 8c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 6c0
+	DetectCloaked:
+		DetectionTypes: Cloak, ArcherStealth
+		Range: 8c0
+	RenderDetectionCircle:
+	Armament:
+		Weapon: DidgeridooSonicWave
+		LocalOffset: 0,0,512
+	AttackOmni:
+		PauseOnCondition: build-incomplete || disabled
+	WithBuildingBib:
+		HasMinibib: true
+
+STORMSPIRE:
+	Inherits: ^Building
+	Inherits@POWER: ^DisableOnLowPower
+	Inherits@shape: ^2x2Shape
+	Buildable:
+		Queue: Defense
+		BuildPaletteOrder: 140
+		Prerequisites: techcenter, ~structures.australia, ~techlevel.unrestricted
+		BuildLimit: 1
+		Description: Australian Outback atmospheric weather array.\nUnleashes a swirling Red Outback Cyclone every 5 minutes\nthat blinds enemy troops and scours units, buildings & aircraft.\nRequires power to operate. Maximum 1 can be built.\n  Special Ability: Outback Red Cyclone
+	Valued:
+		Cost: 2600
+	Tooltip:
+		Name: Outback Storm Spire
+	Building:
+		Footprint: xx xx
+		Dimensions: 2,2
+	Health:
+		HP: 80000
+	Armor:
+		Type: Heavy
+	Power:
+		Amount: -125
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 7c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	OutbackDustStormPower:
+		OrderName: OutbackCyclone
+		PauseOnCondition: disabled || frozen
+		Icon: duststorm
+		Cursor: ability
+		ChargeInterval: 7500
+		StormActor: camera.duststorm
+		Name: Outback Red Cyclone
+		Description: Calls down a massive swirling Red Outback Dust Cyclone\nfor 10 seconds, blinding & scouring enemy ground and air forces!
+		BeginChargeSpeechNotification: AbombPrepping
+		EndChargeSpeechNotification: AbombReady
+		SelectTargetSpeechNotification: SelectTarget
+		InsufficientPowerSpeechNotification: InsufficientPower
+		SelectTargetTextNotification: Select target for Outback Red Cyclone.
+		InsufficientPowerTextNotification: Insufficient power.
+		BeginChargeTextNotification: Outback Storm Spire charging.
+		EndChargeTextNotification: Outback Red Cyclone ready.
+		DisplayTimerRelationships: Ally, Neutral, Enemy
+		DisplayBeacon: True
+		BeaconPoster: duststorm
+		DisplayRadarPing: True
+		SupportPowerPaletteOrder: 70
+	Selectable:
+		Bounds: 2048, 2048
+
+camera.duststorm:
+	Inherits: CAMERA
+	EditorOnlyTooltip:
+		Name: (outback red cyclone hazard)
+	RevealsShroud:
+		Range: 8c0
+		Type: CenterPosition
+	DustStormHazard:
+		Range: 7c0
+		PulseInterval: 12
+		EnemyDamage: 1400
+		AircraftDamage: 2600
+		BlindDuration: 40
+	KillsSelf:
+		Delay: 250
+		RemoveInstead: true
+
+# =============================================================================
+# JAPAN ADVANCED CYBERNETICS LAB (DRONE TRUCK, SHOGUN MECH & DR. ARCHER MEGA-MECH!)
+# =============================================================================
+
+CYBERLAB:
+	Inherits: ^Building
+	Inherits@shape: ^3x2Shape
+	Inherits@PRIMARY: ^PrimaryBuilding
+	Inherits@POWER: ^DisableOnLowPower
+	Selectable:
+		Bounds: 3072, 2048
+	Buildable:
+		Queue: Building
+		BuildPaletteOrder: 95
+		Prerequisites: weap, dome, ~structures.japan, ~techlevel.medium
+		Description: Dr. Archer's Advanced Japanese Cybernetics Lab.\nConstructs Drone Trucks, Shogun Assault Mechs, and\nDr. Archer's towering $5000 Mega-Mech (requires Soviet Tech Center).\n  Requires power to operate.
+	Valued:
+		Cost: 1800
+	Tooltip:
+		Name: Advanced Cybernetics Lab
+	Building:
+		Footprint: xxx xxx ===
+		Dimensions: 3,3
+		LocalCenterOffset: 0,-512,0
+	Health:
+		HP: 135000
+	Armor:
+		Type: Heavy
+	Power:
+		Amount: -100
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 7c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	RallyPoint:
+		ForceSetType: CyberMech
+	Exit@1:
+		RequiresCondition: !being-captured
+		SpawnOffset: 0,-128,0
+		ExitCell: 1,2
+	Production:
+		Produces: CyberMech
+		PauseOnCondition: frozen || disabled
+	ProvidesPrerequisite@cyberlab:
+		Prerequisite: cyberlab
 
 #newairfield:
 #	Inherits: AFLD

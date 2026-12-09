@@ -306,7 +306,7 @@ ShogunPlasmaCannon:
 	-Warhead@1Dam:
 	Warhead@1Dam: SpreadDamage
 		Spread: 320
-		Damage: 4640
+		Damage: 3940
 		Falloff: 100, 65, 30, 0
 		ValidTargets: GroundActor, WaterActor, Trees
 		Versus:
@@ -331,7 +331,7 @@ ShogunMicroRockets:
 	ValidTargets: Ground, Water, GroundActor, WaterActor, Air, AirborneActor
 	Warhead@1Dam: SpreadDamage
 		Spread: 192
-		Damage: 1920
+		Damage: 1630
 		ValidTargets: GroundActor, WaterActor, Air, AirborneActor
 		Versus:
 			None: 120
@@ -1193,4 +1193,435 @@ JapanGunboatRocketsAA:
 	BurstDelays: 5
 	Warhead@1Dam: SpreadDamage
 		Damage: 2000
+
+# =============================================================================
+# AUSTRALIA HEROES, SIGNATURE CRAFT, COUNTRY UNITS & DEFENSES
+# =============================================================================
+
+LexieShockCarbine:
+	ReloadDelay: 16
+	Range: 6c0
+	Burst: 2
+	BurstDelays: 3
+	Report: gun27.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 128
+		Damage: 4800
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 150
+			Wood: 40
+			Light: 75
+			Heavy: 40
+			Concrete: 20
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
+
+AidanBoomerang:
+	ReloadDelay: 24
+	Range: 6c512
+	Burst: 2
+	BurstDelays: 6
+	Report: gun11.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: Bullet
+		Speed: 420
+		Image: atomicshell
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 256
+		Damage: 3800
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 140
+			Wood: 45
+			Light: 85
+			Heavy: 45
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: piffs
+		ValidTargets: Ground, GroundActor, WaterActor
+
+ZacRailRifle:
+	ReloadDelay: 36
+	Range: 7c512
+	Report: tesla1.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: LaserZap
+		Width: 26
+		Duration: 7
+		Color: 66EEFF
+	Warhead@1Dam: SpreadDamage
+		Spread: 96
+		Damage: 8800
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 140
+			Wood: 55
+			Light: 110
+			Heavy: 90
+			Concrete: 45
+		DamageTypes: Prone50Percent, TriggerProne, ElectroDeath
+
+TylerOutbackShotgun:
+	ReloadDelay: 20
+	Range: 5c0
+	Burst: 2
+	BurstDelays: 4
+	Report: gun27.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 256
+		Damage: 4200
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 150
+			Wood: 50
+			Light: 90
+			Heavy: 45
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
+
+SuperRooBoxing:
+	ReloadDelay: 20
+	Range: 2c0
+	Burst: 2
+	BurstDelays: 5
+	Report: kaboom12.aud
+	ValidTargets: GroundActor, WaterActor
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 320
+		Damage: 6500
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 150
+			Wood: 90
+			Light: 120
+			Heavy: 95
+			Concrete: 80
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: small_explosion
+		ValidTargets: Ground, GroundActor, WaterActor
+
+SuperRooRockets:
+	Inherits: ^AntiGroundMissile
+	ReloadDelay: 48
+	Range: 6c512
+	Burst: 2
+	BurstDelays: 4
+	ValidTargets: Ground, Water, GroundActor, WaterActor, Air, AirborneActor
+	Projectile: Missile
+		TrailImage: smokey
+		Speed: 280
+		RangeLimit: 8c0
+	Warhead@1Dam: SpreadDamage
+		Spread: 192
+		Damage: 3800
+		ValidTargets: GroundActor, WaterActor, Air, AirborneActor
+		Versus:
+			None: 80
+			Wood: 85
+			Light: 105
+			Heavy: 95
+			Concrete: 70
+
+KangarooStomp:
+	Warhead@1Dam: SpreadDamage
+		Spread: 1c512
+		Damage: 7500
+		Falloff: 100, 70, 35, 0
+		ValidTargets: GroundActor, WaterActor
+		ValidRelationships: Enemy
+		Versus:
+			None: 140
+			Wood: 80
+			Light: 110
+			Heavy: 80
+			Concrete: 60
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: med_explosion
+		ImpactSounds: kaboom12.aud
+		ValidTargets: Ground, Water, GroundActor, WaterActor
+
+StealthBomberPayload:
+	ReloadDelay: 45
+	Range: 5c0
+	Burst: 4
+	BurstDelays: 5
+	Report: chute1.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: Bullet
+		Speed: 280
+		Image: bomb
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 1c256
+		Damage: 9200
+		Falloff: 100, 65, 30, 0
+		ValidTargets: GroundActor, WaterActor, Trees
+		Versus:
+			None: 110
+			Wood: 100
+			Light: 110
+			Heavy: 115
+			Concrete: 120
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: large_explosion
+		ImpactSounds: kaboom22.aud
+		ValidTargets: Ground, Water, GroundActor, WaterActor, Trees
+
+ZacRailCannon:
+	Inherits: ^Cannon
+	ReloadDelay: 54
+	Range: 7c0
+	Burst: 2
+	BurstDelays: 5
+	Report: cannon1.aud
+	InvalidTargets: Air
+	Projectile: Bullet
+		Speed: 760
+		Image: 120mm
+	-Warhead@1Dam:
+	Warhead@1Dam: SpreadDamage
+		Spread: 256
+		Damage: 5600
+		ValidTargets: GroundActor, WaterActor, Trees
+		Versus:
+			None: 65
+			Wood: 90
+			Light: 105
+			Heavy: 125
+			Concrete: 105
+		InvalidTargets: Air
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+
+InterceptorTwinAuto:
+	Inherits: ^HeavyMG
+	ReloadDelay: 12
+	Range: 5c512
+	Burst: 2
+	BurstDelays: 2
+	Report: gun13.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor, Air, AirborneActor
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 128
+		Damage: 2400
+		ValidTargets: GroundActor, WaterActor, Air, AirborneActor
+		Versus:
+			None: 130
+			Wood: 65
+			Light: 110
+			Heavy: 60
+			Concrete: 40
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
+
+EmuKick:
+	ReloadDelay: 18
+	Range: 1c512
+	Report: gun11.aud
+	ValidTargets: Infantry, GroundActor
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 128
+		Damage: 4200
+		ValidTargets: Infantry, GroundActor
+		Versus:
+			None: 140
+			Wood: 25
+			Light: 40
+			Heavy: 15
+			Concrete: 10
+		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
+
+TaipanVenomDart:
+	ReloadDelay: 32
+	Range: 5c512
+	Report: gun27.aud
+	ValidTargets: Ground, GroundActor
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 128
+		Damage: 2200
+		ValidTargets: GroundActor
+		Versus:
+			None: 135
+			Wood: 20
+			Light: 35
+			Heavy: 10
+			Concrete: 5
+		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
+	Warhead@2Venom: GrantExternalCondition
+		Condition: venom-poisoned
+		Duration: 125
+		Range: 256
+		ValidTargets: Infantry
+		ValidRelationships: Enemy
+
+DingoTwinMG:
+	Inherits: ^HeavyMG
+	ReloadDelay: 14
+	Range: 5c0
+	Burst: 2
+	BurstDelays: 3
+	Report: gun13.aud
+	Warhead@1Dam: SpreadDamage
+		Damage: 1500
+		Versus:
+			None: 125
+			Light: 65
+			Heavy: 20
+
+CrocJaws:
+	ReloadDelay: 24
+	Range: 1c768
+	Report: kaboom12.aud
+	ValidTargets: GroundActor, WaterActor, Underwater
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 256
+		Damage: 8800
+		ValidTargets: GroundActor, WaterActor, Underwater
+		Versus:
+			None: 145
+			Wood: 70
+			Light: 125
+			Heavy: 95
+			Concrete: 50
+		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
+
+DidgeridooSonicWave:
+	ReloadDelay: 46
+	Range: 7c512
+	Report: tesla1.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: LaserZap
+		Width: 60
+		Duration: 10
+		Color: FFCC44
+		SecondaryBeam: true
+		SecondaryBeamWidth: 120
+		SecondaryBeamColor: 80FFE866
+	Warhead@1Dam: SpreadDamage
+		Spread: 1c0
+		Damage: 7200
+		Falloff: 100, 75, 45, 0
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 130
+			Wood: 85
+			Light: 105
+			Heavy: 95
+			Concrete: 80
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@2Unburrow: SonicUnburrow
+		Range: 4c512
+
+# =============================================================================
+# DR. ARCHER'S TOWERING MEGA-MECH TRI-WEAPON ARSENAL (2.5x SHOGUN MECH!)
+# Alternates cleanly: Missiles -> Flame -> Blinding Chemicals!
+# =============================================================================
+
+MegaMechMissiles:
+	Inherits: ^AntiGroundMissile
+	ReloadDelay: 24
+	Range: 8c512
+	Burst: 4
+	BurstDelays: 3
+	Report: missile6.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor, Air, AirborneActor
+	Projectile: Missile
+		TrailImage: smokey
+		Speed: 290
+		RangeLimit: 10c0
+	Warhead@1Dam: SpreadDamage
+		Spread: 384
+		Damage: 5600
+		Falloff: 100, 65, 30, 0
+		ValidTargets: GroundActor, WaterActor, Air, AirborneActor, Trees
+		Versus:
+			None: 110
+			Wood: 105
+			Light: 120
+			Heavy: 125
+			Concrete: 110
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: med_explosion
+		ImpactSounds: kaboom12.aud
+		ValidTargets: Ground, Water, GroundActor, WaterActor, Air, AirborneActor
+
+MegaMechFlame:
+	Inherits: FireballLauncher
+	ReloadDelay: 22
+	Range: 6c0
+	Burst: 4
+	BurstDelays: 3
+	Report: firebl3.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor, Trees
+	Warhead@1Dam: SpreadDamage
+		Spread: 512
+		Damage: 5200
+		Falloff: 100, 70, 35, 0
+		ValidTargets: GroundActor, WaterActor, Trees
+		Versus:
+			None: 150
+			Wood: 140
+			Light: 120
+			Heavy: 95
+			Concrete: 85
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@2Eff: CreateEffect
+		Explosions: napalm
+		ValidTargets: Ground, Water, GroundActor, WaterActor, Trees
+
+MegaMechChem:
+	ReloadDelay: 28
+	Range: 6c512
+	Burst: 2
+	BurstDelays: 6
+	Report: firebl3.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: Bullet
+		Speed: 320
+		Image: chemcloud
+		TrailImage: chemcloud
+		TrailInterval: 1
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 1c512
+		Damage: 4800
+		Falloff: 100, 75, 45, 0
+		ValidTargets: GroundActor, WaterActor, Trees
+		Versus:
+			None: 140
+			Wood: 90
+			Light: 110
+			Heavy: 95
+			Concrete: 75
+		DamageTypes: Prone50Percent, TriggerProne, DefaultDeath
+	Warhead@2Blind: ChemBlind
+		Range: 2c512
+		Duration: 125
+		Condition: disoriented
+		ValidTargets: Infantry, Vehicle
+		ValidRelationships: Enemy
+	Warhead@3Eff: CreateEffect
+		Explosions: chem_cloud
+		ValidTargets: Ground, GroundActor, WaterActor, Trees
+
 

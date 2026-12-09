@@ -22,10 +22,32 @@
 		RequiresSelection: false
 		ValidRelationships: Ally, Neutral, Enemy
 		RequiresCondition: disoriented
+	ExternalCondition@VENOM:
+		Condition: venom-poisoned
+	VenomPoisoned:
+		Interval: 15
+		DamagePerPulse: 400
+		RequiresCondition: venom-poisoned
+	WithColoredOverlay@VENOM:
+		Color: 44FF5566
+		RequiresCondition: venom-poisoned
+	GrantConditionOnFaction@AUSTRALIA:
+		Factions: australia
+		Condition: is-australia
+		ResetOnOwnerChange: true
+	WithDecoration@AUSFLAG:
+		Image: auflag_unit
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 1, 1
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-australia
 
 E7:
 	Buildable:
-		Prerequisites: ~tent, atek, ~techlevel.high, ~!structures.canada
+		Prerequisites: ~tent, atek, ~techlevel.high, ~!structures.canada, ~!structures.australia
 
 MECH:
 	Buildable:
@@ -487,4 +509,328 @@ DRDAVID:
 		IsPlayerPalette: true
 	Voiced:
 		VoiceSet: DavidVoice
+
+# =============================================================================
+# AUSTRALIA HEROES (LEXIE, AIDAN, ZAC, TYLER) & COUNTRY INFANTRY / WILDLIFE
+# =============================================================================
+
+LEXIE:
+	Inherits: ^Soldier
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 120
+		Prerequisites: ~tent, ~infantry.australia, dome, ~techlevel.medium
+		BuildLimit: 1
+		Description: Australian Outback Beastmaster & Cousin Owen's strongest ally.\nWields twin shock-dart carbines and rallies nearby Australian wildlife.\nCan jump into the pouch of a Super Kangaroo to supercharge it!\nMaximum 1 can be trained.\n  Strong vs Infantry, Light Armor\n  Special Ability: Jump into Super Kangaroo Pouch + Wildlife Rally Aura
+	Valued:
+		Cost: 1450
+	Tooltip:
+		Name: Lexie (Outback Commander)
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 14500
+	Mobile:
+		Speed: 82
+		Voice: Move
+	Guard:
+		Voice: Move
+	RevealsShroud:
+		Range: 8c0
+	DetectCloaked:
+		DetectionTypes: Cloak, ArcherStealth
+		Range: 6c0
+	Passenger:
+		CargoType: HeroLexie
+		CustomPipType: red
+		Voice: Move
+	HeroWildlifeAura:
+		Range: 6c0
+		Condition: lexie-rally
+		Duration: 30
+		Interval: 15
+	Armament@PRIMARY:
+		Weapon: LexieShockCarbine
+		LocalOffset: 0,0,0, 0,0,0
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: LexieShockCarbine
+		MuzzleSequence: garrison-muzzle
+	AttackFrontal:
+		Voice: Attack
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+		StandSequences: stand, stand2
+		RequiresCondition: !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: parachute
+		RequiresCondition: parachute
+		Palette: player-noshadow
+		IsPlayerPalette: true
+	Voiced:
+		VoiceSet: LexieVoice
+	ProducibleWithLevel:
+		Prerequisites: barracks.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: barracks.upgraded
+
+AIDAN:
+	Inherits: ^Soldier
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 121
+		Prerequisites: ~tent, ~infantry.australia, dome, ~techlevel.medium
+		BuildLimit: 1
+		Description: Australian stealth & cyber-boomerang prodigy.\nThrows curving twin shock-boomerangs and stealth-cloaks on foot.\nCan board his Outback Stealth Bomber to supercharge its payload & stealth!\nMaximum 1 can be trained.\n  Strong vs Infantry, Light Armor\n  Special Ability: Pilot Outback Stealth Bomber + Optical Stealth
+	Valued:
+		Cost: 1350
+	Tooltip:
+		Name: Aidan (Stealth Prodigy)
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 12000
+	Mobile:
+		Speed: 84
+		Voice: Move
+	Guard:
+		Voice: Move
+	RevealsShroud:
+		Range: 8c0
+	Passenger:
+		CargoType: HeroAidan
+		CustomPipType: blue
+		Voice: Move
+	Armament@PRIMARY:
+		Weapon: AidanBoomerang
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: AidanBoomerang
+	AttackFrontal:
+		Voice: Attack
+	Cloak:
+		InitialDelay: 60
+		CloakDelay: 125
+		CloakSound: appear1.aud
+		UncloakSound: appear1.aud
+		DetectionTypes: Cloak
+		IsPlayerPalette: true
+		UncloakOn: Attack, Damage, Load, Unload
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+		StandSequences: stand, stand2
+		RequiresCondition: !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: parachute
+		RequiresCondition: parachute
+		Palette: player-noshadow
+		IsPlayerPalette: true
+	Voiced:
+		VoiceSet: AidanVoice
+	ProducibleWithLevel:
+		Prerequisites: barracks.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: barracks.upgraded
+
+ZAC:
+	Inherits: ^Soldier
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 122
+		Prerequisites: ~tent, ~infantry.australia, dome, ~techlevel.medium
+		BuildLimit: 1
+		Description: Rugged Australian Bushranger heavy commando & tank ace.\nWields a long-range anti-materiel rail-rifle and C4 demolition charges.\nCan board Zac's Bushranger Tank to supercharge its rail-cannon & armor!\nMaximum 1 can be trained.\n  Strong vs Infantry, Armor, Buildings\n  Special Ability: Command Zac's Bushranger Tank + C4 Demolition
+	Valued:
+		Cost: 1350
+	Tooltip:
+		Name: Zac (Bushranger Commando)
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 13500
+	Mobile:
+		Speed: 74
+		Voice: Move
+	Guard:
+		Voice: Move
+	RevealsShroud:
+		Range: 8c0
+	Demolition:
+		DetonationDelay: 45
+		Voice: Demolish
+	Passenger:
+		CargoType: HeroZac
+		CustomPipType: yellow
+		Voice: Move
+	Armament@PRIMARY:
+		Weapon: ZacRailRifle
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: ZacRailRifle
+	AttackFrontal:
+		Voice: Attack
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+		StandSequences: stand, stand2
+		RequiresCondition: !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: parachute
+		RequiresCondition: parachute
+		Palette: player-noshadow
+		IsPlayerPalette: true
+	Voiced:
+		VoiceSet: ZacVoice
+	ProducibleWithLevel:
+		Prerequisites: barracks.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: barracks.upgraded
+
+TYLER:
+	Inherits: ^Soldier
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 123
+		Prerequisites: ~tent, ~infantry.australia, dome, ~techlevel.medium
+		BuildLimit: 1
+		Description: Fearless Australian road-warrior & V8 Interceptor ace.\nBlasts foes up close with a twin-shot Outback combat shotgun.\nCan drive Tyler's V8 Interceptor to unleash Nitro Overdrive & self-repair!\nMaximum 1 can be trained.\n  Strong vs Infantry, Light Armor\n  Special Ability: Drive Tyler's V8 Interceptor in Nitro Overdrive
+	Valued:
+		Cost: 1350
+	Tooltip:
+		Name: Tyler (Road-Warrior Ace)
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 13000
+	Mobile:
+		Speed: 80
+		Voice: Move
+	Guard:
+		Voice: Move
+	RevealsShroud:
+		Range: 7c512
+	Passenger:
+		CargoType: HeroTyler
+		CustomPipType: green
+		Voice: Move
+	Armament@PRIMARY:
+		Weapon: TylerOutbackShotgun
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: TylerOutbackShotgun
+	AttackFrontal:
+		Voice: Attack
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+		StandSequences: stand, stand2
+		RequiresCondition: !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: parachute
+		RequiresCondition: parachute
+		Palette: player-noshadow
+		IsPlayerPalette: true
+	Voiced:
+		VoiceSet: TylerVoice
+	ProducibleWithLevel:
+		Prerequisites: barracks.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: barracks.upgraded
+
+TAIPAN:
+	Inherits: ^Soldier
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 68
+		Prerequisites: ~tent, ~infantry.australia, dome, ~techlevel.medium
+		Description: Australian bio-warfare specialist armed with Taipan venom darts.\nInflicts deadly poison damage-over-time on enemy infantry and heroes.\n  Strong vs Infantry, Heroes, Dogs, Polar Bears\n  Weak vs Vehicles, Aircraft
+	Valued:
+		Cost: 420
+	Tooltip:
+		Name: Taipan Venom Trooper
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 7000
+	Mobile:
+		Speed: 64
+	Armament@PRIMARY:
+		Weapon: TaipanVenomDart
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: TaipanVenomDart
+	AttackFrontal:
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+		StandSequences: stand, stand2
+		RequiresCondition: !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: parachute
+		RequiresCondition: parachute
+		Palette: player-noshadow
+		IsPlayerPalette: true
+	ProducibleWithLevel:
+		Prerequisites: barracks.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: barracks.upgraded
+
+EMU:
+	Inherits: ^Infantry
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 42
+		Prerequisites: ~tent, ~infantry.australia, ~techlevel.low
+		Description: Armored Australian Emu Shock Cavalry—veterans of the Great Emu War!\nBlazing fast and nimble, swarming enemy rifle lines in chaotic packs.\nBoosted by Lexie's Wildlife Rally Aura.\n  Strong vs Infantry\n  Weak vs Heavy Armor, Flame, Aircraft
+	Valued:
+		Cost: 300
+	Tooltip:
+		Name: Emu Shock Cavalry
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 7500
+	Armor:
+		Type: Light
+	Mobile:
+		Speed: 108
+		TurnSpeed: 32
+	RevealsShroud:
+		Range: 6c0
+	ExternalCondition@LEXIERALLY:
+		Condition: lexie-rally
+	SpeedMultiplier@LEXIERALLY:
+		Modifier: 120
+		RequiresCondition: lexie-rally
+	FirepowerMultiplier@LEXIERALLY:
+		Modifier: 125
+		RequiresCondition: lexie-rally
+	Armament@PRIMARY:
+		Weapon: EmuKick
+	AttackFrontal:
+	-WithInfantryBody:
+	-QuantizeFacingsFromSequence:
+	-WithDeathAnimation:
+	WithFacingSpriteBody:
+	Voiced:
+		VoiceSet: PolarBearVoice
+	ProducibleWithLevel:
+		Prerequisites: barracks.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: barracks.upgraded
 
