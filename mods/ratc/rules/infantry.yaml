@@ -823,7 +823,8 @@ EMU:
 		Weapon: EmuKick
 	AttackFrontal:
 	-WithInfantryBody:
-	-QuantizeFacingsFromSequence:
+	QuantizeFacingsFromSequence:
+		Sequence: idle
 	-WithDeathAnimation:
 	WithFacingSpriteBody:
 	Voiced:
