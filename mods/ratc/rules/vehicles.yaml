@@ -499,7 +499,8 @@ SHOGUNMECH:
 		BuildAtProductionType: CyberMech
 		BuildPaletteOrder: 330
 		Prerequisites: ~cyberlab, stek, ~structures.japan, ~techlevel.high
-		Description: Sleek bipedal Japanese samurai assault mech built at the Cybernetics Lab.\nArmed with twin shoulder plasma cannons and anti-air/ground\nmicro-rockets. Steps over walls and crushes infantry.\n  Strong vs Heavy Armor, Infantry, Buildings, Aircraft\n  Weak vs Massed Artillery
+		BuildLimit: 5
+		Description: Sleek bipedal Japanese samurai assault mech built at the Cybernetics Lab.\nArmed with twin shoulder plasma cannons and anti-air/ground\nmicro-rockets. Steps over walls and crushes infantry.\nMaximum 5 can be fielded.\n  Strong vs Heavy Armor, Infantry, Buildings, Aircraft\n  Weak vs Massed Artillery
 	Valued:
 		Cost: 2100
 	Tooltip:
@@ -508,7 +509,7 @@ SHOGUNMECH:
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 62500
+		HP: 73600
 	Voiced:
 		VoiceSet: ShogunVoice
 	Armor:
@@ -660,7 +661,7 @@ SUPERROO:
 		Queue: Vehicle
 		BuildPaletteOrder: 210
 		Prerequisites: ~vehicles.australia, atek, ~techlevel.high
-		BuildLimit: 2
+		BuildLimit: 4
 		Description: Genetically modified cyber-armored Australian Super Kangaroo!\nPummels foes with titanium boxing gauntlets & shoulder rockets,\nand Force-Move (Alt+Click) leaps right over walls and rivers!\nLexie can jump into its pouch for Overdrive (+35% dmg, +25% spd, +30% armor)!\n  Strong vs Infantry, Armor, Aircraft, Walls
 	Valued:
 		Cost: 1600
@@ -742,7 +743,7 @@ ZACTANK:
 		Queue: Vehicle
 		BuildPaletteOrder: 212
 		Prerequisites: ~vehicles.australia, atek, ~techlevel.high
-		BuildLimit: 2
+		BuildLimit: 6
 		Description: Zac's rugged Australian Bushranger Heavy Rail-Tank.\nDual high-velocity rail cannons tear through heavy enemy armor.\nZac can board it for Bushranger Overdrive (+35% firepower, +25% armor)!\n  Strong vs Heavy Armor, Buildings\n  Weak vs Aircraft
 	Valued:
 		Cost: 1650
@@ -808,7 +809,7 @@ INTERCEPTOR:
 		Queue: Vehicle
 		BuildPaletteOrder: 214
 		Prerequisites: ~vehicles.australia, dome, ~techlevel.medium
-		BuildLimit: 2
+		BuildLimit: 5
 		Description: Tyler's souped-up Mad-Max Outback V8 Muscle Interceptor!\nBlazing speed with supercharger blower and twin anti-ground/AA autocannons.\nTyler can hop in the driver's seat for Nitro Overdrive (+35% spd/dmg & self-repair)!\n  Strong vs Infantry, Light Armor, Aircraft\n  Weak vs Heavy Tanks
 	Valued:
 		Cost: 1350
@@ -920,14 +921,15 @@ DINGO:
 ROADTRAIN:
 	Inherits: ^Vehicle
 	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Inherits@CARGOPIPS: ^CargoPips
 	Buildable:
 		Queue: Vehicle
 		BuildPaletteOrder: 78
 		Prerequisites: ~vehicles.australia, dome, ~techlevel.medium
-		Description: Massive 6-wheel armored Outback battle-hauler.\nCarries up to 6 infantry who fire out of armored gun ports,\nand crushes walls and mines with its heavy steel bull-bar.\n  Strong vs Infantry (when loaded), Walls\n  Weak vs Heavy Artillery, Aircraft
+		Description: Massive 6-wheel armored Outback battle-hauler with a roof twin-MG.\nCarries up to 6 infantry who fire out of armored gun ports,\nand crushes walls and mines with its heavy steel bull-bar.\n  Strong vs Infantry, Walls\n  Weak vs Heavy Artillery, Aircraft
 	Valued:
-		Cost: 1150
+		Cost: 950
 	Tooltip:
 		Name: Bushmaster Road-Train
 		GenericName: Transport
@@ -952,6 +954,13 @@ ROADTRAIN:
 		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler
 		MaxWeight: 6
 		LoadingCondition: notmobile
+	Armament@ROOF:
+		Name: roof
+		Weapon: DingoTwinMG
+		LocalOffset: 256,-64,300, 256,64,300
+	AttackFrontal:
+		Armaments: roof
+		FacingTolerance: 64
 	AttackGarrisoned:
 		PortOffsets: 256,-256,220, 256,256,220, -256,-256,220, -256,256,220
 		PortYaws: 256, 768, 256, 768
@@ -988,7 +997,7 @@ MEGAMECH:
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 165000
+		HP: 145000
 	Armor:
 		Type: Heavy
 	Mobile:

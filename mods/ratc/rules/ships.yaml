@@ -61,7 +61,7 @@ ICEBREAKER:
 		Prerequisites: ~syrd, atek, ~ships.canada, ~techlevel.high
 		Description: Heavily armored Canadian Arctic Icebreaker Battleship.\nTwin long-range cryo-mortars bombard coastal bases and briefly\nchill defenders, balanced to match the British Cruiser.\n  Strong vs Buildings, Ground units\n  Weak vs Naval units, Submarines, Aircraft
 	Valued:
-		Cost: 2400
+		Cost: 2600
 	Tooltip:
 		Name: Icebreaker Battleship
 	UpdatesPlayerStatistics:

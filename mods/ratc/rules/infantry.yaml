@@ -354,7 +354,7 @@ POLARBEAR:
 		Bounds: 640, 768, 0, -128
 		DecorationBounds: 640, 768, 0, -128
 	Health:
-		HP: 11000
+		HP: 9500
 	Armor:
 		Type: Light
 	Mobile:
@@ -525,13 +525,13 @@ LEXIE:
 		BuildLimit: 1
 		Description: Australian Outback Beastmaster & Cousin Owen's strongest ally.\nWields twin shock-dart carbines and rallies nearby Australian wildlife.\nCan jump into the pouch of a Super Kangaroo to supercharge it!\nMaximum 1 can be trained.\n  Strong vs Infantry, Light Armor\n  Special Ability: Jump into Super Kangaroo Pouch + Wildlife Rally Aura
 	Valued:
-		Cost: 1450
+		Cost: 1150
 	Tooltip:
 		Name: Lexie (Outback Commander)
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 14500
+		HP: 18000
 	Mobile:
 		Speed: 82
 		Voice: Move
@@ -588,13 +588,13 @@ AIDAN:
 		BuildLimit: 1
 		Description: Australian stealth & cyber-boomerang prodigy.\nThrows curving twin shock-boomerangs and stealth-cloaks on foot.\nCan board his Outback Stealth Bomber to supercharge its payload & stealth!\nMaximum 1 can be trained.\n  Strong vs Infantry, Light Armor\n  Special Ability: Pilot Outback Stealth Bomber + Optical Stealth
 	Valued:
-		Cost: 1350
+		Cost: 1050
 	Tooltip:
 		Name: Aidan (Stealth Prodigy)
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 12000
+		HP: 15000
 	Mobile:
 		Speed: 84
 		Voice: Move
@@ -649,13 +649,13 @@ ZAC:
 		BuildLimit: 1
 		Description: Rugged Australian Bushranger heavy commando & tank ace.\nWields a long-range anti-materiel rail-rifle and C4 demolition charges.\nCan board Zac's Bushranger Tank to supercharge its rail-cannon & armor!\nMaximum 1 can be trained.\n  Strong vs Infantry, Armor, Buildings\n  Special Ability: Command Zac's Bushranger Tank + C4 Demolition
 	Valued:
-		Cost: 1350
+		Cost: 1050
 	Tooltip:
 		Name: Zac (Bushranger Commando)
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 13500
+		HP: 16000
 	Mobile:
 		Speed: 74
 		Voice: Move
@@ -705,13 +705,13 @@ TYLER:
 		BuildLimit: 1
 		Description: Fearless Australian road-warrior & V8 Interceptor ace.\nBlasts foes up close with a twin-shot Outback combat shotgun.\nCan drive Tyler's V8 Interceptor to unleash Nitro Overdrive & self-repair!\nMaximum 1 can be trained.\n  Strong vs Infantry, Light Armor\n  Special Ability: Drive Tyler's V8 Interceptor in Nitro Overdrive
 	Valued:
-		Cost: 1350
+		Cost: 1050
 	Tooltip:
 		Name: Tyler (Road-Warrior Ace)
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 13000
+		HP: 16000
 	Mobile:
 		Speed: 80
 		Voice: Move
@@ -757,7 +757,7 @@ TAIPAN:
 		Prerequisites: ~tent, ~infantry.australia, dome, ~techlevel.medium
 		Description: Australian bio-warfare specialist armed with Taipan venom darts.\nInflicts deadly poison damage-over-time on enemy infantry and heroes.\n  Strong vs Infantry, Heroes, Dogs, Polar Bears\n  Weak vs Vehicles, Aircraft
 	Valued:
-		Cost: 420
+		Cost: 360
 	Tooltip:
 		Name: Taipan Venom Trooper
 	UpdatesPlayerStatistics:
@@ -803,7 +803,7 @@ EMU:
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 7500
+		HP: 9000
 	Armor:
 		Type: Light
 	Mobile:

@@ -886,9 +886,9 @@ camera.duststorm:
 	DustStormHazard:
 		Range: 7c0
 		PulseInterval: 12
-		EnemyDamage: 1400
-		AircraftDamage: 2600
-		BlindDuration: 40
+		EnemyDamage: 2400
+		AircraftDamage: 3000
+		BlindDuration: 75
 	KillsSelf:
 		Delay: 250
 		RemoveInstead: true

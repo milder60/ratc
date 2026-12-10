@@ -3530,8 +3530,8 @@ namespace OpenRA.Mods.Ratc.Warheads
 			var pos = target.Type != TargetType.Invalid ? target.CenterPosition : firedBy.CenterPosition;
 			var maxSq = (long)Range.Length * Range.Length;
 
-			var drillers = world.Actors
-				.Where(a => !a.IsDead && !a.Disposed
+			var drillers = world.ActorsHavingTrait<SubterraneanDriller>()
+				.Where(a => !a.IsDead && !a.Disposed && a.OccupiesSpace != null
 					&& firedBy.Owner.RelationshipWith(a.Owner) == PlayerRelationship.Enemy
 					&& (a.CenterPosition - pos).HorizontalLengthSquared <= maxSq)
 				.OrderBy(a => a.ActorID)

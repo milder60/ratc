@@ -1,0 +1,406 @@
+# Custom RATC Skirmish AI Rules — teaches Rush, Normal, Turtle, and Naval AI bots
+# to construct and fight with all Canada, Japan, and Australia units, defenses,
+# harvesters, aircraft, ships, Cybernetics Lab mechs, and superweapons!
+
+Player:
+	SupportPowerBotModule:
+		Decisions:
+			outbackcyclone:
+				OrderName: OutbackCyclone
+				MinimumAttractiveness: 2000
+				Consideration@1:
+					Against: Enemy
+					Types: Structure, Ground, Air
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 7c0
+				Consideration@2:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -8
+					TargetMetric: Value
+					CheckRadius: 7c0
+			japanpropaganda:
+				OrderName: JapanPropaganda
+				MinimumAttractiveness: 1500
+				Consideration@1:
+					Against: Enemy
+					Types: Ground
+					Attractiveness: 2
+					TargetMetric: Value
+					CheckRadius: 6c0
+				Consideration@2:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 6c0
+	HarvesterBotModule:
+		HarvesterTypes: harv, canharv, teleharv
+	BaseBuilderBotModule@rush:
+		ProductionTypes: barr, tent, weap, cyberlab
+		DefenseTypes: hbox, pbox, gun, ftur, tsla, agun, sam, iceturret, aurora, helios, sonictower, healflag, gatlingaagun
+		BuildingLimits:
+			weap: 2
+			cyberlab: 1
+			iceturret: 3
+			aurora: 2
+			helios: 2
+			sonictower: 2
+			healflag: 1
+			gatlingaagun: 2
+			icemslo: 1
+			quakemslo: 1
+			napalmmslo: 1
+			stormspire: 1
+		BuildingFractions:
+			cyberlab: 4
+			iceturret: 6
+			aurora: 4
+			helios: 6
+			sonictower: 6
+			healflag: 2
+			gatlingaagun: 3
+			icemslo: 1
+			quakemslo: 1
+			napalmmslo: 1
+			stormspire: 1
+	BaseBuilderBotModule@normal:
+		ProductionTypes: barr, tent, weap, afld, hpad, cyberlab
+		DefenseTypes: hbox, pbox, gun, ftur, tsla, agun, sam, iceturret, aurora, helios, sonictower, healflag, gatlingaagun
+		BuildingLimits:
+			weap: 2
+			kenn: 1
+			hpad: 3
+			afld: 3
+			cyberlab: 1
+			iceturret: 4
+			aurora: 3
+			helios: 3
+			sonictower: 3
+			healflag: 2
+			gatlingaagun: 3
+			icemslo: 1
+			quakemslo: 1
+			napalmmslo: 1
+			stormspire: 1
+		BuildingFractions:
+			proc: 18
+			weap: 8
+			cyberlab: 6
+			atek: 3
+			stek: 3
+			dome: 4
+			fix: 3
+			hpad: 5
+			afld: 5
+			syrd: 3
+			spen: 3
+			iceturret: 8
+			aurora: 6
+			helios: 8
+			sonictower: 8
+			healflag: 3
+			gatlingaagun: 4
+			icemslo: 3
+			quakemslo: 3
+			napalmmslo: 2
+			stormspire: 3
+	BaseBuilderBotModule@turtle:
+		ProductionTypes: barr, tent, weap, afld, hpad, cyberlab
+		DefenseTypes: hbox, pbox, gun, ftur, tsla, agun, sam, iceturret, aurora, helios, sonictower, healflag, gatlingaagun
+		BuildingLimits:
+			weap: 2
+			cyberlab: 1
+			iceturret: 6
+			aurora: 5
+			helios: 5
+			sonictower: 5
+			healflag: 2
+			gatlingaagun: 4
+			icemslo: 1
+			quakemslo: 1
+			napalmmslo: 1
+			stormspire: 1
+		BuildingFractions:
+			cyberlab: 5
+			iceturret: 10
+			aurora: 8
+			helios: 10
+			sonictower: 10
+			healflag: 3
+			gatlingaagun: 5
+			icemslo: 3
+			quakemslo: 3
+			napalmmslo: 2
+			stormspire: 3
+	BaseBuilderBotModule@naval:
+		ProductionTypes: barr, tent, weap, afld, hpad, cyberlab
+		DefenseTypes: hbox, pbox, gun, ftur, tsla, agun, sam, iceturret, aurora, helios, sonictower, healflag, gatlingaagun
+		BuildingLimits:
+			cyberlab: 1
+			iceturret: 4
+			aurora: 3
+			helios: 3
+			sonictower: 3
+			gatlingaagun: 4
+			icemslo: 1
+			quakemslo: 1
+			napalmmslo: 1
+			stormspire: 1
+		BuildingFractions:
+			cyberlab: 3
+			iceturret: 8
+			aurora: 6
+			helios: 8
+			sonictower: 8
+			gatlingaagun: 5
+			icemslo: 2
+			quakemslo: 2
+			stormspire: 2
+	SquadManagerBotModule@rush:
+		AirUnitsTypes: mig, yak, heli, hind, mh60, japyak, zero, kamikaze, avroarrow, blizzard, stealthbomb
+		NavalUnitsTypes: ss, msub, dd, ca, lst, pt, icebreaker, kuroshio, yamato, beluga, seaminer, jgunboat
+		ExcludeFromSquadsTypes: harv, canharv, teleharv, mcv, dog, badr.bomber, u2, driller, drdavid, davidhack, jdrone, propplane, seamine, camera.duststorm, camera.kamikaze
+		ProtectionTypes: harv, canharv, teleharv, mcv, mslo, icemslo, quakemslo, napalmmslo, stormspire, cyberlab, davidhack, gap, spen, syrd, iron, pdox, tsla, helios, aurora, iceturret, sonictower, healflag, gatlingaagun, agun, dome, pbox, hbox, gun, ftur, sam, atek, weap, fact, proc, silo, hpad, afld, afld.ukraine, powr, apwr, stek, barr, kenn, tent, fix, fpwr, tenf, syrf, spef, weaf, domf, fixf, fapw, atef, pdof, mslf, facf
+	SquadManagerBotModule@normal:
+		SquadSize: 22
+		SquadSizeRandomBonus: 12
+		AirUnitsTypes: mig, yak, heli, hind, mh60, japyak, zero, kamikaze, avroarrow, blizzard, stealthbomb
+		NavalUnitsTypes: ss, msub, dd, ca, lst, pt, icebreaker, kuroshio, yamato, beluga, seaminer, jgunboat
+		ExcludeFromSquadsTypes: harv, canharv, teleharv, mcv, dog, badr.bomber, u2, driller, drdavid, davidhack, jdrone, propplane, seamine, camera.duststorm, camera.kamikaze
+		ProtectionTypes: harv, canharv, teleharv, mcv, mslo, icemslo, quakemslo, napalmmslo, stormspire, cyberlab, davidhack, gap, spen, syrd, iron, pdox, tsla, helios, aurora, iceturret, sonictower, healflag, gatlingaagun, agun, dome, pbox, hbox, gun, ftur, sam, atek, weap, fact, proc, silo, hpad, afld, afld.ukraine, powr, apwr, stek, barr, kenn, tent, fix, fpwr, tenf, syrf, spef, weaf, domf, fixf, fapw, atef, pdof, mslf, facf
+	SquadManagerBotModule@turtle:
+		AirUnitsTypes: mig, yak, heli, hind, mh60, japyak, zero, kamikaze, avroarrow, blizzard, stealthbomb
+		NavalUnitsTypes: ss, msub, dd, ca, lst, pt, icebreaker, kuroshio, yamato, beluga, seaminer, jgunboat
+		ExcludeFromSquadsTypes: harv, canharv, teleharv, mcv, dog, badr.bomber, u2, driller, drdavid, davidhack, jdrone, propplane, seamine, camera.duststorm, camera.kamikaze
+		ProtectionTypes: harv, canharv, teleharv, mcv, mslo, icemslo, quakemslo, napalmmslo, stormspire, cyberlab, davidhack, gap, spen, syrd, iron, pdox, tsla, helios, aurora, iceturret, sonictower, healflag, gatlingaagun, agun, dome, pbox, hbox, gun, ftur, sam, atek, weap, fact, proc, silo, hpad, afld, afld.ukraine, powr, apwr, stek, barr, kenn, tent, fix, fpwr, tenf, syrf, spef, weaf, domf, fixf, fapw, atef, pdof, mslf, facf
+	SquadManagerBotModule@naval:
+		AirUnitsTypes: mig, yak, heli, hind, mh60, japyak, zero, kamikaze, avroarrow, blizzard, stealthbomb
+		NavalUnitsTypes: ss, msub, dd, ca, lst, pt, icebreaker, kuroshio, yamato, beluga, seaminer, jgunboat
+		ExcludeFromSquadsTypes: harv, canharv, teleharv, mcv, dog, badr.bomber, u2, driller, drdavid, davidhack, jdrone, propplane, seamine, camera.duststorm, camera.kamikaze
+		ProtectionTypes: harv, canharv, teleharv, mcv, mslo, icemslo, quakemslo, napalmmslo, stormspire, cyberlab, davidhack, gap, spen, syrd, iron, pdox, tsla, helios, aurora, iceturret, sonictower, healflag, gatlingaagun, agun, dome, pbox, hbox, gun, ftur, sam, atek, weap, fact, proc, silo, hpad, afld, afld.ukraine, powr, apwr, stek, barr, kenn, tent, fix, fpwr, tenf, syrf, spef, weaf, domf, fixf, fapw, atef, pdof, mslf, facf
+	UnitBuilderBotModule@rush:
+		IdleBaseUnitsMaximum: 20
+		UnitsToBuild:
+			e1: 35
+			e3: 24
+			e2: 12
+			1tnk: 25
+			2tnk: 30
+			canharv: 15
+			teleharv: 15
+			polarbear: 30
+			mountie: 25
+			enhancedsoldier: 28
+			generalowen: 20
+			snowmobile: 25
+			icetank: 50
+			kodiak: 45
+			japadog: 20
+			robotarcher: 40
+			archer: 20
+			scouttank: 25
+			jflametank: 45
+			chemtank: 35
+			dronetruck: 25
+			shogunmech: 45
+			jarchertank: 40
+			megamech: 25
+			emu: 42
+			taipan: 36
+			lexie: 25
+			aidan: 22
+			zac: 25
+			tyler: 25
+			dingo: 26
+			roadtrain: 24
+			superroo: 48
+			zactank: 55
+			interceptor: 48
+			saltcroc: 32
+		UnitLimits:
+			harv: 6
+			canharv: 6
+			teleharv: 6
+			snowmobile: 5
+			scouttank: 5
+			dingo: 5
+			polarbear: 8
+			japadog: 6
+			roadtrain: 3
+			shogunmech: 5
+			megamech: 1
+			generalowen: 1
+			archer: 1
+			lexie: 1
+			aidan: 1
+			zac: 1
+			tyler: 1
+			superroo: 4
+			zactank: 6
+			interceptor: 5
+	UnitBuilderBotModule@normal:
+		IdleBaseUnitsMaximum: 24
+		UnitsToBuild:
+			e1: 28
+			e3: 22
+			e2: 10
+			1tnk: 20
+			2tnk: 28
+			apc: 12
+			arty: 12
+			v2rl: 20
+			harv: 15
+			canharv: 18
+			polarbear: 28
+			mountie: 30
+			enhancedsoldier: 32
+			generalowen: 25
+			drdavid: 12
+			snowmobile: 22
+			icetank: 55
+			kodiak: 55
+			avroarrow: 32
+			blizzard: 32
+			icebreaker: 28
+			seaminer: 12
+			teleharv: 18
+			japadog: 18
+			robotarcher: 45
+			archer: 25
+			scouttank: 22
+			jflametank: 45
+			chemtank: 40
+			dronetruck: 32
+			shogunmech: 55
+			jarchertank: 48
+			megamech: 35
+			japyak: 30
+			zero: 30
+			kamikaze: 18
+			jgunboat: 24
+			kuroshio: 24
+			yamato: 28
+			beluga: 12
+			emu: 40
+			taipan: 38
+			lexie: 26
+			aidan: 24
+			zac: 26
+			tyler: 26
+			dingo: 24
+			roadtrain: 26
+			superroo: 52
+			zactank: 60
+			interceptor: 50
+			stealthbomb: 38
+			saltcroc: 34
+		UnitLimits:
+			harv: 6
+			canharv: 6
+			teleharv: 6
+			snowmobile: 5
+			scouttank: 5
+			dingo: 5
+			polarbear: 8
+			japadog: 6
+			roadtrain: 3
+			seaminer: 2
+			beluga: 3
+			generalowen: 1
+			drdavid: 1
+			archer: 1
+			shogunmech: 5
+			megamech: 1
+			lexie: 1
+			aidan: 1
+			zac: 1
+			tyler: 1
+			superroo: 4
+			zactank: 6
+			interceptor: 5
+			stealthbomb: 2
+	UnitBuilderBotModule@turtle:
+		IdleBaseUnitsMaximum: 18
+		UnitsToBuild:
+			e1: 28
+			e3: 24
+			canharv: 18
+			teleharv: 18
+			polarbear: 22
+			mountie: 35
+			enhancedsoldier: 30
+			generalowen: 25
+			drdavid: 15
+			icetank: 55
+			kodiak: 60
+			avroarrow: 34
+			blizzard: 36
+			icebreaker: 30
+			robotarcher: 45
+			archer: 25
+			jflametank: 40
+			chemtank: 45
+			dronetruck: 40
+			shogunmech: 55
+			jarchertank: 55
+			megamech: 40
+			japyak: 30
+			zero: 30
+			yamato: 30
+			kuroshio: 25
+			emu: 32
+			taipan: 40
+			lexie: 25
+			aidan: 25
+			zac: 25
+			tyler: 25
+			roadtrain: 25
+			superroo: 52
+			zactank: 65
+			interceptor: 45
+			stealthbomb: 42
+			saltcroc: 30
+		UnitLimits:
+			harv: 6
+			canharv: 6
+			teleharv: 6
+			polarbear: 6
+			roadtrain: 3
+			generalowen: 1
+			drdavid: 1
+			archer: 1
+			shogunmech: 5
+			megamech: 1
+			lexie: 1
+			aidan: 1
+			zac: 1
+			tyler: 1
+			superroo: 4
+			zactank: 6
+			interceptor: 5
+			stealthbomb: 2
+	UnitBuilderBotModule@naval:
+		UnitsToBuild:
+			canharv: 5
+			teleharv: 5
+			avroarrow: 30
+			blizzard: 30
+			icebreaker: 35
+			seaminer: 15
+			japyak: 30
+			zero: 30
+			jgunboat: 30
+			kuroshio: 35
+			yamato: 35
+			beluga: 15
+			stealthbomb: 35
+			saltcroc: 35
+		UnitLimits:
+			harv: 6
+			canharv: 6
+			teleharv: 6
+			seaminer: 3
+			beluga: 4
+			stealthbomb: 2
