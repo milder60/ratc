@@ -222,11 +222,11 @@ stormspire:
 		Filename: stormspire.shp
 		Length: 8
 		Tick: 100
-		Offset: 0,-6
+		Offset: 0,-10
 	make:
 		Filename: stormspiremake.shp
 		Length: *
-		Offset: 0,-6
+		Offset: 0,-10
 	icon:
 		Filename: stormspire_icon.shp
 
