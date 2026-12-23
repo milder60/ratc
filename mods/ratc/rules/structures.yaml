@@ -1127,12 +1127,14 @@ MININUKE:
 		Cost: 700
 	Tooltip:
 		Name: Cluster Mini-Nuke Silo
+	ProvidesPrerequisite@italymininuke:
+		Prerequisite: italy.mininuke.chosen
 	Buildable:
 		Queue: Defense
 		BuildPaletteOrder: 138
-		Prerequisites: techcenter, ~structures.italy, ~techlevel.unrestricted
+		Prerequisites: techcenter, ~structures.italy, ~!italy.vesuvius.chosen, ~techlevel.unrestricted
 		BuildLimit: 5
-		Description: Imperial Italian tactical Mini-Nuke Silo.\nBuild up to 5 silos separately — each independently charges and\nfires a tactical 1/5th-strength Mini-Nuke!\nRequires power to operate. Maximum 5 can be built.\n  Special Ability: Tactical Mini-Nuke (1/5 Nuke)
+		Description: Imperial Italian tactical Mini-Nuke Silo.\nBuild up to 5 silos separately — each independently charges and\nfires a tactical 1/5th-strength Mini-Nuke!\nChoose EITHER up to 5 Mini-Nuke Silos OR 1 Vesuvius Thermal Silo.\nRequires power to operate. Maximum 5 can be built.\n  Special Ability: Tactical Mini-Nuke (1/5 Nuke)
 	Building:
 		Footprint: xx xx
 		Dimensions: 2,2
@@ -1202,12 +1204,14 @@ VESUVIUSSILO:
 	Inherits@shape: ^2x2Shape
 	Selectable:
 		Bounds: 2048, 2048
+	ProvidesPrerequisite@italyvesuvius:
+		Prerequisite: italy.vesuvius.chosen
 	Buildable:
 		Queue: Defense
 		BuildPaletteOrder: 142
-		Prerequisites: techcenter, ~structures.italy, ~techlevel.unrestricted
+		Prerequisites: techcenter, ~structures.italy, ~!italy.mininuke.chosen, ~techlevel.unrestricted
 		BuildLimit: 1
-		Description: Imperial Italian geothermal volcanic superweapon.\nTriggers a devastating Vesuvius Magma Fissure Eruption every 5 minutes\nthat shatters enemy buildings, melts Ice Walls & frozen units,\nand leaves a 10-second bubbling lava zone!\nRequires heavy power. Maximum 1 can be built.\n  Special Ability: Vesuvius Thermal Eruption
+		Description: Imperial Italian geothermal volcanic superweapon.\nTriggers a devastating Vesuvius Magma Fissure Eruption every 5 minutes\nthat shatters enemy buildings, melts Ice Walls & frozen units,\nand leaves a 10-second bubbling lava zone!\nChoose EITHER 1 Vesuvius Thermal Silo OR up to 5 Mini-Nuke Silos.\nRequires heavy power. Maximum 1 can be built.\n  Special Ability: Vesuvius Thermal Eruption
 	Valued:
 		Cost: 2600
 	Tooltip:

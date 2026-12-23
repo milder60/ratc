@@ -1290,13 +1290,11 @@ FORTTANK.DEPLOYED:
 		HP: 90000
 	Armor:
 		Type: Heavy
-	GrantCondition@ENTRENCHED:
-		Condition: entrenched
 	Mobile:
 		Speed: 0
-		TurnSpeed: 0
-		Locomotor: heavytracked
-		PauseOnCondition: entrenched || frozen || being-captured
+		TurnSpeed: 64
+		Locomotor: immobile
+		PauseOnCondition: frozen || being-captured
 	RevealsShroud:
 		MinRange: 6c0
 		Range: 8c0
