@@ -161,6 +161,11 @@
         InternalName: australia
         Side: Allies
         Description: Australia: Coral Sea Outback Task Force allied with Cousin Owen\nHero Units & Craft: Lexie (Super Kangaroo), Aidan (Stealth Bomber), Zac (Bushranger Tank), Tyler (V8 Interceptor)\nSpecial Units: Emu Shock Cavalry, Taipan Venom Trooper, Dingo Recon Buggy, Bushmaster Road-Train, Armored Saltwater Croc, Electrified Dingo Fence, Didgeridoo Sonic Tower, Outback Red Cyclone
+    Faction@italy:
+        Name: Italy
+        InternalName: italy
+        Side: Axis
+        Description: Imperial Italy: Desert, Alpine & Armored Axis Power led by Emperor Annabella\nHero Unit: Emperor Annabella (Imperial Command Aura)\nSpecial Units: Legion Tank, Fortified Tank (Mammoth Siege Mode), Giant Spider Walker, Alpine Sniper, Cloaked Saboteur, Desert Bersaglieri, Alpini Mountaineer, Centauro 8x8, Vesuvius SPG, Imperial Ore Convoy, Stealth Copter, Folgore Fighter, Littorio Battleship, Maiale Mini-Sub, Elite Training Centre (8 Paratroopers), Imperial Flak Bastion, Cluster Mini-Nuke Silos (x5), Vesuvius Thermal Silo
     Faction@random:
         Name: Any
         InternalName: Random
@@ -176,9 +181,9 @@
     Faction@randomsoviet:
         Name: Axis
         InternalName: RandomAxis
-        RandomFactionMembers: germany, japan
+        RandomFactionMembers: germany, japan, italy
         Side: Random
-        Description: Random Axis Country\nGermany or Japan will be chosen when the game starts.
+        Description: Random Axis Country\nGermany, Japan, or Italy will be chosen when the game starts.
     PaletteFromFile@chrometd:
         Name: chrometd
         Filename: temperattd.pal
@@ -271,7 +276,7 @@ World:
     StartingUnits@mcvonly:
         Class: none
         ClassName: options-starting-units.mcv-only
-        Factions: allies, england, france, germany, canada, australia, soviet, russia, ukraine, japan
+        Factions: allies, england, france, germany, canada, australia, soviet, russia, ukraine, japan, italy
         BaseActor: mcv
     StartingUnits@lightallies:
         Class: light
@@ -313,6 +318,14 @@ World:
         SupportActors: e1,e1,e1,e3,e3,apc,scouttank
         InnerSupportRadius: 3
         OuterSupportRadius: 5
+    StartingUnits@lightitaly:
+        Class: light
+        ClassName: options-starting-units.light-support
+        Factions: italy
+        BaseActor: mcv
+        SupportActors: bersaglieri,bersaglieri,bersaglieri,alpini,alpini,centauro,legiontank
+        InnerSupportRadius: 3
+        OuterSupportRadius: 5
     StartingUnits@heavyallies:
         Class: heavy
         ClassName: options-starting-units.heavy-support
@@ -351,6 +364,14 @@ World:
         Factions: japan
         BaseActor: mcv
         SupportActors: e1,e1,e1,e3,e3,apc,scouttank,jflametank,jflametank
+        InnerSupportRadius: 3
+        OuterSupportRadius: 5
+    StartingUnits@heavyitaly:
+        Class: heavy
+        ClassName: options-starting-units.heavy-support
+        Factions: italy
+        BaseActor: mcv
+        SupportActors: bersaglieri,bersaglieri,alpini,alpini,alpinesniper,centauro,legiontank,legiontank,forttank
         InnerSupportRadius: 3
         OuterSupportRadius: 5
     MapStartingLocations:

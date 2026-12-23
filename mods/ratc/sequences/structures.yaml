@@ -168,6 +168,12 @@ icon:
 		Filename: davidhack_icon.shp
 	duststorm:
 		Filename: duststorm_icon.shp
+	italypara:
+		Filename: italypara_icon.shp
+	mininukepower:
+		Filename: mininukepower_icon.shp
+	vesuviuspower:
+		Filename: vesuviuspower_icon.shp
 
 beacon:
 	iceicbm:
@@ -182,6 +188,12 @@ beacon:
 		Filename: davidhack_icon.shp
 	duststorm:
 		Filename: duststorm_icon.shp
+	italypara:
+		Filename: italypara_icon.shp
+	mininukepower:
+		Filename: mininukepower_icon.shp
+	vesuviuspower:
+		Filename: vesuviuspower_icon.shp
 
 dingofence:
 	Defaults:
@@ -242,6 +254,73 @@ cyberlab:
 		Offset: 0,-6
 	icon:
 		Filename: cyberlab_icon.shp
+
+elitetrain:
+	idle:
+		Filename: elitetrain.shp
+		Length: 4
+		Tick: 120
+		Offset: 0,-6
+	make:
+		Filename: elitetrainmake.shp
+		Length: *
+		Offset: 0,-6
+	icon:
+		Filename: elitetrain_icon.shp
+
+flakbastion:
+	idle:
+		Filename: flakbastion.shp
+		Length: 1
+		Offset: 0,-4
+	turret:
+		Filename: flakbastion.shp
+		Start: 1
+		Facings: 32
+		Offset: 0,-4
+	make:
+		Filename: flakbastionmake.shp
+		Length: *
+		Offset: 0,-4
+	bib:
+		TilesetFilenames:
+			SNOW: mbAGUN.sno
+			INTERIOR: mbAGUN.int
+			TEMPERAT: mbAGUN.tem
+			DESERT: mbAGUN.des
+		Length: *
+	icon:
+		Filename: flakbastion_icon.shp
+
+mininuke:
+	idle:
+		Filename: mininuke.shp
+		Length: 1
+		Offset: 0,-4
+	active:
+		Filename: mininuke.shp
+		Length: 8
+		Tick: 90
+		Offset: 0,-4
+	make:
+		Filename: mininukemake.shp
+		Length: *
+		Offset: 0,-4
+	icon:
+		Filename: mininuke_icon.shp
+
+vesuviussilo:
+	idle:
+		Filename: vesuviussilo.shp
+		Length: 8
+		Tick: 100
+		Offset: 0,-8
+	make:
+		Filename: vesuviussilomake.shp
+		Length: *
+		Offset: 0,-8
+	icon:
+		Filename: vesuviussilo_icon.shp
 
 
 #newairfield:

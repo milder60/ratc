@@ -605,10 +605,21 @@ namespace OpenRA.Mods.Ratc.Traits
 		bool wasFrozen;
 		[Sync]
 		int frostTicks;
+		[Sync]
+		int thawedUntilTick;
 		AttackBase[] attackBases;
 
 		public CryoFrozen(CryoFrozenInfo info)
 			: base(info) { }
+
+		public void ForceThaw(World world, int durationTicks = 1200)
+		{
+			thawedUntilTick = world.WorldTick + durationTicks;
+			if (selfActor != null)
+				selfActor.Owner?.PlayerActor?.TraitOrDefault<PowerManager>()?.UpdateActor(selfActor);
+		}
+
+		bool IsEffectivelyFrozen => !IsTraitDisabled && (selfActor == null || selfActor.World.WorldTick >= thawedUntilTick);
 
 		protected override void Created(Actor self)
 		{
@@ -621,6 +632,8 @@ namespace OpenRA.Mods.Ratc.Traits
 		{
 			base.TraitEnabled(self);
 			frostTicks = 0;
+			if (!IsEffectivelyFrozen)
+				return;
 			self.CancelActivity();
 			if (attackBases != null)
 				foreach (var ab in attackBases)
@@ -634,15 +647,15 @@ namespace OpenRA.Mods.Ratc.Traits
 			self.Owner?.PlayerActor?.TraitOrDefault<PowerManager>()?.UpdateActor(self);
 		}
 
-		int ISpeedModifier.GetSpeedModifier() { return IsTraitDisabled ? 100 : 0; }
+		int ISpeedModifier.GetSpeedModifier() { return IsEffectivelyFrozen ? 0 : 100; }
 
-		int IReloadModifier.GetReloadModifier() { return IsTraitDisabled ? 100 : 10000; }
+		int IReloadModifier.GetReloadModifier() { return IsEffectivelyFrozen ? 10000 : 100; }
 
-		int IFirepowerModifier.GetFirepowerModifier() { return IsTraitDisabled ? 100 : 0; }
+		int IFirepowerModifier.GetFirepowerModifier() { return IsEffectivelyFrozen ? 0 : 100; }
 
 		int IDamageModifier.GetDamageModifier(Actor attacker, Damage damage)
 		{
-			if (IsTraitDisabled || damage.Value <= 0 || attacker == selfActor)
+			if (!IsEffectivelyFrozen || damage.Value <= 0 || attacker == selfActor)
 				return 100;
 
 			return Info.DamageModifier;
@@ -650,7 +663,7 @@ namespace OpenRA.Mods.Ratc.Traits
 
 		void ITick.Tick(Actor self)
 		{
-			var frozen = !IsTraitDisabled;
+			var frozen = IsEffectivelyFrozen;
 			if (frozen)
 			{
 				if (!wasFrozen || self.CurrentActivity != null)
@@ -2772,6 +2785,583 @@ namespace OpenRA.Mods.Ratc.Traits
 			}
 		}
 	}
+
+	// =========================================================================
+	// 3q. SabotagedBuilding & SabotageInfiltrator: Italy's Cloaked Saboteur
+	//     permanently cracks & disables enemy structures without blowing them up.
+	//     Cracked structures cannot be sold, repaired, captured, or built over
+	//     until physically destroyed by force-fire / tanks!
+	// =========================================================================
+	[Desc("Allows an enemy Italian Saboteur to crack and permanently disable this building without destroying it.")]
+	public class SabotagedBuildingInfo : TraitInfo
+	{
+		[GrantedConditionReference]
+		[Desc("Permanent condition granted once sabotaged (disables selling, repairs, production, turrets, and power).")]
+		public readonly string Condition = "sabotaged";
+
+		[Desc("Sound played when this building cracks from sabotage.")]
+		public readonly string SabotageSound = "kaboom1.aud";
+
+		public override object Create(ActorInitializer init) { return new SabotagedBuilding(init.Self, this); }
+	}
+
+	public class SabotagedBuilding : INotifyCreated, ITick, IPowerModifier, IFirepowerModifier, IReloadModifier, ISync
+	{
+		readonly Actor self;
+		readonly SabotagedBuildingInfo info;
+		AttackBase[] attackBases;
+		int sabotagedToken = Actor.InvalidConditionToken;
+
+		[Sync]
+		bool isSabotaged;
+
+		[Sync]
+		int smokeTicks;
+
+		public bool IsSabotaged => isSabotaged;
+
+		public SabotagedBuilding(Actor self, SabotagedBuildingInfo info)
+		{
+			this.self = self;
+			this.info = info;
+		}
+
+		void INotifyCreated.Created(Actor self)
+		{
+			attackBases = self.TraitsImplementing<AttackBase>().ToArray();
+		}
+
+		public bool TriggerSabotage(Actor saboteur)
+		{
+			if (isSabotaged || self.IsDead || !self.IsInWorld || self.Disposed)
+				return false;
+
+			isSabotaged = true;
+			smokeTicks = 0;
+
+			if (sabotagedToken == Actor.InvalidConditionToken && !string.IsNullOrEmpty(info.Condition))
+				sabotagedToken = self.GrantCondition(info.Condition);
+
+			self.CancelActivity();
+			if (attackBases != null)
+				foreach (var ab in attackBases)
+					ab.OnStopOrder(self);
+
+			self.Owner?.PlayerActor?.TraitOrDefault<PowerManager>()?.UpdateActor(self);
+
+			// Cancel any active building repairs
+			var repair = self.TraitOrDefault<RepairableBuilding>();
+			if (repair != null)
+				repair.Repairers.Clear();
+
+			var pos = self.CenterPosition;
+			if (!string.IsNullOrEmpty(info.SabotageSound))
+				Game.Sound.Play(SoundType.World, info.SabotageSound, pos);
+
+			self.World.WorldActor.TraitOrDefault<ScreenShaker>()?.AddEffect(8, pos, 1);
+			self.World.AddFrameEndTask(w =>
+			{
+				w.Add(new SpriteEffect(pos + new WVec(0, 0, 128), w, "smokey", "idle", "effect"));
+				w.Add(new SpriteEffect(pos + new WVec(256, -128, 96), w, "smokey", "idle", "effect"));
+			});
+
+			if (saboteur != null)
+				TextNotificationsManager.AddTransientLine("SABOTAGE SUCCESSFUL! Enemy structure cracked & permanently disabled!", saboteur.Owner);
+
+			TextNotificationsManager.AddTransientLine("WARNING: Italian Saboteur cracked our building! Destroy it with force-fire to clear the ground!", self.Owner);
+			return true;
+		}
+
+		int IPowerModifier.GetPowerModifier() => isSabotaged ? 0 : 100;
+
+		int IFirepowerModifier.GetFirepowerModifier() => isSabotaged ? 0 : 100;
+
+		int IReloadModifier.GetReloadModifier() => isSabotaged ? 10000 : 100;
+
+		void ITick.Tick(Actor self)
+		{
+			if (!isSabotaged || self.IsDead || !self.IsInWorld)
+				return;
+
+			if (attackBases != null)
+				foreach (var ab in attackBases)
+					ab.OnStopOrder(self);
+
+			smokeTicks++;
+			if (smokeTicks >= 45)
+			{
+				smokeTicks = 0;
+				var pos = self.CenterPosition + new WVec(0, 0, 160);
+				self.World.AddFrameEndTask(w => w.Add(new SpriteEffect(pos, w, "smokey", "idle", "effect")));
+			}
+		}
+	}
+
+	[Desc("Allows Italy's Cloaked Saboteur to infiltrate and permanently crack/disable enemy structures.")]
+	public class SabotageInfiltratorInfo : TraitInfo, Requires<MobileInfo>
+	{
+		[Desc("Sound played when planting structural sabotage charges.")]
+		public readonly string PlantSound = "kaboom1.aud";
+
+		[VoiceReference]
+		public readonly string Voice = "Action";
+
+		public override object Create(ActorInitializer init) { return new SabotageInfiltrator(this); }
+	}
+
+	public class SabotageInfiltrator : IIssueOrder, IResolveOrder, IOrderVoice
+	{
+		readonly SabotageInfiltratorInfo info;
+
+		public SabotageInfiltrator(SabotageInfiltratorInfo info)
+		{
+			this.info = info;
+		}
+
+		bool CanSabotage(Actor self, Actor target)
+		{
+			if (target == null || target.IsDead || !target.IsInWorld || target.Disposed)
+				return false;
+
+			if (self.Owner.RelationshipWith(target.Owner) != PlayerRelationship.Enemy)
+				return false;
+
+			var sab = target.TraitOrDefault<SabotagedBuilding>();
+			return sab != null && !sab.IsSabotaged;
+		}
+
+		IEnumerable<IOrderTargeter> IIssueOrder.Orders
+		{
+			get
+			{
+				yield return new SabotageOrderTargeter(this);
+			}
+		}
+
+		Order IIssueOrder.IssueOrder(Actor self, IOrderTargeter order, in Target target, bool queued)
+		{
+			if (order.OrderID == "SabotageBuilding")
+				return new Order("SabotageBuilding", self, target, queued);
+
+			return null;
+		}
+
+		string IOrderVoice.VoicePhraseForOrder(Actor self, Order order)
+		{
+			return order.OrderString == "SabotageBuilding" ? info.Voice : null;
+		}
+
+		void IResolveOrder.ResolveOrder(Actor self, Order order)
+		{
+			if (order.OrderString != "SabotageBuilding" || order.Target.Type != TargetType.Actor)
+				return;
+
+			if (!CanSabotage(self, order.Target.Actor))
+				return;
+
+			self.QueueActivity(order.Queued, new SabotageBuildingActivity(self, order.Target.Actor, info));
+			self.ShowTargetLines();
+		}
+
+		sealed class SabotageOrderTargeter : IOrderTargeter
+		{
+			readonly SabotageInfiltrator infiltrator;
+			public SabotageOrderTargeter(SabotageInfiltrator infiltrator) { this.infiltrator = infiltrator; }
+			public string OrderID => "SabotageBuilding";
+			public int OrderPriority => 12;
+			public bool IsQueued => false;
+			public bool TargetOverridesSelection(Actor self, in Target target, List<Actor> actorsAt, CPos xy, TargetModifiers modifiers) => true;
+
+			public bool CanTarget(Actor self, in Target target, ref TargetModifiers modifiers, ref string cursor)
+			{
+				if (target.Type != TargetType.Actor || !infiltrator.CanSabotage(self, target.Actor))
+					return false;
+
+				cursor = "c4";
+				return true;
+			}
+		}
+	}
+
+	public class SabotageBuildingActivity : Activity
+	{
+		readonly Actor target;
+		readonly SabotageInfiltratorInfo info;
+		bool moved;
+
+		public SabotageBuildingActivity(Actor self, Actor target, SabotageInfiltratorInfo info)
+		{
+			this.target = target;
+			this.info = info;
+		}
+
+		public override bool Tick(Actor self)
+		{
+			if (IsCanceling || self.IsDead || !self.IsInWorld)
+				return true;
+
+			if (target == null || target.IsDead || !target.IsInWorld || target.Disposed)
+				return true;
+
+			var sab = target.TraitOrDefault<SabotagedBuilding>();
+			if (sab == null || sab.IsSabotaged)
+				return true;
+
+			// Check if adjacent to any cell of the target building footprint
+			var near = false;
+			foreach (var cell in target.OccupiesSpace.OccupiedCells())
+			{
+				if ((cell.Cell - self.Location).LengthSquared <= 2)
+				{
+					near = true;
+					break;
+				}
+			}
+
+			if (!near)
+			{
+				if (!moved)
+				{
+					moved = true;
+					QueueChild(new MoveAdjacentTo(self, Target.FromActor(target)));
+				}
+
+				if (ChildActivity != null)
+				{
+					TickChild(self);
+					return false;
+				}
+
+				// Fallback distance check for large footprints
+				var distSq = (target.CenterPosition - self.CenterPosition).HorizontalLengthSquared;
+				if (distSq > 3072L * 3072L)
+					return true;
+			}
+
+			// Crack and permanently disable the building, consuming the Saboteur
+			if (sab.TriggerSabotage(self))
+			{
+				self.World.AddFrameEndTask(w =>
+				{
+					if (!self.IsDead && !self.Disposed)
+						self.Dispose();
+				});
+			}
+
+			return true;
+		}
+	}
+
+	// =========================================================================
+	// 3r. SpiderWalkSound: Plays the Giant Spider Walker's mechanical
+	//     "SHUMP-SHUMP" stomping sound while marching!
+	// =========================================================================
+	[Desc("Plays a periodic heavy mechanical stomping sound while this walker is moving.")]
+	public class SpiderWalkSoundInfo : TraitInfo, Requires<MobileInfo>
+	{
+		[Desc("WAV sound file for the heavy mechanical SHUMP-SHUMP stride.")]
+		public readonly string Sound = "spiderwalk.wav";
+
+		[Desc("Ticks between walk stomps while moving (22 = ~0.88s).")]
+		public readonly int Interval = 22;
+
+		public override object Create(ActorInitializer init) { return new SpiderWalkSound(init.Self, this); }
+	}
+
+	public class SpiderWalkSound : ITick
+	{
+		readonly SpiderWalkSoundInfo info;
+		WPos lastPos;
+		bool hasPos;
+		int ticks;
+
+		public SpiderWalkSound(Actor self, SpiderWalkSoundInfo info)
+		{
+			this.info = info;
+		}
+
+		void ITick.Tick(Actor self)
+		{
+			if (self.IsDead || !self.IsInWorld)
+				return;
+
+			var pos = self.CenterPosition;
+			var moving = hasPos && (pos - lastPos).HorizontalLengthSquared > 0;
+			lastPos = pos;
+			hasPos = true;
+
+			if (!moving)
+			{
+				if (ticks > info.Interval / 2)
+					ticks = info.Interval / 2;
+				return;
+			}
+
+			ticks++;
+			if (ticks >= info.Interval)
+			{
+				ticks = 0;
+				if (!string.IsNullOrEmpty(info.Sound))
+					Game.Sound.Play(SoundType.World, info.Sound, pos);
+			}
+		}
+	}
+
+	// =========================================================================
+	// 3s. SmokeScreenDefense: Italy's Imperial Ore Convoy automatically pops
+	//     defensive smoke when taking enemy fire, reducing incoming damage!
+	// =========================================================================
+	[Desc("Automatically deploys a defensive smoke screen condition when damaged, with a cooldown.")]
+	public class SmokeScreenDefenseInfo : TraitInfo
+	{
+		[GrantedConditionReference]
+		public readonly string Condition = "smoke-defense";
+
+		[Desc("Duration of the smoke screen defense in ticks (100 = 4s).")]
+		public readonly int Duration = 100;
+
+		[Desc("Cooldown between smoke discharges in ticks (300 = 12s).")]
+		public readonly int Cooldown = 300;
+
+		public override object Create(ActorInitializer init) { return new SmokeScreenDefense(this); }
+	}
+
+	public class SmokeScreenDefense : INotifyDamage, ITick, ISync
+	{
+		readonly SmokeScreenDefenseInfo info;
+		int token = Actor.InvalidConditionToken;
+
+		[Sync]
+		int activeTicks;
+
+		[Sync]
+		int cooldownTicks;
+
+		public SmokeScreenDefense(SmokeScreenDefenseInfo info) { this.info = info; }
+
+		void INotifyDamage.Damaged(Actor self, AttackInfo e)
+		{
+			if (e.Damage.Value <= 0 || e.Attacker == null || e.Attacker == self)
+				return;
+
+			if (cooldownTicks > 0 || activeTicks > 0 || self.IsDead || !self.IsInWorld)
+				return;
+
+			activeTicks = info.Duration;
+			cooldownTicks = info.Cooldown;
+			if (token == Actor.InvalidConditionToken && !string.IsNullOrEmpty(info.Condition))
+				token = self.GrantCondition(info.Condition);
+
+			var pos = self.CenterPosition;
+			self.World.AddFrameEndTask(w => w.Add(new SpriteEffect(pos, w, "smokey", "idle", "effect")));
+		}
+
+		void ITick.Tick(Actor self)
+		{
+			if (self.IsDead || !self.IsInWorld)
+				return;
+
+			if (cooldownTicks > 0)
+				cooldownTicks--;
+
+			if (activeTicks > 0)
+			{
+				if (activeTicks % 10 == 0)
+				{
+					var pos = self.CenterPosition;
+					self.World.AddFrameEndTask(w => w.Add(new SpriteEffect(pos, w, "smokey", "idle", "effect")));
+				}
+
+				if (--activeTicks <= 0 && token != Actor.InvalidConditionToken)
+					token = self.RevokeCondition(token);
+			}
+		}
+	}
+
+	// =========================================================================
+	// 3t. ImperialAura: Emperor Annabella inspires nearby allied troops & armor!
+	// =========================================================================
+	[Desc("Grants an Imperial command aura to nearby allied Italian/Axis units (works on foot or in a transport).")]
+	public class ImperialAuraInfo : TraitInfo
+	{
+		public readonly WDist Range = WDist.FromCells(6);
+		public readonly string Condition = "imperial-aura";
+		public readonly int Duration = 30;
+		public readonly int Interval = 15;
+
+		public override object Create(ActorInitializer init) { return new ImperialAura(this); }
+	}
+
+	public class ImperialAura : ITick, ISync
+	{
+		readonly ImperialAuraInfo info;
+
+		[Sync]
+		int ticks;
+
+		public ImperialAura(ImperialAuraInfo info) { this.info = info; }
+
+		void ITick.Tick(Actor self)
+		{
+			if (self.IsDead)
+				return;
+
+			var origin = self.IsInWorld ? self : self.TraitOrDefault<Passenger>()?.Transport;
+			if (origin == null || origin.IsDead || !origin.IsInWorld)
+				return;
+
+			if (++ticks < info.Interval)
+				return;
+			ticks = 0;
+
+			var nearby = origin.World.FindActorsInCircle(origin.CenterPosition, info.Range)
+				.Where(a => !a.IsDead && a.IsInWorld && !a.Disposed && a != self
+					&& origin.Owner.RelationshipWith(a.Owner) == PlayerRelationship.Ally)
+				.OrderBy(a => a.ActorID);
+
+			foreach (var ally in nearby)
+			{
+				var ext = ally.TraitsImplementing<ExternalCondition>()
+					.FirstOrDefault(t => t.Info.Condition == info.Condition && t.CanGrantCondition(origin));
+				if (ext != null)
+					ext.GrantCondition(ally, origin, info.Duration);
+			}
+		}
+	}
+
+	// =========================================================================
+	// 3u. VolcanicEruptionPower & VolcanicHazard: Italy's Vesuvius Thermal Silo
+	//     superweapon — erupts molten magma that shatters structures, melts
+	//     Canadian Ice Walls & frozen units, and leaves a 10s lava hazard!
+	// =========================================================================
+	[Desc("Unleashes a volcanic magma fissure eruption from Italy's Vesuvius Thermal Silo.")]
+	public class VolcanicEruptionPowerInfo : SupportPowerInfo
+	{
+		[ActorReference]
+		public readonly string HazardActor = "camera.volcano";
+
+		[WeaponReference]
+		public readonly string EruptionWeapon = "VesuviusEruption";
+
+		public override object Create(ActorInitializer init) { return new VolcanicEruptionPower(init.Self, this); }
+	}
+
+	public class VolcanicEruptionPower : SupportPower
+	{
+		readonly VolcanicEruptionPowerInfo vInfo;
+
+		public VolcanicEruptionPower(Actor self, VolcanicEruptionPowerInfo info) : base(self, info)
+		{
+			vInfo = info;
+		}
+
+		public override void Activate(Actor self, Order order, SupportPowerManager manager)
+		{
+			base.Activate(self, order, manager);
+			PlayLaunchSounds();
+
+			var world = self.World;
+			var targetCell = world.Map.CellContaining(order.Target.CenterPosition);
+			var targetPos = world.Map.CenterOfCell(targetCell);
+
+			world.WorldActor.TraitOrDefault<ScreenShaker>()?.AddEffect(40, targetPos, 4);
+			Game.Sound.Play(SoundType.World, "kaboom22.aud", targetPos);
+
+			TextNotificationsManager.AddTransientLine("VESUVIUS MAGMA FISSURE ERUPTION TRIGGERED!", self.Owner);
+			foreach (var p in world.Players)
+				if (p != self.Owner && !p.NonCombatant)
+					TextNotificationsManager.AddTransientLine("WARNING: Italian Vesuvius Thermal Eruption detected!", p);
+
+			if (!string.IsNullOrEmpty(vInfo.EruptionWeapon) && world.Map.Rules.Weapons.TryGetValue(vInfo.EruptionWeapon.ToLowerInvariant(), out var weapon))
+				weapon.Impact(Target.FromPos(targetPos), self);
+
+			world.AddFrameEndTask(w =>
+			{
+				w.CreateActor(vInfo.HazardActor, new TypeDictionary
+				{
+					new LocationInit(targetCell),
+					new OwnerInit(self.Owner)
+				});
+			});
+		}
+	}
+
+	[Desc("Active volcanic magma fissure hazard: burns enemies, melts Ice Walls, and instantly thaws frozen allies.")]
+	public class VolcanicHazardInfo : TraitInfo
+	{
+		public readonly WDist Range = WDist.FromCells(6);
+		public readonly int PulseInterval = 15;
+		public readonly int BurnDamage = 2600;
+		public readonly int BuildingDamage = 4200;
+
+		public override object Create(ActorInitializer init) { return new VolcanicHazard(this); }
+	}
+
+	public class VolcanicHazard : ITick, ISync
+	{
+		readonly VolcanicHazardInfo info;
+
+		[Sync]
+		int ticks;
+
+		public VolcanicHazard(VolcanicHazardInfo info) { this.info = info; }
+
+		void ITick.Tick(Actor self)
+		{
+			if (self.IsDead || !self.IsInWorld)
+				return;
+
+			ticks++;
+
+			// Spawn glowing lava bursts & smoke every 6 ticks
+			if (ticks % 6 == 0)
+			{
+				var rng = self.World.SharedRandom;
+				var center = self.CenterPosition;
+				var maxR = info.Range.Length;
+				self.World.AddFrameEndTask(w =>
+				{
+					for (var i = 0; i < 3; i++)
+					{
+						var angle = (ticks * 29 + i * 120) % 360;
+						var rad = rng.Next(maxR / 6, maxR);
+						var ox = (int)(Math.Cos(angle * Math.PI / 180.0) * rad);
+						var oy = (int)(Math.Sin(angle * Math.PI / 180.0) * rad);
+						var p = center + new WVec(ox, oy, 32);
+						w.Add(new SpriteEffect(p, w, "explosion", i == 0 ? "napalm" : "large_explosion", "effect"));
+					}
+				});
+			}
+
+			if (ticks % info.PulseInterval != 0)
+				return;
+
+			var actors = self.World.FindActorsOnCircle(self.CenterPosition, info.Range)
+				.Where(a => !a.IsDead && a.IsInWorld && !a.Disposed && a != self)
+				.OrderBy(a => a.ActorID)
+				.ToList();
+
+			foreach (var a in actors)
+			{
+				// Instantly thaw any frozen actor (friend or foe) caught in volcanic heat
+				a.TraitOrDefault<CryoFrozen>()?.ForceThaw(self.World, 600);
+
+				var rel = self.Owner.RelationshipWith(a.Owner);
+				if (rel == PlayerRelationship.Enemy)
+				{
+					// Instantly melt Canadian Ice Walls!
+					if (a.Info.Name == "icewall")
+					{
+						a.Kill(self);
+						continue;
+					}
+
+					var isBuilding = a.Info.HasTraitInfo<BuildingInfo>();
+					a.InflictDamage(self, new Damage(isBuilding ? info.BuildingDamage : info.BurnDamage));
+				}
+			}
+		}
+	}
 }
 
 namespace OpenRA.Mods.Ratc.Warheads
@@ -3564,23 +4154,23 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 			{
 				Collection = "storyslides-a",
 				Image = "slide1",
-				Chapter = "ACT I OF VII // BETRAYAL IN CANADA - ESCAPE TO JAPAN",
+				Chapter = "ACT I OF VIII // BETRAYAL IN CANADA - ESCAPE TO JAPAN",
 				Headline = "PACIFIC NUCLEAR SUBMARINE ESCAPE",
-				Body = "FRAMED BY OTTAWA FOR HIS RADICAL WEAPONS RESEARCH, DR. ARCHER HIJACKED A STEALTH NUCLEAR SUB AND FLED TO TOKYO—THREATENING THE PEACE OF THE CORAL SEA AND WESTERN PACIFIC, IGNITING TOTAL WAR BETWEEN THE ALLIES (CANADA, AUSTRALIA & UK) AND AXIS (JAPAN & GERMANY)."
+				Body = "FRAMED BY OTTAWA FOR HIS RADICAL WEAPONS RESEARCH, DR. ARCHER HIJACKED A STEALTH NUCLEAR SUB AND FLED TO TOKYO—THREATENING THE PEACE OF THE CORAL SEA AND WESTERN PACIFIC, IGNITING TOTAL WAR BETWEEN THE ALLIES (CANADA, AUSTRALIA & UK) AND AXIS (JAPAN, ITALY & GERMANY)."
 			},
 			new()
 			{
 				Collection = "storyslides-a",
 				Image = "slide2",
-				Chapter = "ACT II OF VII // AXIS DOSSIER",
+				Chapter = "ACT II OF VIII // AXIS DOSSIER",
 				Headline = "DR. ARCHER EVANS (JAPAN)",
-				Body = "ONCE CANADA'S GREATEST SCIENTIST, DR. ARCHER NOW RULES JAPAN'S SECRET RESEARCH CITADEL AND ADVANCED CYBERNETICS LAB. CLOAKED IN AN OPTICAL STEALTH LAB COAT—AND PILOTING HIS TOWERING MEGA-MECH—HE FORGED AN AXIS PACT WITH GERMANY FOR VENGEANCE."
+				Body = "ONCE CANADA'S GREATEST SCIENTIST, DR. ARCHER NOW RULES JAPAN'S SECRET RESEARCH CITADEL AND ADVANCED CYBERNETICS LAB. CLOAKED IN AN OPTICAL STEALTH LAB COAT—AND PILOTING HIS TOWERING MEGA-MECH—HE FORGED AN AXIS PACT WITH IMPERIAL ITALY AND GERMANY FOR VENGEANCE."
 			},
 			new()
 			{
 				Collection = "storyslides-a",
 				Image = "slide3",
-				Chapter = "ACT III OF VII // JAPAN'S WAR DOCTRINE",
+				Chapter = "ACT III OF VIII // JAPAN'S WAR DOCTRINE",
 				Headline = "INSTRUMENTS OF VENGEANCE",
 				Body = "JAPAN STRIKES WITH RUTHLESS HIGH-TECH AGGRESSION: AN ADVANCED CYBERNETICS LAB BUILDING SHOGUN MECHS AND DR. ARCHER'S TRI-WEAPON MEGA-MECH, PLUS THERMAL, CHEMICAL-BLINDING, AND NUCLEAR ARMOR, PROPAGANDA SORTIES, AND TECTONIC SUPERWEAPONS."
 			},
@@ -3588,7 +4178,7 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 			{
 				Collection = "storyslides-a",
 				Image = "slide4",
-				Chapter = "ACT IV OF VII // ALLIED DOSSIER",
+				Chapter = "ACT IV OF VIII // ALLIED DOSSIER",
 				Headline = "GENERAL OWEN EVANS (CANADA)",
 				Body = "FURIOUS AT HIS BROTHER'S ESCAPE, CANADA DISPATCHED THE ONE COMMANDER WHO KNOWS HOW ARCHER THINKS—GENERAL OWEN EVANS. SUPER-MUSCULAR AND FEARLESS, HE RALLIED BOTH THE UK AND HIS AUSTRALIAN COUSINS TO BRING ARCHER HOME."
 			},
@@ -3596,7 +4186,7 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 			{
 				Collection = "storyslides-b",
 				Image = "slide5",
-				Chapter = "ACT V OF VII // CANADA'S WAR DOCTRINE",
+				Chapter = "ACT V OF VIII // CANADA'S WAR DOCTRINE",
 				Headline = "THE NORTHERN TASK FORCE",
 				Body = "CANADA DOMINATES THROUGH ARCTIC CRYO-WARFARE AND COMBINED-ARMS PRECISION: FREEZING ENEMY ARMOR AND BUILDINGS SOLID (+25% DAMAGE), TUNNELING WITH SUBTERRANEAN DRILLERS, HACKING ENEMY NUKES WITH DR. DAVID EVANS, AND STRIKING WITH ICE ICBMS."
 			},
@@ -3604,17 +4194,25 @@ namespace OpenRA.Mods.Ratc.Widgets.Logic
 			{
 				Collection = "storyslides-b",
 				Image = "slide7",
-				Chapter = "ACT VI OF VII // CORAL SEA ALLIANCE - AUSTRALIA",
+				Chapter = "ACT VI OF VIII // CORAL SEA ALLIANCE - AUSTRALIA",
 				Headline = "THE OUTBACK COUSINS JOIN THE FIGHT",
 				Body = "ANSWERING COUSIN OWEN'S CALL ACROSS THE CORAL SEA, AUSTRALIA ENTERS THE WAR! LEXIE (SUPER KANGAROO), AIDAN (STEALTH BOMBER), ZAC (BUSHRANGER TANK), AND TYLER (V8 INTERCEPTOR) LEAD ARMORED WILDLIFE, SONIC TOWERS, AND RED CYCLONES TO STOP DR. ARCHER."
 			},
 			new()
 			{
+				Collection = "storyslides-c",
+				Image = "slide8",
+				Chapter = "ACT VII OF VIII // IMPERIAL ITALY ENTERS THE WAR",
+				Headline = "EMPEROR ANNABELLA & THE IMPERIAL LEGIONS",
+				Body = "ACCEPTING JAPAN'S INVITATION TO CRUSH THE ALLIES IN A WAR, ITALY ATTACKS WITH DESERT AND ALPINE INFANTRY WITH UNSTOPPABLE FORCE. WITH ITALY IN THE WAR, THE ALLIES' CHANCES OF WINNING ARE SLIM....."
+			},
+			new()
+			{
 				Collection = "storyslides-b",
 				Image = "slide6",
-				Chapter = "ACT VII OF VII // FINAL DIRECTIVE",
+				Chapter = "ACT VIII OF VIII // FINAL DIRECTIVE",
 				Headline = "RED ALERT: THE REVENGE OF DR. ARCHER",
-				Body = "GENERAL OWEN AND HIS AUSTRALIAN COUSINS ON ONE SIDE. DR. ARCHER AND HIS MEGA-MECH ON THE OTHER. CANADA, AUSTRALIA & UK AGAINST JAPAN & GERMANY ACROSS THE INDO-PACIFIC. COMMANDER... THE BATTLE BEGINS NOW."
+				Body = "GENERAL OWEN AND HIS AUSTRALIAN COUSINS ON ONE SIDE. DR. ARCHER, EMPEROR ANNABELLA, AND THEIR IRON LEGIONS ON THE OTHER. CANADA, AUSTRALIA & UK AGAINST JAPAN, ITALY & GERMANY. COMMANDER... THE BATTLE BEGINS NOW."
 			}
 		};
 

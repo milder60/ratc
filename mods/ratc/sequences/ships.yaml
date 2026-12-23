@@ -76,3 +76,24 @@ saltcroc:
 		Facings: 32
 	icon:
 		Filename: saltcroc_icon.shp
+
+littorio:
+	idle:
+		Filename: littorio.shp
+		Facings: 32
+	turret:
+		Filename: littorio.shp
+		Start: 32
+		Facings: 32
+	muzzle:
+		Filename: gunfire2.shp
+		Length: 5
+	icon:
+		Filename: littorio_icon.shp
+
+maiale:
+	idle:
+		Filename: maiale.shp
+		Facings: 32
+	icon:
+		Filename: maiale_icon.shp

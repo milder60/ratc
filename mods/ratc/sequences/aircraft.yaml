@@ -94,3 +94,22 @@ stealthbomb:
 		InterpolatedFacings: 64
 	icon:
 		Filename: stealthbomb_icon.shp
+
+stealthcopter:
+	idle:
+		Filename: stealthcopter.shp
+		Facings: 32
+	icon:
+		Filename: stealthcopter_icon.shp
+
+folgore:
+	idle:
+		Filename: folgore.shp
+		Facings: 32
+		InterpolatedFacings: 64
+	muzzle:
+		Filename: minigun.shp
+		Length: 6
+		Facings: 8
+	icon:
+		Filename: folgore_icon.shp

@@ -35,11 +35,35 @@ Player:
 					Attractiveness: 1
 					TargetMetric: Value
 					CheckRadius: 6c0
+			vesuviuseruption:
+				OrderName: VesuviusEruption
+				MinimumAttractiveness: 2000
+				Consideration@1:
+					Against: Enemy
+					Types: Structure, Ground
+					Attractiveness: 2
+					TargetMetric: Value
+					CheckRadius: 6c0
+				Consideration@2:
+					Against: Ally
+					Types: Ground, Structure
+					Attractiveness: -6
+					TargetMetric: Value
+					CheckRadius: 6c0
+			italyspecialpara:
+				OrderName: ItalySpecialPara
+				MinimumAttractiveness: 500
+				Consideration@1:
+					Against: Enemy
+					Types: Structure, Ground
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 6c0
 	HarvesterBotModule:
-		HarvesterTypes: harv, canharv, teleharv
+		HarvesterTypes: harv, canharv, teleharv, carovana
 	BaseBuilderBotModule@rush:
 		ProductionTypes: barr, tent, weap, cyberlab
-		DefenseTypes: hbox, pbox, gun, ftur, tsla, agun, sam, iceturret, aurora, helios, sonictower, healflag, gatlingaagun
+		DefenseTypes: hbox, pbox, gun, ftur, tsla, agun, sam, iceturret, aurora, helios, sonictower, healflag, gatlingaagun, flakbastion
 		BuildingLimits:
 			weap: 2
 			cyberlab: 1
@@ -53,6 +77,10 @@ Player:
 			quakemslo: 1
 			napalmmslo: 1
 			stormspire: 1
+			elitetrain: 1
+			flakbastion: 3
+			mininuke: 5
+			vesuviussilo: 1
 		BuildingFractions:
 			cyberlab: 4
 			iceturret: 6
@@ -65,9 +93,13 @@ Player:
 			quakemslo: 1
 			napalmmslo: 1
 			stormspire: 1
+			elitetrain: 1
+			flakbastion: 3
+			mininuke: 5
+			vesuviussilo: 1
 	BaseBuilderBotModule@normal:
 		ProductionTypes: barr, tent, weap, afld, hpad, cyberlab
-		DefenseTypes: hbox, pbox, gun, ftur, tsla, agun, sam, iceturret, aurora, helios, sonictower, healflag, gatlingaagun
+		DefenseTypes: hbox, pbox, gun, ftur, tsla, agun, sam, iceturret, aurora, helios, sonictower, healflag, gatlingaagun, flakbastion
 		BuildingLimits:
 			weap: 2
 			kenn: 1
@@ -84,6 +116,10 @@ Player:
 			quakemslo: 1
 			napalmmslo: 1
 			stormspire: 1
+			elitetrain: 1
+			flakbastion: 3
+			mininuke: 5
+			vesuviussilo: 1
 		BuildingFractions:
 			proc: 18
 			weap: 8
@@ -106,9 +142,13 @@ Player:
 			quakemslo: 3
 			napalmmslo: 2
 			stormspire: 3
+			elitetrain: 4
+			flakbastion: 8
+			mininuke: 3
+			vesuviussilo: 3
 	BaseBuilderBotModule@turtle:
 		ProductionTypes: barr, tent, weap, afld, hpad, cyberlab
-		DefenseTypes: hbox, pbox, gun, ftur, tsla, agun, sam, iceturret, aurora, helios, sonictower, healflag, gatlingaagun
+		DefenseTypes: hbox, pbox, gun, ftur, tsla, agun, sam, iceturret, aurora, helios, sonictower, healflag, gatlingaagun, flakbastion
 		BuildingLimits:
 			weap: 2
 			cyberlab: 1
@@ -122,6 +162,10 @@ Player:
 			quakemslo: 1
 			napalmmslo: 1
 			stormspire: 1
+			elitetrain: 1
+			flakbastion: 3
+			mininuke: 5
+			vesuviussilo: 1
 		BuildingFractions:
 			cyberlab: 5
 			iceturret: 10
@@ -134,9 +178,13 @@ Player:
 			quakemslo: 3
 			napalmmslo: 2
 			stormspire: 3
+			elitetrain: 4
+			flakbastion: 8
+			mininuke: 3
+			vesuviussilo: 3
 	BaseBuilderBotModule@naval:
 		ProductionTypes: barr, tent, weap, afld, hpad, cyberlab
-		DefenseTypes: hbox, pbox, gun, ftur, tsla, agun, sam, iceturret, aurora, helios, sonictower, healflag, gatlingaagun
+		DefenseTypes: hbox, pbox, gun, ftur, tsla, agun, sam, iceturret, aurora, helios, sonictower, healflag, gatlingaagun, flakbastion
 		BuildingLimits:
 			cyberlab: 1
 			iceturret: 4
@@ -148,6 +196,10 @@ Player:
 			quakemslo: 1
 			napalmmslo: 1
 			stormspire: 1
+			elitetrain: 1
+			flakbastion: 3
+			mininuke: 5
+			vesuviussilo: 1
 		BuildingFractions:
 			cyberlab: 3
 			iceturret: 8
@@ -159,27 +211,27 @@ Player:
 			quakemslo: 2
 			stormspire: 2
 	SquadManagerBotModule@rush:
-		AirUnitsTypes: mig, yak, heli, hind, mh60, japyak, zero, kamikaze, avroarrow, blizzard, stealthbomb
-		NavalUnitsTypes: ss, msub, dd, ca, lst, pt, icebreaker, kuroshio, yamato, beluga, seaminer, jgunboat
-		ExcludeFromSquadsTypes: harv, canharv, teleharv, mcv, dog, badr.bomber, u2, driller, drdavid, davidhack, jdrone, propplane, seamine, camera.duststorm, camera.kamikaze
-		ProtectionTypes: harv, canharv, teleharv, mcv, mslo, icemslo, quakemslo, napalmmslo, stormspire, cyberlab, davidhack, gap, spen, syrd, iron, pdox, tsla, helios, aurora, iceturret, sonictower, healflag, gatlingaagun, agun, dome, pbox, hbox, gun, ftur, sam, atek, weap, fact, proc, silo, hpad, afld, afld.ukraine, powr, apwr, stek, barr, kenn, tent, fix, fpwr, tenf, syrf, spef, weaf, domf, fixf, fapw, atef, pdof, mslf, facf
+		AirUnitsTypes: mig, yak, heli, hind, mh60, japyak, zero, kamikaze, avroarrow, blizzard, stealthbomb, stealthcopter, folgore
+		NavalUnitsTypes: ss, msub, dd, ca, lst, pt, icebreaker, kuroshio, yamato, beluga, seaminer, jgunboat, littorio, maiale
+		ExcludeFromSquadsTypes: harv, canharv, teleharv, carovana, mcv, dog, badr.bomber, u2, driller, drdavid, davidhack, jdrone, propplane, seamine, camera.duststorm, camera.kamikaze, camera.volcano
+		ProtectionTypes: harv, canharv, teleharv, carovana, mcv, mslo, icemslo, quakemslo, napalmmslo, stormspire, cyberlab, elitetrain, flakbastion, mininuke, vesuviussilo, davidhack, gap, spen, syrd, iron, pdox, tsla, helios, aurora, iceturret, sonictower, healflag, gatlingaagun, agun, dome, pbox, hbox, gun, ftur, sam, atek, weap, fact, proc, silo, hpad, afld, afld.ukraine, powr, apwr, stek, barr, kenn, tent, fix, fpwr, tenf, syrf, spef, weaf, domf, fixf, fapw, atef, pdof, mslf, facf
 	SquadManagerBotModule@normal:
 		SquadSize: 22
 		SquadSizeRandomBonus: 12
-		AirUnitsTypes: mig, yak, heli, hind, mh60, japyak, zero, kamikaze, avroarrow, blizzard, stealthbomb
-		NavalUnitsTypes: ss, msub, dd, ca, lst, pt, icebreaker, kuroshio, yamato, beluga, seaminer, jgunboat
-		ExcludeFromSquadsTypes: harv, canharv, teleharv, mcv, dog, badr.bomber, u2, driller, drdavid, davidhack, jdrone, propplane, seamine, camera.duststorm, camera.kamikaze
-		ProtectionTypes: harv, canharv, teleharv, mcv, mslo, icemslo, quakemslo, napalmmslo, stormspire, cyberlab, davidhack, gap, spen, syrd, iron, pdox, tsla, helios, aurora, iceturret, sonictower, healflag, gatlingaagun, agun, dome, pbox, hbox, gun, ftur, sam, atek, weap, fact, proc, silo, hpad, afld, afld.ukraine, powr, apwr, stek, barr, kenn, tent, fix, fpwr, tenf, syrf, spef, weaf, domf, fixf, fapw, atef, pdof, mslf, facf
+		AirUnitsTypes: mig, yak, heli, hind, mh60, japyak, zero, kamikaze, avroarrow, blizzard, stealthbomb, stealthcopter, folgore
+		NavalUnitsTypes: ss, msub, dd, ca, lst, pt, icebreaker, kuroshio, yamato, beluga, seaminer, jgunboat, littorio, maiale
+		ExcludeFromSquadsTypes: harv, canharv, teleharv, carovana, mcv, dog, badr.bomber, u2, driller, drdavid, davidhack, jdrone, propplane, seamine, camera.duststorm, camera.kamikaze, camera.volcano
+		ProtectionTypes: harv, canharv, teleharv, carovana, mcv, mslo, icemslo, quakemslo, napalmmslo, stormspire, cyberlab, elitetrain, flakbastion, mininuke, vesuviussilo, davidhack, gap, spen, syrd, iron, pdox, tsla, helios, aurora, iceturret, sonictower, healflag, gatlingaagun, agun, dome, pbox, hbox, gun, ftur, sam, atek, weap, fact, proc, silo, hpad, afld, afld.ukraine, powr, apwr, stek, barr, kenn, tent, fix, fpwr, tenf, syrf, spef, weaf, domf, fixf, fapw, atef, pdof, mslf, facf
 	SquadManagerBotModule@turtle:
-		AirUnitsTypes: mig, yak, heli, hind, mh60, japyak, zero, kamikaze, avroarrow, blizzard, stealthbomb
-		NavalUnitsTypes: ss, msub, dd, ca, lst, pt, icebreaker, kuroshio, yamato, beluga, seaminer, jgunboat
-		ExcludeFromSquadsTypes: harv, canharv, teleharv, mcv, dog, badr.bomber, u2, driller, drdavid, davidhack, jdrone, propplane, seamine, camera.duststorm, camera.kamikaze
-		ProtectionTypes: harv, canharv, teleharv, mcv, mslo, icemslo, quakemslo, napalmmslo, stormspire, cyberlab, davidhack, gap, spen, syrd, iron, pdox, tsla, helios, aurora, iceturret, sonictower, healflag, gatlingaagun, agun, dome, pbox, hbox, gun, ftur, sam, atek, weap, fact, proc, silo, hpad, afld, afld.ukraine, powr, apwr, stek, barr, kenn, tent, fix, fpwr, tenf, syrf, spef, weaf, domf, fixf, fapw, atef, pdof, mslf, facf
+		AirUnitsTypes: mig, yak, heli, hind, mh60, japyak, zero, kamikaze, avroarrow, blizzard, stealthbomb, stealthcopter, folgore
+		NavalUnitsTypes: ss, msub, dd, ca, lst, pt, icebreaker, kuroshio, yamato, beluga, seaminer, jgunboat, littorio, maiale
+		ExcludeFromSquadsTypes: harv, canharv, teleharv, carovana, mcv, dog, badr.bomber, u2, driller, drdavid, davidhack, jdrone, propplane, seamine, camera.duststorm, camera.kamikaze, camera.volcano
+		ProtectionTypes: harv, canharv, teleharv, carovana, mcv, mslo, icemslo, quakemslo, napalmmslo, stormspire, cyberlab, elitetrain, flakbastion, mininuke, vesuviussilo, davidhack, gap, spen, syrd, iron, pdox, tsla, helios, aurora, iceturret, sonictower, healflag, gatlingaagun, agun, dome, pbox, hbox, gun, ftur, sam, atek, weap, fact, proc, silo, hpad, afld, afld.ukraine, powr, apwr, stek, barr, kenn, tent, fix, fpwr, tenf, syrf, spef, weaf, domf, fixf, fapw, atef, pdof, mslf, facf
 	SquadManagerBotModule@naval:
-		AirUnitsTypes: mig, yak, heli, hind, mh60, japyak, zero, kamikaze, avroarrow, blizzard, stealthbomb
-		NavalUnitsTypes: ss, msub, dd, ca, lst, pt, icebreaker, kuroshio, yamato, beluga, seaminer, jgunboat
-		ExcludeFromSquadsTypes: harv, canharv, teleharv, mcv, dog, badr.bomber, u2, driller, drdavid, davidhack, jdrone, propplane, seamine, camera.duststorm, camera.kamikaze
-		ProtectionTypes: harv, canharv, teleharv, mcv, mslo, icemslo, quakemslo, napalmmslo, stormspire, cyberlab, davidhack, gap, spen, syrd, iron, pdox, tsla, helios, aurora, iceturret, sonictower, healflag, gatlingaagun, agun, dome, pbox, hbox, gun, ftur, sam, atek, weap, fact, proc, silo, hpad, afld, afld.ukraine, powr, apwr, stek, barr, kenn, tent, fix, fpwr, tenf, syrf, spef, weaf, domf, fixf, fapw, atef, pdof, mslf, facf
+		AirUnitsTypes: mig, yak, heli, hind, mh60, japyak, zero, kamikaze, avroarrow, blizzard, stealthbomb, stealthcopter, folgore
+		NavalUnitsTypes: ss, msub, dd, ca, lst, pt, icebreaker, kuroshio, yamato, beluga, seaminer, jgunboat, littorio, maiale
+		ExcludeFromSquadsTypes: harv, canharv, teleharv, carovana, mcv, dog, badr.bomber, u2, driller, drdavid, davidhack, jdrone, propplane, seamine, camera.duststorm, camera.kamikaze, camera.volcano
+		ProtectionTypes: harv, canharv, teleharv, carovana, mcv, mslo, icemslo, quakemslo, napalmmslo, stormspire, cyberlab, elitetrain, flakbastion, mininuke, vesuviussilo, davidhack, gap, spen, syrd, iron, pdox, tsla, helios, aurora, iceturret, sonictower, healflag, gatlingaagun, agun, dome, pbox, hbox, gun, ftur, sam, atek, weap, fact, proc, silo, hpad, afld, afld.ukraine, powr, apwr, stek, barr, kenn, tent, fix, fpwr, tenf, syrf, spef, weaf, domf, fixf, fapw, atef, pdof, mslf, facf
 	UnitBuilderBotModule@rush:
 		IdleBaseUnitsMaximum: 20
 		UnitsToBuild:
@@ -219,10 +271,24 @@ Player:
 			zactank: 55
 			interceptor: 48
 			saltcroc: 32
+			carovana: 18
+			annabella: 24
+			bersaglieri: 42
+			alpini: 38
+			alpinesniper: 28
+			centauro: 28
+			legiontank: 55
+			forttank: 48
+			vesuvius: 26
+			spiderwalker: 45
 		UnitLimits:
 			harv: 6
 			canharv: 6
 			teleharv: 6
+			carovana: 6
+			annabella: 1
+			spiderwalker: 3
+			centauro: 6
 			snowmobile: 5
 			scouttank: 5
 			dingo: 5
@@ -296,10 +362,28 @@ Player:
 			interceptor: 50
 			stealthbomb: 38
 			saltcroc: 34
+			carovana: 18
+			annabella: 26
+			bersaglieri: 40
+			alpini: 38
+			alpinesniper: 30
+			centauro: 28
+			legiontank: 58
+			forttank: 52
+			vesuvius: 32
+			spiderwalker: 55
+			stealthcopter: 34
+			folgore: 32
+			littorio: 28
+			maiale: 24
 		UnitLimits:
 			harv: 6
 			canharv: 6
 			teleharv: 6
+			carovana: 6
+			annabella: 1
+			spiderwalker: 3
+			centauro: 6
 			snowmobile: 5
 			scouttank: 5
 			dingo: 5
@@ -362,10 +446,28 @@ Player:
 			interceptor: 45
 			stealthbomb: 42
 			saltcroc: 30
+			carovana: 18
+			annabella: 25
+			bersaglieri: 36
+			alpini: 38
+			alpinesniper: 32
+			centauro: 24
+			legiontank: 52
+			forttank: 58
+			vesuvius: 38
+			spiderwalker: 55
+			stealthcopter: 36
+			folgore: 32
+			littorio: 30
+			maiale: 25
 		UnitLimits:
 			harv: 6
 			canharv: 6
 			teleharv: 6
+			carovana: 6
+			annabella: 1
+			spiderwalker: 3
+			centauro: 6
 			polarbear: 6
 			roadtrain: 3
 			generalowen: 1
@@ -397,10 +499,16 @@ Player:
 			beluga: 15
 			stealthbomb: 35
 			saltcroc: 35
+			carovana: 5
+			folgore: 32
+			stealthcopter: 30
+			littorio: 35
+			maiale: 30
 		UnitLimits:
 			harv: 6
 			canharv: 6
 			teleharv: 6
+			carovana: 6
 			seaminer: 3
 			beluga: 4
 			stealthbomb: 2

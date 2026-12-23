@@ -25,6 +25,27 @@
 		RequiresSelection: false
 		ValidRelationships: Ally, Neutral, Enemy
 		RequiresCondition: is-australia
+	GrantConditionOnFaction@ITALY:
+		Factions: italy
+		Condition: is-italy
+		ResetOnOwnerChange: true
+	WithDecoration@ITALYFLAG:
+		Image: itflag_unit
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 1, 1
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-italy
+	ExternalCondition@IMPERIALAURA:
+		Condition: imperial-aura
+	FirepowerMultiplier@IMPERIALAURA:
+		Modifier: 120
+		RequiresCondition: imperial-aura
+	DamageMultiplier@IMPERIALAURA:
+		Modifier: 85
+		RequiresCondition: imperial-aura
 	ExternalCondition@FROZEN:
 		Condition: frozen
 	CryoFrozen:
@@ -97,11 +118,11 @@ ICEBREAKER:
 
 SS:
 	Buildable:
-		Prerequisites: ~spen, ~techlevel.low, ~!structures.japan
+		Prerequisites: ~spen, ~techlevel.low, ~!structures.japan, ~!structures.italy
 
 MSUB:
 	Buildable:
-		Prerequisites: ~spen, stek, ~techlevel.high, ~!structures.japan
+		Prerequisites: ~spen, stek, ~techlevel.high, ~!structures.japan, ~!structures.italy
 
 KUROSHIO:
 	Inherits: ^Submarine
@@ -375,7 +396,7 @@ SEAMINE:
 
 LST:
 	Cargo:
-		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler, Vehicle
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler, HeroAnnabella, Vehicle
 
 PT:
 	Buildable:
@@ -491,5 +512,106 @@ SALTCROC:
 		InvalidTargets: NoAutoTarget, Structure
 	AutoTargetPriority@ATTACKANYTHING:
 		ValidTargets: GroundActor, WaterActor, Underwater
+	Selectable:
+		DecorationBounds: 1280, 1280
+
+# =============================================================================
+# IMPERIAL ITALY REGIA MARINA FLEET (LITTORIO BATTLESHIP & MAIALE MINI-SUB)
+# =============================================================================
+
+LITTORIO:
+	Inherits: ^Ship
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Submarine
+		BuildPaletteOrder: 64
+		Prerequisites: ~spen, stek, ~ships.italy, ~techlevel.high
+		Description: Imperial Italian Regia Marina dreadnought flagship.\nTriple-barrel 15-inch main naval rifles unleash long-range coastal\nartillery volleys, defended by deck anti-air launchers.\n  Strong vs Buildings, Coastal Bases, Ships\n  Weak vs Submarines, Torpedoes
+	Valued:
+		Cost: 2450
+	Tooltip:
+		Name: Littorio Battleship
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 88000
+	Armor:
+		Type: Heavy
+	Mobile:
+		TurnSpeed: 12
+		Speed: 50
+	RevealsShroud:
+		MinRange: 6c0
+		Range: 8c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 6c0
+	Turreted:
+		Offset: 512,0,128
+		TurnSpeed: 16
+	Armament@PRIMARY:
+		Weapon: LittorioNavalBattery
+		LocalOffset: 520,-100,90, 520,0,90, 520,100,90
+		Recoil: 140
+		RecoilRecovery: 30
+		MuzzleSequence: muzzle
+	Armament@SECONDARY:
+		Name: secondary
+		Weapon: LittorioDeckAA
+		LocalOffset: -256,0,180
+	AttackTurreted:
+		TargetFrozenActors: True
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	Selectable:
+		DecorationBounds: 1877, 1877
+
+MAIALE:
+	Inherits: ^Submarine
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Submarine
+		BuildPaletteOrder: 24
+		Prerequisites: ~spen, ~ships.italy, ~techlevel.low
+		Description: Fast, cheap Imperial Italian cloaked midget attack submarine.\nSlips silently beneath enemy fleets to fire twin close-range torpedoes.\nDetects enemy submarines.\n  Strong vs Battleships, Ships, Submarines\n  Weak vs Destroyers, Depth Charges
+	Valued:
+		Cost: 750
+	Tooltip:
+		Name: Maiale Stealth Mini-Sub
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 22000
+	Armor:
+		Type: Light
+	Mobile:
+		TurnSpeed: 28
+		Speed: 96
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 8c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	DetectCloaked:
+		DetectionTypes: Underwater
+		Range: 6c0
+	RenderDetectionCircle:
+	Armament:
+		Weapon: MaialeStealthTorp
+		LocalOffset: 0,-128,0, 0,128,0
+		FireDelay: 2
+	AttackFrontal:
+		FacingTolerance: 0
+	AutoTargetPriority@DEFAULT:
+		ValidTargets: WaterActor, Underwater
+		InvalidTargets: NoAutoTarget, Structure
+	AutoTargetPriority@ATTACKANYTHING:
+		ValidTargets: WaterActor, Underwater
+	Explodes:
+		Weapon: UnitExplodeSubmarine
+		EmptyWeapon: UnitExplodeSubmarine
 	Selectable:
 		DecorationBounds: 1280, 1280

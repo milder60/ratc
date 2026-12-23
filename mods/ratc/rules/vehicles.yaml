@@ -25,6 +25,27 @@
 		RequiresSelection: false
 		ValidRelationships: Ally, Neutral, Enemy
 		RequiresCondition: is-australia
+	GrantConditionOnFaction@ITALY:
+		Factions: italy
+		Condition: is-italy
+		ResetOnOwnerChange: true
+	WithDecoration@ITALYFLAG:
+		Image: itflag_unit
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 1, 1
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-italy
+	ExternalCondition@IMPERIALAURA:
+		Condition: imperial-aura
+	FirepowerMultiplier@IMPERIALAURA:
+		Modifier: 120
+		RequiresCondition: imperial-aura
+	DamageMultiplier@IMPERIALAURA:
+		Modifier: 85
+		RequiresCondition: imperial-aura
 	ExternalCondition@FROZEN:
 		Condition: frozen
 	CryoFrozen:
@@ -69,23 +90,23 @@ JEEP:
 	Buildable:
 		Prerequisites: ~vehicles.allies, ~techlevel.low, ~!structures.canada, ~!structures.australia
 	Cargo:
-		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler, HeroAnnabella
 
 APC:
 	Cargo:
-		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler, HeroAnnabella
 
 STNK:
 	Cargo:
-		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler, HeroAnnabella
 
 HARV:
 	Buildable:
-		Prerequisites: proc, ~techlevel.infonly, ~!structures.canada
+		Prerequisites: proc, ~techlevel.infonly, ~!structures.canada, ~!structures.italy
 
 FTRK:
 	Buildable:
-		Prerequisites: ~vehicles.soviet, ~techlevel.low, ~!structures.japan
+		Prerequisites: ~vehicles.soviet, ~techlevel.low, ~!structures.japan, ~!structures.italy
 
 1TNK:
 	Buildable:
@@ -93,11 +114,15 @@ FTRK:
 
 3TNK:
 	Buildable:
-		Prerequisites: fix, ~vehicles.soviet, ~techlevel.medium, ~!structures.japan
+		Prerequisites: fix, ~vehicles.soviet, ~techlevel.medium, ~!structures.japan, ~!structures.italy
 
 4TNK:
 	Buildable:
-		Prerequisites: fix, stek, ~vehicles.soviet, ~techlevel.high, ~!structures.japan
+		Prerequisites: fix, stek, ~vehicles.soviet, ~techlevel.high, ~!structures.japan, ~!structures.italy
+
+V2RL:
+	Buildable:
+		Prerequisites: dome, ~vehicles.soviet, ~techlevel.medium, ~!structures.italy
 
 ^BaseHeavyTank:
 	Inherits: 3TNK
@@ -115,7 +140,7 @@ jflametank:
 	Buildable:
 		Queue: Vehicle
 		BuildPaletteOrder: 40
-		Prerequisites: ~vehicles.soviet
+		Prerequisites: ~vehicles.soviet, ~!structures.italy
 		Description: Born from a banned Canadian geothermal plasma experiment\nthat Ottawa tried to bury. Dr. Archer perfected it in Japan\nas a twin-nozzle thermal siege tank.\n  Strong vs Infantry, Buildings\n  Weak vs Heavy Tanks, Aircraft
 	Armament:
 		Weapon: flameshower
@@ -133,7 +158,7 @@ scouttank:
 	Buildable:
 		Queue: Vehicle
 		BuildPaletteOrder: 120
-		Prerequisites: ~techlevel.low, ~vehicles.soviet
+		Prerequisites: ~techlevel.low, ~vehicles.soviet, ~!structures.italy
 		Description: Fast tank, good for scouting.\n  Strong vs Light armor\n  Weak vs Infantry, Tanks, Aircraft\n  Created by the famous Dr. Archer Evans
 	Valued:
 		Cost: 750
@@ -951,7 +976,7 @@ ROADTRAIN:
 	RevealsShroud@GAPGEN:
 		Range: 5c0
 	Cargo:
-		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler, HeroAnnabella
 		MaxWeight: 6
 		LoadingCondition: notmobile
 	Armament@ROOF:
@@ -1055,6 +1080,370 @@ MEGAMECH:
 	Selectable:
 		Bounds: 2400, 2400
 		DecorationBounds: 2400, 2400
+	ProducibleWithLevel:
+		Prerequisites: vehicles.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: vehicles.upgraded
+
+# =============================================================================
+# IMPERIAL ITALY ARMORED CORPS (v1.1-b022)
+# =============================================================================
+
+CAROVANA:
+	Inherits: HARV
+	-WithHarvestAnimation:
+	-WithDockingAnimation:
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 15
+		Prerequisites: proc, ~structures.italy, ~techlevel.infonly
+		Description: Armored Imperial Italian desert ore convoy with spiked bull-ram.\nAutomatically pops defensive smoke when damaged (-35% incoming damage).\n  Unarmed Heavy Harvester
+	Valued:
+		Cost: 1450
+	Tooltip:
+		Name: Imperial Ore Convoy
+		GenericName: Harvester
+	Health:
+		HP: 72000
+	Mobile:
+		Speed: 64
+		Locomotor: heavywheeled
+	SmokeScreenDefense:
+		Condition: smoke-defense
+		Duration: 100
+		Cooldown: 300
+	DamageMultiplier@SMOKE:
+		Modifier: 65
+		RequiresCondition: smoke-defense
+	WithColoredOverlay@SMOKE:
+		Color: AAAAAA44
+		RequiresCondition: smoke-defense
+	Voiced:
+		VoiceSet: ItalyVoice
+
+CENTAURO:
+	Inherits: ^Vehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 45
+		Prerequisites: ~vehicles.italy, ~techlevel.low
+		Description: Fast 8x8 wheeled Imperial Italian recon tank-destroyer.\nDetects cloaked units & mines while skirmishing with a 105mm gun.\n  Strong vs Light Armor, Scouts, Stealth\n  Weak vs Heavy Tanks, Aircraft
+	Valued:
+		Cost: 850
+	Tooltip:
+		Name: Centauro 8x8
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 32000
+	Armor:
+		Type: Light
+	Mobile:
+		Speed: 106
+		TurnSpeed: 28
+		Locomotor: wheeled
+	RevealsShroud:
+		MinRange: 7c0
+		Range: 9c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 7c0
+	DetectCloaked:
+		DetectionTypes: Cloak, ArcherStealth
+		Range: 7c512
+	RenderDetectionCircle:
+	Turreted:
+		TurnSpeed: 28
+	Armament:
+		Weapon: Centauro105mm
+		Recoil: 110
+		RecoilRecovery: 28
+		LocalOffset: 512,0,220
+		MuzzleSequence: muzzle
+	AttackTurreted:
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	Voiced:
+		VoiceSet: ItalyVoice
+	ProducibleWithLevel:
+		Prerequisites: vehicles.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: vehicles.upgraded
+
+LEGIONTANK:
+	Inherits: ^TrackedVehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 70
+		Prerequisites: ~vehicles.italy, ~techlevel.low
+		Description: Imperial Italy's core front-line main battle tank.\nBalanced armor, brisk speed, and a reliable 105mm cannon.\n  Strong vs Vehicles, Light Armor\n  Weak vs Aircraft, Heavy Siege Walkers
+	Valued:
+		Cost: 950
+	Tooltip:
+		Name: Legion Tank
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 46000
+	Armor:
+		Type: Heavy
+	Mobile:
+		Speed: 74
+		TurnSpeed: 20
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 6c512
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	Turreted:
+		TurnSpeed: 22
+	Armament:
+		Weapon: Legion105mm
+		Recoil: 128
+		RecoilRecovery: 32
+		LocalOffset: 560,0,220
+		MuzzleSequence: muzzle
+	AttackTurreted:
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	Voiced:
+		VoiceSet: ItalyVoice
+	ProducibleWithLevel:
+		Prerequisites: vehicles.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: vehicles.upgraded
+
+FORTTANK:
+	Inherits: ^TrackedVehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 95
+		Prerequisites: fix, ~vehicles.italy, ~techlevel.medium
+		Description: Versatile Imperial Italian siege tank.\nMobile mode matches a fast Medium Tank; press Deploy (D) to entrench\nbehind defensive sandbags & barbed wire with FULL MAMMOTH TANK\narmor, twin 120mm cannons, and anti-air missiles!\n  Strong vs Armor, Buildings, Aircraft (when deployed)\n  Weak vs Artillery (while entrenched)
+	Valued:
+		Cost: 1200
+	Tooltip:
+		Name: Fortified Tank
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 42000
+	Armor:
+		Type: Heavy
+	Mobile:
+		Speed: 74
+		TurnSpeed: 20
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 6c512
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	Turreted:
+		TurnSpeed: 20
+	Armament:
+		Weapon: 90mm
+		Recoil: 128
+		RecoilRecovery: 32
+		LocalOffset: 540,0,220
+		MuzzleSequence: muzzle
+	AttackTurreted:
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	Transforms:
+		IntoActor: forttank.deployed
+		Offset: 0,0
+		Facing: 0
+		PauseOnCondition: frozen || disoriented || being-captured
+		TransformSounds: placbldg.aud
+		NoTransformNotification: BuildingCannotPlaceAudio
+		NoTransformTextNotification: Cannot entrench here.
+	Voiced:
+		VoiceSet: ItalyVoice
+	ProducibleWithLevel:
+		Prerequisites: vehicles.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: vehicles.upgraded
+
+FORTTANK.DEPLOYED:
+	Inherits: ^TrackedVehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Valued:
+		Cost: 1200
+	Tooltip:
+		Name: Fortified Tank (Entrenched)
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 90000
+	Armor:
+		Type: Heavy
+	GrantCondition@ENTRENCHED:
+		Condition: entrenched
+	Mobile:
+		Speed: 0
+		TurnSpeed: 0
+		Locomotor: heavytracked
+		PauseOnCondition: entrenched || frozen || being-captured
+	RevealsShroud:
+		MinRange: 6c0
+		Range: 8c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 12
+	Armament@PRIMARY:
+		Weapon: 120mm
+		LocalOffset: 900,180,340, 900,-180,340
+		Recoil: 171
+		RecoilRecovery: 30
+		MuzzleSequence: muzzle
+	Armament@SECONDARY:
+		Name: secondary
+		Weapon: MammothTusk
+		LocalOffset: -85,384,340, -85,-384,340
+		LocalYaw: -100,100
+		Recoil: 43
+		MuzzleSequence: muzzle
+	AttackTurreted:
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	Transforms:
+		IntoActor: forttank
+		Offset: 0,0
+		Facing: 0
+		PauseOnCondition: frozen || being-captured
+		TransformSounds: placbldg.aud
+		NoTransformNotification: BuildingCannotPlaceAudio
+	RenderSprites:
+		Image: forttank_deployed
+	Selectable:
+		Bounds: 1600, 1600
+		DecorationBounds: 1600, 1600
+	Voiced:
+		VoiceSet: ItalyVoice
+
+VESUVIUS:
+	Inherits: ^TrackedVehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 130
+		Prerequisites: dome, ~vehicles.italy, ~techlevel.medium
+		Description: Imperial Italian long-range self-propelled volcanic howitzer.\nLobs scorching incendiary shrapnel shells over walls and Ice Walls!\n  Strong vs Base Defenses, Buildings, Infantry Clusters\n  Weak vs Fast Tanks, Aircraft
+	Valued:
+		Cost: 1300
+	Tooltip:
+		Name: Vesuvius SPG
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 34000
+	Armor:
+		Type: Light
+	Mobile:
+		Speed: 54
+		TurnSpeed: 16
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 7c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	Armament:
+		Weapon: VesuviusHowitzer
+		LocalOffset: 768,0,512
+		Recoil: 120
+		RecoilRecovery: 20
+	AttackFrontal:
+		FacingTolerance: 24
+	Voiced:
+		VoiceSet: ItalyVoice
+	ProducibleWithLevel:
+		Prerequisites: vehicles.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: vehicles.upgraded
+
+SPIDERWALKER:
+	Inherits: ^TrackedVehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Buildable:
+		Queue: Vehicle
+		BuildPaletteOrder: 345
+		Prerequisites: fix, stek, ~vehicles.italy, ~techlevel.high
+		BuildLimit: 3
+		Description: Imperial Italy's colossal six-legged Giant Spider Walker!\nThunders forward with mechanical SHUMP-SHUMP strides, wielding\nDUAL Mammoth Tank heavy 120mm cannon turrets and AA missile pods.\nCrushes heavy walls. Maximum 3 can be built.\n  Strong vs Heavy Armor, Buildings, Infantry, Aircraft\n  Weak vs Concentrated Artillery, Air Swarms
+	Valued:
+		Cost: 3400
+	Tooltip:
+		Name: Giant Spider Walker
+		GenericName: Heavy Walker
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 140000
+	Armor:
+		Type: Heavy
+	Mobile:
+		Speed: 48
+		TurnSpeed: 12
+		Locomotor: heavytracked
+	SpiderWalkSound:
+		Sound: spiderwalk.wav
+		Interval: 22
+	RevealsShroud:
+		MinRange: 6c0
+		Range: 8c512
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 12
+	Armament@LEFT:
+		Weapon: 120mm
+		LocalOffset: 900,-320,420, 900,-180,420
+		Recoil: 171
+		RecoilRecovery: 30
+		MuzzleSequence: muzzle
+	Armament@RIGHT:
+		Name: rightcannon
+		Weapon: 120mm
+		LocalOffset: 900,180,420, 900,320,420
+		Recoil: 171
+		RecoilRecovery: 30
+		MuzzleSequence: muzzle
+	Armament@MISSILES:
+		Name: secondary
+		Weapon: MammothTusk
+		LocalOffset: -120,0,512, -120,0,512
+		LocalYaw: -100,100
+		Recoil: 43
+		MuzzleSequence: muzzle
+	AttackTurreted:
+		Armaments: primary, rightcannon, secondary
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	Selectable:
+		Bounds: 2200, 2200
+		DecorationBounds: 2200, 2200
+	Voiced:
+		VoiceSet: ItalyVoice
 	ProducibleWithLevel:
 		Prerequisites: vehicles.upgraded
 	WithProductionIconOverlay:

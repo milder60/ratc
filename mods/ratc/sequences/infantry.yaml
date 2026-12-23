@@ -385,3 +385,36 @@ emu:
 		Facings: 32
 	icon:
 		Filename: emu_icon.shp
+
+annabella:
+	Inherits: e1
+	icon:
+		Filename: annabella_icon.shp
+
+bersaglieri:
+	Inherits: e1
+	icon:
+		Filename: bersaglieri_icon.shp
+
+alpini:
+	Inherits: e3
+	icon:
+		Filename: alpini_icon.shp
+
+alpinesniper:
+	Inherits: e1
+	icon:
+		Filename: alpinesniper_icon.shp
+
+saboteur:
+	Inherits: spy
+	parachute:
+		Filename: spy.shp
+		Start: 0
+	icon:
+		Filename: saboteur_icon.shp
+
+italypara:
+	Inherits: e1
+	icon:
+		Filename: italypara_icon.shp

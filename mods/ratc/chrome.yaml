@@ -51,12 +51,19 @@ storyslides-b:
 		story_sub: 0, 440, 110, 50
 		slide7: 960, 440, 960, 440
 
+storyslides-c:
+	Image: uibits/story_slides_c.png
+	Image2x: uibits/story_slides_c-2x.png
+	Regions:
+		slide8: 0, 0, 960, 440
+
 flags:
 	Inherits: ^Glyphs
 	Regions:
 		japan: 226, 129, 30, 15
 		canada: 226, 113, 30, 15
 		australia: 194, 129, 30, 15
+		italy: 194, 145, 30, 15
 		axis: 226, 193, 30, 15
 		RandomAxis: 226, 209, 30, 15
 
@@ -160,4 +167,49 @@ command-button-australia-disabled:
 	Inherits: command-button-allies-disabled
 command-button-australia-highlighted-disabled:
 	Inherits: command-button-allies-highlighted-disabled
+
+sidebar-italy:
+	Inherits: ^Sidebar
+	Regions:
+		radar: 738, 290, 222, 222
+		background-top: 0, 185, 238, 262
+		background-moneybin: 0, 54, 238, 28
+		background-iconbg: 12, 275, 190, 47
+		background-iconrow: 0, 116, 238, 47
+		background-bottom: 0, 166, 238, 8
+		background-supportoverlay: 77, 324, 64, 48
+
+sidebar-button-italy:
+	Inherits: sidebar-button-soviet
+sidebar-button-italy-hover:
+	Inherits: sidebar-button-soviet-hover
+sidebar-button-italy-pressed:
+	Inherits: sidebar-button-soviet-pressed
+sidebar-button-italy-highlighted:
+	Inherits: sidebar-button-soviet-highlighted
+sidebar-button-italy-highlighted-hover:
+	Inherits: sidebar-button-soviet-highlighted-hover
+sidebar-button-italy-highlighted-pressed:
+	Inherits: sidebar-button-soviet-highlighted-pressed
+sidebar-button-italy-disabled:
+	Inherits: sidebar-button-soviet-disabled
+sidebar-button-italy-highlighted-disabled:
+	Inherits: sidebar-button-soviet-highlighted-disabled
+
+command-button-italy:
+	Inherits: command-button-soviet
+command-button-italy-hover:
+	Inherits: command-button-soviet-hover
+command-button-italy-pressed:
+	Inherits: command-button-soviet-pressed
+command-button-italy-highlighted:
+	Inherits: command-button-soviet-highlighted
+command-button-italy-highlighted-hover:
+	Inherits: command-button-soviet-highlighted-hover
+command-button-italy-highlighted-pressed:
+	Inherits: command-button-soviet-highlighted-pressed
+command-button-italy-disabled:
+	Inherits: command-button-soviet-disabled
+command-button-italy-highlighted-disabled:
+	Inherits: command-button-soviet-highlighted-disabled
 

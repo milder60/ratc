@@ -44,6 +44,27 @@
 		RequiresSelection: false
 		ValidRelationships: Ally, Neutral, Enemy
 		RequiresCondition: is-australia
+	GrantConditionOnFaction@ITALY:
+		Factions: italy
+		Condition: is-italy
+		ResetOnOwnerChange: true
+	WithDecoration@ITALYFLAG:
+		Image: itflag_unit
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 1, 1
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-italy
+	ExternalCondition@IMPERIALAURA:
+		Condition: imperial-aura
+	FirepowerMultiplier@IMPERIALAURA:
+		Modifier: 120
+		RequiresCondition: imperial-aura
+	DamageMultiplier@IMPERIALAURA:
+		Modifier: 85
+		RequiresCondition: imperial-aura
 
 E7:
 	Buildable:
@@ -63,11 +84,11 @@ SPY.England:
 
 THF:
 	Buildable:
-		Prerequisites: ~barr, dome, ~techlevel.medium, ~!structures.japan
+		Prerequisites: ~barr, dome, ~techlevel.medium, ~!structures.japan, ~!structures.italy
 
 E4:
 	Buildable:
-		Prerequisites: ~barr, ftur, ~techlevel.low, ~!structures.japan
+		Prerequisites: ~barr, ftur, ~techlevel.low, ~!structures.japan, ~!structures.italy
 
 DOG:
 	Buildable:
@@ -415,6 +436,7 @@ POLARBEAR:
 	WithProductionIconOverlay:
 		Types: Veterancy
 		Prerequisites: barracks.upgraded
+
 
 MOUNTIE:
 	Inherits: ^Soldier
@@ -834,4 +856,303 @@ EMU:
 	WithProductionIconOverlay:
 		Types: Veterancy
 		Prerequisites: barracks.upgraded
+
+# =============================================================================
+# IMPERIAL ITALY HERO (EMPEROR ANNABELLA) & DESERT / ALPINE / SPECIAL INFANTRY
+# =============================================================================
+
+ANNABELLA:
+	Inherits: ^Soldier
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 125
+		Prerequisites: ~barr, ~infantry.italy, dome, ~techlevel.medium
+		BuildLimit: 1
+		Description: Supreme Empress of Imperial Italy & Dr. Archer's fierce Axis ally.\nWields twin golden plasma carbines, demolishes buildings with C4,\nand inspires all nearby allied troops & armor (+20% firepower, -15% damage taken).\nMaximum 1 can be trained.\n  Strong vs Infantry, Heroes, Light Armor, Buildings\n  Special Ability: Imperial Command Aura + C4 Demolition
+	Valued:
+		Cost: 1500
+	Tooltip:
+		Name: Emperor Annabella
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 24000
+	Mobile:
+		Speed: 82
+		Voice: Move
+	Guard:
+		Voice: Move
+	RevealsShroud:
+		Range: 8c512
+	DetectCloaked:
+		DetectionTypes: Cloak, ArcherStealth
+		Range: 7c0
+	Demolition:
+		DetonationDelay: 45
+		Voice: Demolish
+	Passenger:
+		CargoType: HeroAnnabella
+		CustomPipType: red
+		Voice: Move
+	ImperialAura:
+		Range: 6c0
+		Condition: imperial-aura
+		Duration: 30
+		Interval: 15
+	Armament@PRIMARY:
+		Weapon: AnnabellaPlasmaCarbine
+		LocalOffset: 0,0,0, 0,0,0
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: AnnabellaPlasmaCarbine
+		MuzzleSequence: garrison-muzzle
+	AttackFrontal:
+		Voice: Attack
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+		StandSequences: stand, stand2
+		RequiresCondition: !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: parachute
+		RequiresCondition: parachute
+		Palette: player-noshadow
+		IsPlayerPalette: true
+	Voiced:
+		VoiceSet: AnnabellaVoice
+	ProducibleWithLevel:
+		Prerequisites: barracks.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: barracks.upgraded
+
+BERSAGLIERI:
+	Inherits: ^Soldier
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 44
+		Prerequisites: ~barr, ~infantry.italy, ~techlevel.low
+		Description: Fast feathered-helmet Imperial Italian Desert shock infantry.\nRapid-fire SMG shreds troops and anti-tank grenades punish armor.\nImmune to blinding dust & chemical disorientation!\n  Strong vs Infantry, Light Vehicles\n  Weak vs Heavy Tanks, Aircraft
+	Valued:
+		Cost: 280
+	Tooltip:
+		Name: Desert Bersaglieri
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 7800
+	Mobile:
+		Speed: 86
+	-ExternalCondition@DISORIENTED:
+	-Disoriented:
+	-WithColoredOverlay@DISORIENTED:
+	-WithDecoration@DISORIENTED:
+	Armament@PRIMARY:
+		Weapon: BersaglieriSMG
+	Armament@GRENADE:
+		Name: secondary
+		Weapon: BersaglieriATGrenade
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: BersaglieriSMG
+	AttackFrontal:
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+		StandSequences: stand, stand2
+		RequiresCondition: !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: parachute
+		RequiresCondition: parachute
+		Palette: player-noshadow
+		IsPlayerPalette: true
+	Voiced:
+		VoiceSet: ItalyVoice
+	ProducibleWithLevel:
+		Prerequisites: barracks.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: barracks.upgraded
+
+ALPINI:
+	Inherits: ^Soldier
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 52
+		Prerequisites: ~barr, ~infantry.italy, ~techlevel.low
+		Description: Elite snow-camo Imperial Italian Alpine mountain heavy infantry.\nPortable dual AT/AA missile launcher downs tanks and aircraft.\nImmune to Canadian Cryo Freezing!\n  Strong vs Tanks, Aircraft, Ice Tanks\n  Weak vs Snipers, Anti-Infantry
+	Valued:
+		Cost: 420
+	Tooltip:
+		Name: Alpini Mountaineer
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 8800
+	Mobile:
+		Speed: 64
+	-ExternalCondition@FROZEN:
+	-CryoFrozen:
+	-WithColoredOverlay@FROZEN:
+	Armament@PRIMARY:
+		Weapon: AlpiniLauncher
+		LocalOffset: 0,0,555
+		FireDelay: 5
+	Armament@SECONDARY:
+		Name: secondary
+		Weapon: AlpiniLauncherAA
+		LocalOffset: 0,0,555
+		FireDelay: 5
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: AlpiniLauncher
+	AttackFrontal:
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+		StandSequences: stand, stand2
+		RequiresCondition: !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: parachute
+		RequiresCondition: parachute
+		Palette: player-noshadow
+		IsPlayerPalette: true
+	Voiced:
+		VoiceSet: ItalyVoice
+	ProducibleWithLevel:
+		Prerequisites: barracks.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: barracks.upgraded
+
+ALPINESNIPER:
+	Inherits: ^Soldier
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 108
+		Prerequisites: ~barr, dome, ~infantry.italy, ~techlevel.medium
+		Description: Elite Imperial Italian Alpine mountain sharpshooter.\nExtreme-range bolt-action rifle eliminates enemy infantry and heroes\nfrom well beyond standard sight range.\n  Strong vs Infantry, Heroes\n  Weak vs Vehicles, Aircraft
+	Valued:
+		Cost: 650
+	Tooltip:
+		Name: Alpine Sniper
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 7200
+	Mobile:
+		Speed: 66
+	RevealsShroud:
+		Range: 9c512
+	-ExternalCondition@FROZEN:
+	-CryoFrozen:
+	-WithColoredOverlay@FROZEN:
+	Armament@PRIMARY:
+		Weapon: AlpineSniperRifle
+		LocalOffset: 256,0,256
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: AlpineSniperRifle
+	AttackFrontal:
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+		StandSequences: stand, stand2
+		RequiresCondition: !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: parachute
+		RequiresCondition: parachute
+		Palette: player-noshadow
+		IsPlayerPalette: true
+	Voiced:
+		VoiceSet: ItalyVoice
+	ProducibleWithLevel:
+		Prerequisites: barracks.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: barracks.upgraded
+
+SABOTEUR:
+	Inherits: ^Infantry
+	Inherits@selection: ^SelectableSupportUnit
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 112
+		Prerequisites: ~barr, dome, ~infantry.italy, ~techlevel.medium
+		Description: Cloaked Imperial Italian covert structural saboteur.\nInfiltrates enemy buildings to permanently CRACK & DISABLE them\n(0 power, halted production/turrets, cannot be sold, repaired, or built over).\nEnemy must destroy their own cracked structure with tanks/force-fire!\n  Unarmed Stealth Specialist
+	Valued:
+		Cost: 800
+	Tooltip:
+		Name: Cloaked Saboteur
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 6500
+	Mobile:
+		Speed: 76
+		Voice: Move
+	Guard:
+		Voice: Move
+	RevealsShroud:
+		Range: 6c512
+	Cloak:
+		InitialDelay: 25
+		CloakDelay: 75
+		CloakSound: appear1.aud
+		UncloakSound: appear1.aud
+		DetectionTypes: Cloak
+		IsPlayerPalette: true
+		UncloakOn: Damage, Load, Unload
+	SabotageInfiltrator:
+		PlantSound: sabotage_crack.wav
+		Voice: Action
+	WithInfantryBody:
+		StandSequences: stand
+		RequiresCondition: !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: parachute
+		RequiresCondition: parachute
+		Palette: player-noshadow
+		IsPlayerPalette: true
+	Voiced:
+		VoiceSet: ItalyVoice
+
+ITALYPARA:
+	Inherits: ^Soldier
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Valued:
+		Cost: 350
+	Tooltip:
+		Name: Imperial Paratrooper
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 10500
+	Mobile:
+		Speed: 76
+	Armament@PRIMARY:
+		Weapon: BersaglieriSMG
+	Armament@GRENADE:
+		Name: secondary
+		Weapon: BersaglieriATGrenade
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: BersaglieriSMG
+	AttackFrontal:
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+		StandSequences: stand, stand2
+		RequiresCondition: !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: parachute
+		RequiresCondition: parachute
+		Palette: player-noshadow
+		IsPlayerPalette: true
+	Voiced:
+		VoiceSet: ItalyVoice
 

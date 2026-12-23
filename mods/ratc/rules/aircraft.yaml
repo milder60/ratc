@@ -26,14 +26,39 @@
 		RequiresSelection: false
 		ValidRelationships: Ally, Neutral, Enemy
 		RequiresCondition: is-australia
+	GrantConditionOnFaction@ITALY:
+		Factions: italy
+		Condition: is-italy
+		ResetOnOwnerChange: true
+	WithDecoration@ITALYFLAG:
+		Image: itflag_unit
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 1, 1
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-italy
+	ExternalCondition@IMPERIALAURA:
+		Condition: imperial-aura
+	FirepowerMultiplier@IMPERIALAURA:
+		Modifier: 120
+		RequiresCondition: imperial-aura
+	DamageMultiplier@IMPERIALAURA:
+		Modifier: 85
+		RequiresCondition: imperial-aura
 
 HELI:
 	Buildable:
 		Prerequisites: ~hpad, atek, ~techlevel.high, ~!structures.canada
 
+HIND:
+	Buildable:
+		Prerequisites: ~hpad, ~techlevel.medium, ~!structures.italy
+
 YAK:
 	Buildable:
-		Prerequisites: ~afld, ~techlevel.medium, ~!structures.japan
+		Prerequisites: ~afld, ~techlevel.medium, ~!structures.japan, ~!structures.italy
 
 ^BaseYak:
 	Inherits: YAK
@@ -45,7 +70,7 @@ japyak:
 		Queue: Aircraft
 		BuildAtProductionType: Plane
 		BuildPaletteOrder: 31
-		Prerequisites: ~afld, ~techlevel.medium
+		Prerequisites: ~afld, ~techlevel.medium, ~!structures.italy
 		Description: Powerful Japanese attack plane armed with missiles and bullets, created by the famous Dr. Archer Evans
 	Valued:
 		Cost: 1500
@@ -672,7 +697,7 @@ BLIZZARD.Husk:
 
 TRAN:
 	Cargo:
-		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler, HeroAnnabella
 
 STEALTHBOMB:
 	Inherits: ^Helicopter
@@ -797,3 +822,174 @@ PROPPLANE:
 		Ammo: 8
 	Armament:
 		Weapon: PropagandaLeaflets
+
+# =============================================================================
+# IMPERIAL ITALY AIRCRAFT (STEALTH COPTER & FOLGORE STRIKE FIGHTER)
+# =============================================================================
+
+STEALTHCOPTER:
+	Inherits: ^Helicopter
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Aircraft
+		BuildAtProductionType: Plane
+		BuildPaletteOrder: 34
+		Prerequisites: ~afld, stek, ~aircraft.italy, ~techlevel.high
+		Description: Cloaked Imperial Italian stealth gunship designed by Dr. Archer.\nRemains invisible to enemy radar & eyes while cruising, briefly decloaking\nto fire twin armor-piercing rockets before re-cloaking!\n  Strong vs Tanks, Harvesters, Backline Bases\n  Weak vs Stealth Detectors, Anti-Air
+	Valued:
+		Cost: 1750
+	Tooltip:
+		Name: Stealth Copter
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 13500
+	Armor:
+		Type: Light
+	RevealsShroud:
+		MinRange: 9c0
+		Range: 11c0
+		Type: GroundPosition
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 9c0
+		Type: GroundPosition
+	Aircraft:
+		CruiseAltitude: 2304
+		TurnSpeed: 22
+		Speed: 168
+		IdleBehavior: ReturnToBase
+	Cloak:
+		InitialDelay: 25
+		CloakDelay: 65
+		CloakSound: appear1.aud
+		UncloakSound: appear1.aud
+		DetectionTypes: Cloak
+		IsPlayerPalette: true
+		UncloakOn: Attack, Damage
+	Armament@PRIMARY:
+		Weapon: StealthCopterRockets
+		LocalOffset: 0,-280,-64, 0,280,-64
+		PauseOnCondition: !ammo
+	AttackAircraft:
+		FacingTolerance: 80
+		PersistentTargeting: false
+		AttackType: Hover
+		OpportunityFire: False
+	AutoTarget:
+		InitialStance: HoldFire
+		InitialStanceAI: HoldFire
+	AmmoPool:
+		Ammo: 8
+		ReloadDelay: 12
+		AmmoCondition: ammo
+	Rearmable:
+		RearmActors: afld, afld.ukraine, hpad
+	-SpawnActorOnDeath:
+	-EjectOnDeath:
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		Margin: 4, 3
+		RequiresSelection: true
+	LeavesTrails:
+		Offsets: -427,0,0
+		Image: smokey
+		MovingInterval: 3
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+		RequiresCondition: enable-smoke
+	GrantConditionOnDamageState@SmokeTrail:
+		Condition: enable-smoke
+	Selectable:
+		Bounds: 1450, 1450
+		DecorationBounds: 1450, 1450
+	ProducibleWithLevel:
+		Prerequisites: aircraft.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: aircraft.upgraded
+
+FOLGORE:
+	Inherits: ^Plane
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Buildable:
+		Queue: Aircraft
+		BuildAtProductionType: Plane
+		BuildPaletteOrder: 32
+		Prerequisites: ~afld, ~aircraft.italy, ~techlevel.medium
+		Description: Agile Imperial Italian supersonic air-superiority strike fighter.\nShreds enemy fighters, choppers, and light ground forces with\ntwin AA missiles and rapid wing autocannons.\n  Strong vs Aircraft, Infantry, Light Armor\n  Weak vs Heavy Anti-Air Defenses
+	Valued:
+		Cost: 1450
+	Tooltip:
+		Name: Folgore Strike Fighter
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 9500
+	RevealsShroud:
+		MinRange: 10c0
+		Range: 12c0
+		Type: GroundPosition
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 10c0
+		Type: GroundPosition
+	Armament@PRIMARY:
+		Weapon: FolgoreAAMissile
+		LocalOffset: 0,-400,-32, 0,400,-32
+		PauseOnCondition: !ammo
+	Armament@SECONDARY:
+		Name: secondary
+		Weapon: FolgoreAutocannon
+		LocalOffset: 380,0,-32
+		MuzzleSequence: muzzle
+		PauseOnCondition: !ammo
+	AttackAircraft:
+		FacingTolerance: 80
+		PersistentTargeting: false
+		OpportunityFire: False
+	Aircraft:
+		CruiseAltitude: 2560
+		TurnSpeed: 24
+		Speed: 235
+		RepulsionSpeed: 40
+		MaximumPitch: 56
+	AutoTarget:
+		InitialStance: AttackAnything
+		InitialStanceAI: AttackAnything
+	AmmoPool:
+		Ammo: 16
+		ReloadDelay: 10
+		AmmoCondition: ammo
+	WithMuzzleOverlay:
+	Contrail@1:
+		Offset: -360,-620,0
+		StartColorAlpha: 128
+	Contrail@2:
+		Offset: -360,620,0
+		StartColorAlpha: 128
+	-SpawnActorOnDeath:
+	LeavesTrails:
+		Offsets: -640,0,0
+		MovingInterval: 2
+		Image: smokey
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+		RequiresCondition: enable-smoke
+	Rearmable:
+		RearmActors: afld, afld.ukraine
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		Margin: 4, 3
+		RequiresSelection: true
+		PipCount: 6
+	GrantConditionOnDamageState@SmokeTrail:
+		Condition: enable-smoke
+	Selectable:
+		Bounds: 1365, 1194, 0, 42
+		DecorationBounds: 1365, 1194, 0, 42
+	ProducibleWithLevel:
+		Prerequisites: aircraft.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: aircraft.upgraded

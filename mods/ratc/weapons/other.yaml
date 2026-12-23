@@ -1158,6 +1158,7 @@ ChemBlindCannon:
 		Explosions: chem_cloud
 		ValidTargets: Ground, GroundActor, WaterActor, Trees
 
+
 DrillerBreakdown:
 	Warhead@1Eff: CreateEffect
 		Explosions: med_explosion
@@ -1623,5 +1624,494 @@ MegaMechChem:
 	Warhead@3Eff: CreateEffect
 		Explosions: chem_cloud
 		ValidTargets: Ground, GroundActor, WaterActor, Trees
+
+# =============================================================================
+# IMPERIAL ITALY WEAPONS (v1.1-b022)
+# =============================================================================
+
+AnnabellaPlasmaCarbine:
+	ReloadDelay: 22
+	Range: 6c512
+	Burst: 2
+	BurstDelays: 5
+	Report: gun27.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: Bullet
+		Speed: 800
+		Blockable: false
+		Image: 120mm
+	Warhead@1Dam: SpreadDamage
+		Spread: 192
+		Damage: 5200
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 150
+			Wood: 85
+			Light: 115
+			Heavy: 90
+			Concrete: 75
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: piffpiff
+		ValidTargets: Ground, Water, GroundActor, WaterActor
+
+BersaglieriSMG:
+	ReloadDelay: 18
+	Range: 4c768
+	Burst: 3
+	BurstDelays: 4
+	Report: gun11.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: Bullet
+		Speed: 1c682
+	Warhead@1Dam: SpreadDamage
+		Spread: 128
+		Damage: 1450
+		Versus:
+			None: 130
+			Wood: 40
+			Light: 65
+			Heavy: 35
+			Concrete: 20
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: piffpiff
+		ValidTargets: Ground, Water, GroundActor, WaterActor
+
+BersaglieriATGrenade:
+	ReloadDelay: 55
+	Range: 4c512
+	Report: throw1.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: Bullet
+		Speed: 160
+		Blockable: false
+		Inaccuracy: 192
+		Image: BOMB
+		LaunchAngle: 64
+	Warhead@1Dam: SpreadDamage
+		Spread: 320
+		Damage: 3800
+		Versus:
+			None: 55
+			Wood: 85
+			Light: 100
+			Heavy: 115
+			Concrete: 95
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: med_frag
+		ImpactSounds: kaboom25.aud
+		ValidTargets: Ground, Water, GroundActor, WaterActor
+
+AlpiniLauncher:
+	Inherits: RedEye
+	ReloadDelay: 48
+	Range: 6c512
+	Burst: 2
+	BurstDelays: 8
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: Missile
+		RangeLimit: 8c0
+		Speed: 298
+		Arm: 0
+		Blockable: false
+		Shadow: true
+		Inaccuracy: 128
+		Image: DRAGON
+		HorizontalRateOfTurn: 20
+		TrailImage: smokey
+		ContrailLength: 8
+	Warhead@1Dam: SpreadDamage
+		Spread: 256
+		Damage: 3600
+		Versus:
+			None: 35
+			Wood: 85
+			Light: 100
+			Heavy: 115
+			Concrete: 70
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: small_frag
+		ImpactSounds: kaboom15.aud
+		ValidTargets: Ground, Water, GroundActor, WaterActor
+
+AlpiniLauncherAA:
+	Inherits: AlpiniLauncher
+	Range: 7c512
+	ValidTargets: Air, AirborneActor
+	Warhead@1Dam: SpreadDamage
+		ValidTargets: Air, AirborneActor
+		Damage: 4200
+
+AlpineSniperRifle:
+	ReloadDelay: 52
+	Range: 9c512
+	Report: gun27.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 64
+		Damage: 11500
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 150
+			Wood: 10
+			Light: 25
+			Heavy: 10
+			Concrete: 5
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: piff
+		ValidTargets: Ground, Water, GroundActor, WaterActor
+
+Centauro105mm:
+	Inherits: 90mm
+	ReloadDelay: 46
+	Range: 5c768
+	Warhead@1Dam: SpreadDamage
+		Damage: 4400
+		Versus:
+			None: 40
+			Wood: 75
+			Light: 110
+			Heavy: 110
+			Concrete: 60
+
+Legion105mm:
+	Inherits: 90mm
+	ReloadDelay: 48
+	Range: 5c512
+	Warhead@1Dam: SpreadDamage
+		Damage: 4800
+		Versus:
+			None: 40
+			Wood: 80
+			Light: 100
+			Heavy: 115
+			Concrete: 65
+
+VesuviusHowitzer:
+	ReloadDelay: 105
+	Range: 12c0
+	MinRange: 3c0
+	Report: cannon1.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: Bullet
+		Speed: 210
+		Blockable: false
+		Shadow: true
+		LaunchAngle: 92
+		Inaccuracy: 440
+		Image: 120MM
+		TrailImage: smokey
+		ContrailLength: 10
+	Warhead@1Dam: SpreadDamage
+		Spread: 1c512
+		Damage: 12500
+		Falloff: 100, 65, 30, 0
+		ValidTargets: GroundActor, WaterActor, Trees
+		Versus:
+			None: 130
+			Wood: 125
+			Light: 110
+			Heavy: 95
+			Concrete: 135
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@2Smu: LeaveSmudge
+		SmudgeType: Crater
+		InvalidTargets: Vehicle, Structure, Wall, Husk, Trees
+	Warhead@3Eff: CreateEffect
+		Explosions: napalm
+		ImpactSounds: kaboom22.aud
+		ValidTargets: Ground, Water, GroundActor, WaterActor, Trees
+
+StealthCopterRockets:
+	ReloadDelay: 38
+	Range: 6c512
+	Burst: 2
+	BurstDelays: 6
+	Report: missile6.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: Missile
+		Arm: 1
+		Blockable: false
+		Shadow: true
+		Inaccuracy: 128
+		Image: DRAGON
+		HorizontalRateOfTurn: 20
+		Speed: 320
+		RangeLimit: 8c0
+		TrailImage: smokey
+	Warhead@1Dam: SpreadDamage
+		Spread: 384
+		Damage: 5600
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 70
+			Wood: 95
+			Light: 115
+			Heavy: 110
+			Concrete: 80
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: med_frag
+		ImpactSounds: kaboom15.aud
+		ValidTargets: Ground, Water, GroundActor, WaterActor
+
+FolgoreAAMissile:
+	ReloadDelay: 24
+	Range: 8c512
+	Burst: 2
+	BurstDelays: 5
+	Report: missile1.aud
+	ValidTargets: Air, AirborneActor
+	Projectile: Missile
+		Speed: 460
+		Arm: 0
+		Blockable: false
+		Inaccuracy: 64
+		Image: MISSILE
+		HorizontalRateOfTurn: 28
+		VerticalRateOfTurn: 28
+		RangeLimit: 11c0
+		TrailImage: smokey
+		ContrailLength: 8
+	Warhead@1Dam: SpreadDamage
+		Spread: 256
+		Damage: 4800
+		ValidTargets: Air, AirborneActor
+		Versus:
+			None: 100
+			Light: 125
+			Heavy: 100
+		DamageTypes: ExplosionDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: small_frag
+		ImpactSounds: kaboom15.aud
+		ValidTargets: Air, AirborneActor
+
+FolgoreAutocannon:
+	ReloadDelay: 16
+	Range: 6c512
+	Burst: 2
+	BurstDelays: 4
+	Report: gun13.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor, Air, AirborneActor
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Spread: 160
+		Damage: 2400
+		ValidTargets: GroundActor, WaterActor, Air, AirborneActor
+		Versus:
+			None: 130
+			Wood: 65
+			Light: 100
+			Heavy: 55
+			Concrete: 35
+		DamageTypes: Prone50Percent, TriggerProne, BulletDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: piffpiff
+		ValidTargets: Ground, Water, GroundActor, WaterActor, Air, AirborneActor
+
+LittorioNavalBattery:
+	ReloadDelay: 125
+	Range: 17c0
+	MinRange: 3c0
+	Burst: 3
+	BurstDelays: 6
+	Report: turret1.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: Bullet
+		Speed: 280
+		Blockable: false
+		Shadow: true
+		LaunchAngle: 78
+		Inaccuracy: 640
+		Image: 120MM
+		TrailImage: smokey
+	Warhead@1Dam: SpreadDamage
+		Spread: 1c512
+		Damage: 12000
+		Falloff: 100, 60, 25, 0
+		ValidTargets: GroundActor, WaterActor, Trees
+		Versus:
+			None: 100
+			Wood: 120
+			Light: 100
+			Heavy: 105
+			Concrete: 110
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: artillery_explosion
+		ImpactSounds: kaboom22.aud
+		ValidTargets: Ground, GroundActor, Trees
+	Warhead@3EffWater: CreateEffect
+		Explosions: large_splash
+		ImpactSounds: splash9.aud
+		ValidTargets: Water, WaterActor
+
+LittorioDeckAA:
+	Inherits: RedEye
+	ReloadDelay: 35
+	Range: 9c0
+	ValidTargets: Air, AirborneActor
+	Warhead@1Dam: SpreadDamage
+		Damage: 3200
+		ValidTargets: Air, AirborneActor
+
+MaialeStealthTorp:
+	Inherits: TorpTube
+	ReloadDelay: 42
+	Range: 6c512
+	Burst: 2
+	BurstDelays: 5
+	Warhead@1Dam: SpreadDamage
+		Damage: 7200
+
+FlakBastionAA:
+	ReloadDelay: 18
+	Range: 10c0
+	Burst: 2
+	BurstDelays: 4
+	Report: aacanon3.aud
+	ValidTargets: Air, AirborneActor
+	Projectile: Bullet
+		Speed: 1c682
+		Blockable: false
+		Image: 120MM
+	Warhead@1Dam: SpreadDamage
+		Spread: 512
+		Damage: 3400
+		ValidTargets: Air, AirborneActor
+		Versus:
+			None: 100
+			Light: 120
+			Heavy: 100
+		DamageTypes: ExplosionDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: small_frag
+		ImpactSounds: kaboom15.aud
+		ValidTargets: Air, AirborneActor
+
+FlakBastionAP:
+	ReloadDelay: 28
+	Range: 7c512
+	Burst: 2
+	BurstDelays: 5
+	Report: turret1.aud
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: Bullet
+		Speed: 760
+		Image: 120MM
+	Warhead@1Dam: SpreadDamage
+		Spread: 256
+		Damage: 3800
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 90
+			Wood: 85
+			Light: 115
+			Heavy: 110
+			Concrete: 65
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: small_frag
+		ValidTargets: Ground, Water, GroundActor, WaterActor
+
+MiniNuke:
+	ValidTargets: Ground, Water, GroundActor, WaterActor, Underwater, AirborneActor, Trees
+	Warhead@1Dam_impact: SpreadDamage
+		Spread: 1c0
+		Damage: 3000
+		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		ValidTargets: GroundActor, WaterActor, Underwater, AirborneActor, Trees
+		Versus:
+			Wood: 25
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@2Res_impact: DestroyResource
+		Size: 1
+	Warhead@3Smu_impact: LeaveSmudge
+		SmudgeType: Scorch
+		ValidTargets: Ground, Infantry
+		Size: 1
+	Warhead@4Eff_impact: CreateEffect
+		Explosions: nuke
+		ImpactSounds: kaboom1.aud
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air
+	Warhead@5Dam_wave1: SpreadDamage
+		Spread: 1c512
+		Damage: 1200
+		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		Delay: 5
+		ValidTargets: GroundActor, WaterActor, Underwater, AirborneActor, Trees
+		Versus:
+			Wood: 25
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@6Dam_wave2: SpreadDamage
+		Spread: 2c0
+		Damage: 1200
+		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		Delay: 10
+		ValidTargets: GroundActor, WaterActor, Underwater, AirborneActor, Trees
+		Versus:
+			Wood: 25
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@7Dam_wave3: SpreadDamage
+		Spread: 2c512
+		Damage: 1200
+		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		Delay: 15
+		ValidTargets: GroundActor, WaterActor, Underwater, AirborneActor, Trees
+		Versus:
+			Wood: 25
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@8Eff_blast: CreateEffect
+		Explosions: large_explosion
+		ImpactSounds: kaboom22.aud
+		Delay: 6
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air
+	Warhead@9Shake: ShakeScreen
+		Duration: 12
+		Intensity: 3
+		Multiplier: 1,1
+
+VesuviusEruption:
+	ValidTargets: Ground, Water, GroundActor, WaterActor, Trees
+	Warhead@1Dam: SpreadDamage
+		Spread: 2c512
+		Damage: 24000
+		Falloff: 100, 70, 40, 15, 0
+		ValidTargets: GroundActor, WaterActor, Trees
+		Versus:
+			None: 120
+			Wood: 140
+			Light: 110
+			Heavy: 95
+			Concrete: 150
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@2Smu: LeaveSmudge
+		SmudgeType: Crater
+		ValidTargets: Ground, Infantry
+		Size: 3
+	Warhead@3Eff: CreateEffect
+		Explosions: nuke
+		ImpactSounds: kaboom22.aud
+		ImpactActors: false
+		ValidTargets: Ground, Water, Air
+	Warhead@4Shake: ShakeScreen
+		Duration: 30
+		Intensity: 5
+		Multiplier: 1,1
+
 
 

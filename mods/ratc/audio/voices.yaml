@@ -154,3 +154,27 @@ MegaMechVoice:
 		Move: megamech_act1.wav,megamech_sel1.wav
 		Action: megamech_act1.wav
 		Attack: megamech_atk1.wav,megamech_act1.wav
+
+AnnabellaVoice:
+	DefaultVariant:
+	Voices:
+		Select: annabella_sel1.wav,annabella_sel2.wav
+		Move: annabella_act1.wav,annabella_act2.wav
+		Action: annabella_act1.wav,annabella_act2.wav
+		Attack: annabella_atk1.wav,annabella_atk2.wav
+		Demolish: annabella_atk1.wav
+		Die: dedman1.aud,dedman2.aud,dedman3.aud
+		Burned: dedman10.aud
+		Zapped: dedman6.aud
+
+ItalyVoice:
+	DefaultVariant:
+	Voices:
+		Select: italy_sel1.wav,italy_sel2.wav
+		Move: italy_act1.wav,italy_act2.wav
+		Action: italy_act1.wav,italy_act2.wav
+		Attack: italy_atk1.wav,italy_atk2.wav
+		Demolish: italy_atk1.wav
+		Die: dedman1.aud,dedman2.aud,dedman3.aud,dedman4.aud
+		Burned: dedman10.aud
+		Zapped: dedman6.aud

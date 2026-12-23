@@ -275,4 +275,98 @@ megamech:
 	icon:
 		Filename: megamech_icon.shp
 
+itflag_unit:
+	idle:
+		Filename: itflag_unit.shp
+		Length: 1
+
+sabotagecrack:
+	idle:
+		Filename: sabotagecrack.shp
+		Length: 1
+
+legiontank:
+	idle:
+		Filename: legiontank.shp
+		Facings: 32
+	turret:
+		Filename: legiontank.shp
+		Start: 32
+		Facings: 32
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+	icon:
+		Filename: legiontank_icon.shp
+
+forttank:
+	idle:
+		Filename: forttank.shp
+		Facings: 32
+	turret:
+		Filename: forttank.shp
+		Start: 32
+		Facings: 32
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+	icon:
+		Filename: forttank_icon.shp
+
+forttank_deployed:
+	idle:
+		Filename: forttank_deployed.shp
+		Facings: 32
+	turret:
+		Filename: forttank_deployed.shp
+		Start: 32
+		Facings: 32
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+	icon:
+		Filename: forttank_icon.shp
+
+spiderwalker:
+	idle:
+		Filename: spiderwalker.shp
+		Facings: 32
+	turret:
+		Filename: spiderwalker.shp
+		Start: 32
+		Facings: 32
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+	icon:
+		Filename: spiderwalker_icon.shp
+
+centauro:
+	idle:
+		Filename: centauro.shp
+		Facings: 32
+	turret:
+		Filename: centauro.shp
+		Start: 32
+		Facings: 32
+	muzzle:
+		Filename: gunfire.shp
+		Length: *
+	icon:
+		Filename: centauro_icon.shp
+
+vesuvius:
+	idle:
+		Filename: vesuvius.shp
+		Facings: 32
+	icon:
+		Filename: vesuvius_icon.shp
+
+carovana:
+	idle:
+		Filename: carovana.shp
+		Facings: 32
+	icon:
+		Filename: carovana_icon.shp
+
 

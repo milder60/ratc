@@ -33,18 +33,54 @@
 		RequiresSelection: false
 		ValidRelationships: Ally, Neutral, Enemy
 		RequiresCondition: is-australia
+	GrantConditionOnFaction@ITALY:
+		Factions: italy
+		Condition: is-italy
+		ResetOnOwnerChange: true
+	WithDecoration@ITALYFLAG:
+		Image: itflag_unit
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 4, 4
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-italy
+	SabotagedBuilding:
+		Condition: sabotaged
+		SabotageSound: sabotage_crack.wav
+	WithColoredOverlay@SABOTAGED:
+		Color: 281E18A0
+		RequiresCondition: sabotaged
+	WithDecoration@SABOTAGECRACK:
+		Image: sabotagecrack
+		Sequence: idle
+		Palette: effect
+		Position: Center
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: sabotaged
+	Sellable:
+		RequiresCondition: !build-incomplete && !being-captured && !being-demolished && !sabotaged
+	RepairableBuilding:
+		RequiresCondition: !sabotaged
+		CancelWhenDisabled: true
+	InstantlyRepairable:
+		RequiresCondition: !sabotaged
+	Capturable:
+		RequiresCondition: !build-incomplete && !sabotaged
 
 ^DisableOnLowPower:
 	GrantCondition@IDISABLE:
-		RequiresCondition: lowpower || frozen
+		RequiresCondition: lowpower || frozen || sabotaged
 
 ^DisableOnLowPowerOrPowerDown:
 	GrantCondition@IDISABLE:
-		RequiresCondition: lowpower || powerdown || frozen
+		RequiresCondition: lowpower || powerdown || frozen || sabotaged
 
 ^DisabledByPowerOutage:
 	GrantCondition@IDISABLE:
-		RequiresCondition: power-outage || frozen
+		RequiresCondition: power-outage || frozen || sabotaged
 
 FACT:
 	Inherits: ^Building
@@ -81,7 +117,7 @@ FACT:
 		Factions: australia
 		Prerequisite: structures.australia
 	ProvidesPrerequisite@soviet:
-		Factions: soviet, russia, ukraine, japan
+		Factions: soviet, russia, ukraine, japan, italy
 		Prerequisite: structures.soviet
 	ProvidesPrerequisite@sovietvanilla:
 		Factions: soviet
@@ -92,6 +128,9 @@ FACT:
 	ProvidesPrerequisite@japan:
 		Factions: japan
 		Prerequisite: structures.japan
+	ProvidesPrerequisite@italy:
+		Factions: italy
+		Prerequisite: structures.italy
 	ProvidesPrerequisite@ukraine:
 		Factions: ukraine
 		Prerequisite: structures.ukraine
@@ -107,7 +146,7 @@ FACT:
 		Range: 4c0
 	Production:
 		Produces: Building, Defense
-		PauseOnCondition: frozen
+		PauseOnCondition: frozen || sabotaged
 	Valued:
 		Cost: 2000
 	Tooltip:
@@ -118,7 +157,7 @@ FACT:
 	BaseBuilding:
 	Transforms:
 		RequiresCondition: factundeploy
-		PauseOnCondition: chrono-vortex || being-captured || being-demolished || build-incomplete
+		PauseOnCondition: chrono-vortex || being-captured || being-demolished || build-incomplete || sabotaged
 		IntoActor: mcv
 		Offset: 1,1
 		Facing: 384
@@ -137,7 +176,7 @@ FACT:
 	TransformsIntoTransforms:
 		RequiresCondition: factundeploy && build-incomplete
 	Sellable:
-		RequiresCondition: !build-incomplete && !chrono-vortex && !being-captured && !being-demolished
+		RequiresCondition: !build-incomplete && !chrono-vortex && !being-captured && !being-demolished && !sabotaged
 	GrantConditionOnPrerequisite@GLOBALFACTUNDEPLOY:
 		Condition: factundeploy
 		Prerequisites: global-factundeploy
@@ -147,7 +186,7 @@ FACT:
 		ProductionType: Defense
 		Color: 8A8A8A
 	BaseProvider:
-		PauseOnCondition: being-captured
+		PauseOnCondition: being-captured || sabotaged
 		Range: 16c0
 	WithBuildingBib:
 	WithBuildingPlacedAnimation:
@@ -180,7 +219,7 @@ gatlingaagun:
 	Buildable:
 		Queue: Defense
 		BuildPaletteOrder: 90
-		Prerequisites: ~techlevel.medium, dome, ~structures.soviet
+		Prerequisites: ~techlevel.medium, dome, ~structures.soviet, ~!structures.italy
 		Description: Gatling Gun Anti-Aircraft Defense - Designed by Dr. Archer Evans\nRequires power to operate.\n  Strong vs Aircraft\n  Weak vs Ground units
 	Armament:
 		Weapon: AAChainGun
@@ -306,7 +345,7 @@ AURORA:
 
 TSLA:
 	Buildable:
-		Prerequisites: weap, ~structures.soviet, ~techlevel.medium, ~!structures.japan
+		Prerequisites: weap, ~structures.soviet, ~techlevel.medium, ~!structures.japan, ~!structures.italy
 
 HELIOS:
 	Inherits: ^Defense
@@ -388,7 +427,7 @@ ICEWALL:
 
 AFLD:
 	ProvidesPrerequisite@soviet:
-		Factions: soviet, russia, ukraine, japan
+		Factions: soviet, russia, ukraine, japan, italy
 		Prerequisite: aircraft.soviet
 	ProvidesPrerequisite@japan:
 		Factions: japan
@@ -396,6 +435,12 @@ AFLD:
 	ProvidesPrerequisite@japanstructure:
 		RequiresPrerequisites: structures.japan
 		Prerequisite: aircraft.japan
+	ProvidesPrerequisite@italy:
+		Factions: italy
+		Prerequisite: aircraft.italy
+	ProvidesPrerequisite@italystructure:
+		RequiresPrerequisites: structures.italy
+		Prerequisite: aircraft.italy
 	LooseAirstrikePower@propaganda:
 		OrderName: JapanPropaganda
 		Prerequisites: aircraft.japan
@@ -437,7 +482,7 @@ WEAP:
 		Factions: australia
 		Prerequisite: vehicles.australia
 	ProvidesPrerequisite@soviet:
-		Factions: soviet, russia, ukraine, japan
+		Factions: soviet, russia, ukraine, japan, italy
 		Prerequisite: vehicles.soviet
 	ProvidesPrerequisite@japan:
 		Factions: japan
@@ -445,6 +490,12 @@ WEAP:
 	ProvidesPrerequisite@japanstructure:
 		RequiresPrerequisites: structures.japan
 		Prerequisite: vehicles.japan
+	ProvidesPrerequisite@italy:
+		Factions: italy
+		Prerequisite: vehicles.italy
+	ProvidesPrerequisite@italystructure:
+		RequiresPrerequisites: structures.italy
+		Prerequisite: vehicles.italy
 
 TENT:
 	ProvidesPrerequisite@allies:
@@ -490,7 +541,7 @@ SYRD:
 
 BARR:
 	ProvidesPrerequisite@soviet:
-		Factions: soviet, russia, ukraine, japan
+		Factions: soviet, russia, ukraine, japan, italy
 		Prerequisite: infantry.soviet
 	ProvidesPrerequisite@japan:
 		Factions: japan
@@ -498,10 +549,16 @@ BARR:
 	ProvidesPrerequisite@japanstructure:
 		RequiresPrerequisites: structures.japan
 		Prerequisite: infantry.japan
+	ProvidesPrerequisite@italy:
+		Factions: italy
+		Prerequisite: infantry.italy
+	ProvidesPrerequisite@italystructure:
+		RequiresPrerequisites: structures.italy
+		Prerequisite: infantry.italy
 
 SPEN:
 	ProvidesPrerequisite@soviet:
-		Factions: soviet, russia, ukraine, japan
+		Factions: soviet, russia, ukraine, japan, italy
 		Prerequisite: ships.soviet
 	ProvidesPrerequisite@japan:
 		Factions: japan
@@ -509,46 +566,52 @@ SPEN:
 	ProvidesPrerequisite@japanstructure:
 		RequiresPrerequisites: structures.japan
 		Prerequisite: ships.japan
+	ProvidesPrerequisite@italy:
+		Factions: italy
+		Prerequisite: ships.italy
+	ProvidesPrerequisite@italystructure:
+		RequiresPrerequisites: structures.italy
+		Prerequisite: ships.italy
 
 WEAP:
 	Production:
-		PauseOnCondition: frozen
+		PauseOnCondition: frozen || sabotaged
 
 TENT:
 	Production:
-		PauseOnCondition: frozen
+		PauseOnCondition: frozen || sabotaged
 
 BARR:
 	Production:
-		PauseOnCondition: frozen
+		PauseOnCondition: frozen || sabotaged
 
 HPAD:
 	Production:
-		PauseOnCondition: frozen
+		PauseOnCondition: frozen || sabotaged
 
 AFLD:
 	Production:
-		PauseOnCondition: frozen
+		PauseOnCondition: frozen || sabotaged
 
 SYRD:
 	Production:
-		PauseOnCondition: frozen
+		PauseOnCondition: frozen || sabotaged
 	RepairsUnits:
-		PauseOnCondition: frozen
+		PauseOnCondition: frozen || sabotaged
 
 SPEN:
 	Production:
-		PauseOnCondition: frozen
+		PauseOnCondition: frozen || sabotaged
 	RepairsUnits:
-		PauseOnCondition: frozen
+		PauseOnCondition: frozen || sabotaged
 
 FIX:
 	RepairsUnits:
-		PauseOnCondition: frozen
+		PauseOnCondition: frozen || sabotaged
 
 KENN:
 	Production:
-		PauseOnCondition: frozen
+		PauseOnCondition: frozen || sabotaged
 
 DAVIDHACK:
 	Inherits: ^Building
@@ -610,15 +673,15 @@ DAVIDHACK:
 
 PBOX:
 	Cargo:
-		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler, HeroAnnabella
 
 HBOX:
 	Cargo:
-		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler
+		Types: Infantry, DrArcher, HeroLexie, HeroAidan, HeroZac, HeroTyler, HeroAnnabella
 
 MSLO:
 	Buildable:
-		Prerequisites: techcenter, ~techlevel.unrestricted, ~!structures.canada, ~!structures.japan, ~!structures.australia
+		Prerequisites: techcenter, ~techlevel.unrestricted, ~!structures.canada, ~!structures.japan, ~!structures.australia, ~!structures.italy
 
 QUAKEMSLO:
 	Inherits: MSLO
@@ -940,6 +1003,269 @@ CYBERLAB:
 		PauseOnCondition: frozen || disabled
 	ProvidesPrerequisite@cyberlab:
 		Prerequisite: cyberlab
+
+# =============================================================================
+# IMPERIAL ITALY STRUCTURES, DEFENSES & SUPERWEAPONS (v1.1-b022)
+# =============================================================================
+
+ELITETRAIN:
+	Inherits: ^Building
+	Inherits@shape: ^3x2Shape
+	Inherits@POWER: ^DisableOnLowPower
+	Selectable:
+		Bounds: 3072, 2048
+	Buildable:
+		Queue: Building
+		BuildPaletteOrder: 96
+		Prerequisites: barr, dome, ~structures.italy, ~techlevel.medium
+		BuildLimit: 1
+		Description: Imperial Italian Elite Training Centre.\nEvery 5 minutes, deploys a Special Parachute Force of 8 elite\nItalian airborne commandos anywhere on the battlefield!\nRequires power to operate. Maximum 1 can be built.\n  Special Ability: Special Parachute Force (8 Elite Soldiers)
+	Valued:
+		Cost: 1450
+	Tooltip:
+		Name: Elite Training Centre
+	Building:
+		Footprint: xxx xxx ===
+		Dimensions: 3,3
+		LocalCenterOffset: 0,-512,0
+	Health:
+		HP: 115000
+	Armor:
+		Type: Heavy
+	Power:
+		Amount: -60
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 7c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	ParatroopersPower@ITALYPARA:
+		OrderName: ItalySpecialPara
+		PauseOnCondition: disabled || frozen || sabotaged
+		Icon: italypara
+		ChargeInterval: 7500
+		SquadSize: 2
+		SquadOffset: -1024, 1536, 0
+		UnitType: badr
+		DropItems: italypara, italypara, italypara, italypara, italypara, italypara, italypara, italypara
+		Name: Special Parachute Force
+		Description: Drops 8 elite Italian airborne commandos anywhere on the map\n(recharges every 5 minutes).
+		SelectTargetSpeechNotification: SelectTarget
+		SelectTargetTextNotification: Select drop zone for Special Parachute Force.
+		ReinforcementsArrivedSpeechNotification: ReinforcementsArrived
+		ReinforcementsArrivedTextNotification: Italian Special Parachute Force deployed!
+		CameraActor: camera
+		CameraRemoveDelay: 125
+		DisplayTimerRelationships: Ally
+		DisplayBeacon: True
+		BeaconPoster: italypara
+		DisplayRadarPing: True
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		SupportPowerPaletteOrder: 42
+	ProvidesPrerequisite@elitetrain:
+		Prerequisite: elitetrain
+
+FLAKBASTION:
+	Inherits: ^Defense
+	Inherits@POWER: ^DisableOnLowPowerOrPowerDown
+	Inherits@AUTOTARGET: ^AutoTargetAll
+	Buildable:
+		Queue: Defense
+		BuildPaletteOrder: 85
+		Prerequisites: dome, ~structures.italy, ~techlevel.medium
+		Description: Heavily fortified Imperial Italian concrete-and-steel bastion.\nQuad-barrel dual-mode turret shreds both enemy aircraft and tanks,\nand features a built-in stealth detection scanner.\nRequires power to operate.\n  Strong vs Aircraft, Armor, Stealth\n  Weak vs Long-Range Artillery
+	Valued:
+		Cost: 1150
+	Tooltip:
+		Name: Imperial Flak Bastion
+	Building:
+		Footprint: x
+		Dimensions: 1,1
+	Health:
+		HP: 54000
+	Armor:
+		Type: Heavy
+	Power:
+		Amount: -50
+	RevealsShroud:
+		MinRange: 7c0
+		Range: 9c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 7c0
+	DetectCloaked:
+		DetectionTypes: Cloak, ArcherStealth
+		Range: 7c0
+	RenderDetectionCircle:
+	Turreted:
+		TurnSpeed: 28
+	Armament@AA:
+		Name: secondary
+		Weapon: FlakBastionAA
+		LocalOffset: 520,-96,420, 520,96,420
+		PauseOnCondition: disabled || sabotaged
+	Armament@AP:
+		Weapon: FlakBastionAP
+		LocalOffset: 520,-96,380, 520,96,380
+		PauseOnCondition: disabled || sabotaged
+	AttackTurreted:
+		PauseOnCondition: build-incomplete || disabled || sabotaged
+	WithSpriteTurret:
+	WithBuildingBib:
+		HasMinibib: true
+
+MININUKE:
+	Inherits: ^ScienceBuilding
+	Inherits@IDISABLE: ^DisableOnLowPowerOrPowerDown
+	Inherits@shape: ^2x2Shape
+	Selectable:
+		Bounds: 2048, 2048
+	Valued:
+		Cost: 700
+	Tooltip:
+		Name: Cluster Mini-Nuke Silo
+	Buildable:
+		Queue: Defense
+		BuildPaletteOrder: 138
+		Prerequisites: techcenter, ~structures.italy, ~techlevel.unrestricted
+		BuildLimit: 5
+		Description: Imperial Italian tactical Mini-Nuke Silo.\nBuild up to 5 silos separately — each independently charges and\nfires a tactical 1/5th-strength Mini-Nuke!\nRequires power to operate. Maximum 5 can be built.\n  Special Ability: Tactical Mini-Nuke (1/5 Nuke)
+	Building:
+		Footprint: xx xx
+		Dimensions: 2,2
+	Health:
+		HP: 65000
+	Armor:
+		Type: Heavy
+	Power:
+		Amount: -35
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 6c0
+		RequiresCondition: !disabled
+		RevealGeneratedShroud: False
+	RevealsShroud@Offline:
+		Range: 5c0
+		RequiresCondition: disabled
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+		RequiresCondition: !disabled
+	NukePower:
+		OrderName: ItalyMiniNuke
+		AllowMultiple: true
+		PauseOnCondition: disabled || frozen || sabotaged
+		Cursor: nuke
+		Icon: mininukepower
+		ChargeInterval: 7500
+		Name: Tactical Mini-Nuke
+		Description: Launches a tactical 1/5th-power Mini-Nuke from this silo.\nBuild up to 5 silos separately to coordinate cluster strikes!
+		BeginChargeSpeechNotification: AbombPrepping
+		EndChargeSpeechNotification: AbombReady
+		SelectTargetSpeechNotification: SelectTarget
+		InsufficientPowerSpeechNotification: InsufficientPower
+		IncomingSpeechNotification: AbombLaunchDetected
+		SelectTargetTextNotification: Select target for Tactical Mini-Nuke.
+		InsufficientPowerTextNotification: Insufficient power.
+		BeginChargeTextNotification: Mini-Nuke Silo prepping.
+		EndChargeTextNotification: Tactical Mini-Nuke ready.
+		IncomingTextNotification: Mini-Nuke launch detected.
+		MissileWeapon: MiniNuke
+		MissileImage: atomic
+		MissileDelay: 5
+		SpawnOffset: 0,0,0
+		DisplayTimerRelationships: Ally, Neutral, Enemy
+		DisplayBeacon: True
+		DisplayRadarPing: True
+		BeaconPoster: mininukepower
+		CameraRange: 8c0
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		SupportPowerPaletteOrder: 68
+	SupportPowerChargeBar:
+	InfiltrateForSupportPowerReset:
+		Types: SpyInfiltrate
+		PlayerExperience: 10
+	Targetable:
+		TargetTypes: GroundActor, C4, DetonateAttack, Structure, SpyInfiltrate
+	MustBeDestroyed:
+		RequiredForShortGame: false
+	WithSupportPowerActivationAnimation:
+		RequiresCondition: !build-incomplete
+
+VESUVIUSSILO:
+	Inherits: ^Building
+	Inherits@POWER: ^DisableOnLowPower
+	Inherits@shape: ^2x2Shape
+	Selectable:
+		Bounds: 2048, 2048
+	Buildable:
+		Queue: Defense
+		BuildPaletteOrder: 142
+		Prerequisites: techcenter, ~structures.italy, ~techlevel.unrestricted
+		BuildLimit: 1
+		Description: Imperial Italian geothermal volcanic superweapon.\nTriggers a devastating Vesuvius Magma Fissure Eruption every 5 minutes\nthat shatters enemy buildings, melts Ice Walls & frozen units,\nand leaves a 10-second bubbling lava zone!\nRequires heavy power. Maximum 1 can be built.\n  Special Ability: Vesuvius Thermal Eruption
+	Valued:
+		Cost: 2600
+	Tooltip:
+		Name: Vesuvius Thermal Silo
+	Building:
+		Footprint: xx xx
+		Dimensions: 2,2
+	Health:
+		HP: 90000
+	Armor:
+		Type: Heavy
+	Power:
+		Amount: -125
+	RevealsShroud:
+		MinRange: 5c0
+		Range: 7c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 5c0
+	VolcanicEruptionPower:
+		OrderName: VesuviusEruption
+		PauseOnCondition: disabled || frozen || sabotaged
+		Icon: vesuviuspower
+		Cursor: nuke
+		ChargeInterval: 7500
+		HazardActor: camera.volcano
+		EruptionWeapon: VesuviusEruption
+		Name: Vesuvius Thermal Eruption
+		Description: Unleashes a volcanic magma fissure eruption!\nShatters enemy buildings, melts Canadian Ice Walls & thaws frozen\nunits, and scorches the zone with molten lava for 10 seconds.
+		BeginChargeSpeechNotification: AbombPrepping
+		EndChargeSpeechNotification: AbombReady
+		SelectTargetSpeechNotification: SelectTarget
+		InsufficientPowerSpeechNotification: InsufficientPower
+		SelectTargetTextNotification: Select target for Vesuvius Thermal Eruption.
+		InsufficientPowerTextNotification: Insufficient power.
+		BeginChargeTextNotification: Vesuvius Thermal Silo charging.
+		EndChargeTextNotification: Vesuvius Thermal Eruption ready.
+		DisplayTimerRelationships: Ally, Neutral, Enemy
+		DisplayBeacon: True
+		BeaconPoster: vesuviuspower
+		DisplayRadarPing: True
+		SupportPowerPaletteOrder: 74
+
+camera.volcano:
+	Inherits: CAMERA
+	EditorOnlyTooltip:
+		Name: (vesuvius magma fissure hazard)
+	RevealsShroud:
+		Range: 7c0
+		Type: CenterPosition
+	VolcanicHazard:
+		Range: 6c0
+		PulseInterval: 15
+		BurnDamage: 2600
+		BuildingDamage: 4200
+	KillsSelf:
+		Delay: 250
+		RemoveInstead: true
 
 #newairfield:
 #	Inherits: AFLD
