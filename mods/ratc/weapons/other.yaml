@@ -2061,7 +2061,8 @@ MiniNuke:
 		Delay: 10
 		ValidTargets: GroundActor, WaterActor, Underwater, AirborneActor, Trees
 		Versus:
-			Wood: 25
+			Wood: 50
+			Tree: 200
 			Concrete: 25
 		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
 	Warhead@7Dam_wave3: SpreadDamage
@@ -2071,7 +2072,17 @@ MiniNuke:
 		Delay: 15
 		ValidTargets: GroundActor, WaterActor, Underwater, AirborneActor, Trees
 		Versus:
-			Wood: 25
+			Tree: 200
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@7bDam_wave4: SpreadDamage
+		Spread: 3c0
+		Damage: 1200
+		Falloff: 1000, 368, 135, 50, 18, 7, 0
+		Delay: 20
+		ValidTargets: GroundActor, WaterActor, Underwater, AirborneActor, Trees
+		Versus:
+			Tree: 200
 			Concrete: 25
 		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
 	Warhead@8Eff_blast: CreateEffect
@@ -2111,6 +2122,56 @@ VesuviusEruption:
 	Warhead@4Shake: ShakeScreen
 		Duration: 30
 		Intensity: 5
+		Multiplier: 1,1
+
+SpiderQuadCannon:
+	Inherits: ^Cannon
+	ReloadDelay: 95
+	Burst: 4
+	BurstDelays: 5
+	InvalidTargets: Air, Infantry
+	Warhead@1Dam: SpreadDamage
+		Damage: 4200
+		Versus:
+			Heavy: 115
+		InvalidTargets: Air
+
+KamiSubDetonate:
+	ReloadDelay: 1
+	Range: 1c512
+	ValidTargets: WaterActor, Underwater, Structure
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: TargetDamage
+		Damage: 1
+		ValidTargets: WaterActor, Underwater, Structure
+
+KamiSubBlast:
+	ValidTargets: Ground, Water, GroundActor, WaterActor, Underwater, Structure
+	Warhead@1Dam: SpreadDamage
+		Spread: 1c768
+		Damage: 28000
+		Falloff: 100, 65, 30, 0
+		ValidTargets: GroundActor, WaterActor, Underwater, Structure
+		Versus:
+			None: 100
+			Wood: 115
+			Light: 120
+			Heavy: 120
+			Concrete: 110
+		AffectsParent: true
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@2EffWater: CreateEffect
+		Explosions: large_splash
+		ImpactSounds: splash9.aud
+		ValidTargets: Water, WaterActor, Underwater
+	Warhead@3EffBoom: CreateEffect
+		Explosions: large_explosion
+		ImpactSounds: kaboom22.aud
+		ValidTargets: Ground, Water, GroundActor, WaterActor, Underwater, Structure
+	Warhead@4Shake: ShakeScreen
+		Duration: 12
+		Intensity: 3
 		Multiplier: 1,1
 
 

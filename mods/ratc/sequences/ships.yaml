@@ -97,3 +97,10 @@ maiale:
 		Facings: 32
 	icon:
 		Filename: maiale_icon.shp
+
+kamisub:
+	idle:
+		Filename: kamisub.shp
+		Facings: 32
+	icon:
+		Filename: kamisub_icon.shp

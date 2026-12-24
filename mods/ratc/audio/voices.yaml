@@ -178,3 +178,27 @@ ItalyVoice:
 		Die: dedman1.aud,dedman2.aud,dedman3.aud,dedman4.aud
 		Burned: dedman10.aud
 		Zapped: dedman6.aud
+
+AnnabellaVoiceEN:
+	DefaultVariant:
+	Voices:
+		Select: annabella_en_sel1.wav,annabella_en_sel2.wav
+		Move: annabella_en_act1.wav,annabella_en_act2.wav
+		Action: annabella_en_act1.wav,annabella_en_act2.wav
+		Attack: annabella_en_atk1.wav,annabella_en_atk2.wav
+		Demolish: annabella_en_atk1.wav
+		Die: dedman1.aud,dedman2.aud,dedman3.aud
+		Burned: dedman10.aud
+		Zapped: dedman6.aud
+
+ItalyVoiceEN:
+	DefaultVariant:
+	Voices:
+		Select: italy_en_sel1.wav,italy_en_sel2.wav
+		Move: italy_en_act1.wav,italy_en_act2.wav
+		Action: italy_en_act1.wav,italy_en_act2.wav
+		Attack: italy_en_atk1.wav,italy_en_atk2.wav
+		Demolish: italy_en_atk1.wav
+		Die: dedman1.aud,dedman2.aud,dedman3.aud,dedman4.aud
+		Burned: dedman10.aud
+		Zapped: dedman6.aud

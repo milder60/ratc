@@ -615,3 +615,62 @@ MAIALE:
 		EmptyWeapon: UnitExplodeSubmarine
 	Selectable:
 		DecorationBounds: 1280, 1280
+
+KAMISUB:
+	Inherits: ^Submarine
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Buildable:
+		Queue: Ship
+		BuildAtProductionType: Submarine
+		BuildPaletteOrder: 20
+		Prerequisites: ~spen, ~ships.italy, ~techlevel.low
+		Description: Cheap & cheerful Imperial Italian manned kamikaze torpedo.\nFast underwater stealth diver slams straight into enemy battleships,\nsubmarines, or naval yards and detonates on contact!\n  Strong vs Battleships, Ships, Submarines, Naval Yards (Single-Use)\n  Weak vs Destroyers, Sub Detectors
+	Valued:
+		Cost: 450
+	Tooltip:
+		Name: Kamikaze Manned Torpedo
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 8000
+	Armor:
+		Type: Light
+	Mobile:
+		TurnSpeed: 32
+		Speed: 128
+	RevealsShroud:
+		MinRange: 4c0
+		Range: 6c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 4c0
+	Armament@PRIMARY:
+		Weapon: KamiSubDetonate
+	AttackFrontal:
+		FacingTolerance: 128
+	AutoTargetPriority@DEFAULT:
+		ValidTargets: WaterActor, Underwater
+		InvalidTargets: NoAutoTarget, Structure
+	AutoTargetPriority@ATTACKANYTHING:
+		ValidTargets: WaterActor, Underwater, Structure
+	GrantConditionOnAttack:
+		Condition: triggered
+		ArmamentNames: primary
+	KillsSelf@DETONATE:
+		RequiresCondition: triggered
+	-Explodes:
+	Explodes@KAMISUB:
+		Weapon: KamiSubBlast
+		EmptyWeapon: KamiSubBlast
+		DamageSource: Self
+	GrantConditionOnPrerequisite@ITALYENG:
+		Condition: italy-english-voices
+		Prerequisites: global-italy-english-voices
+	Voiced:
+		VoiceSet: ItalyVoice
+		RequiresCondition: !italy-english-voices
+	Voiced@EN:
+		VoiceSet: ItalyVoiceEN
+		RequiresCondition: italy-english-voices
+	Selectable:
+		DecorationBounds: 1152, 1152

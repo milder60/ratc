@@ -1,9 +1,9 @@
 Metadata:
     Title: Red Alert: The Revenge of Dr. Archer
-    Version: v1.1-b028
+    Version: v1.1-b029
     Website: https://www.openra.net
     WebIcon32: https://www.openra.net/images/icons/ra_32x32.png
-    WindowTitle: OpenRA - Red Alert: The Revenge of Dr. Archer [v1.1-b028]
+    WindowTitle: OpenRA - Red Alert: The Revenge of Dr. Archer [v1.1-b029]
 
 PackageFormats: Mix
 
@@ -168,6 +168,7 @@ Translations:
     common|languages/en.ftl
     common|languages/rules/en.ftl
     ra|languages/rules/en.ftl
+    ratc|languages/en.ftl
 
 Weapons:
     ra|weapons/explosions.yaml

@@ -1119,8 +1119,15 @@ CAROVANA:
 	WithColoredOverlay@SMOKE:
 		Color: AAAAAA44
 		RequiresCondition: smoke-defense
+	GrantConditionOnPrerequisite@ITALYENG:
+		Condition: italy-english-voices
+		Prerequisites: global-italy-english-voices
 	Voiced:
 		VoiceSet: ItalyVoice
+		RequiresCondition: !italy-english-voices
+	Voiced@EN:
+		VoiceSet: ItalyVoiceEN
+		RequiresCondition: italy-english-voices
 
 CENTAURO:
 	Inherits: ^Vehicle
@@ -1166,8 +1173,15 @@ CENTAURO:
 	AttackTurreted:
 	WithMuzzleOverlay:
 	WithSpriteTurret:
+	GrantConditionOnPrerequisite@ITALYENG:
+		Condition: italy-english-voices
+		Prerequisites: global-italy-english-voices
 	Voiced:
 		VoiceSet: ItalyVoice
+		RequiresCondition: !italy-english-voices
+	Voiced@EN:
+		VoiceSet: ItalyVoiceEN
+		RequiresCondition: italy-english-voices
 	ProducibleWithLevel:
 		Prerequisites: vehicles.upgraded
 	WithProductionIconOverlay:
@@ -1213,8 +1227,15 @@ LEGIONTANK:
 	AttackTurreted:
 	WithMuzzleOverlay:
 	WithSpriteTurret:
+	GrantConditionOnPrerequisite@ITALYENG:
+		Condition: italy-english-voices
+		Prerequisites: global-italy-english-voices
 	Voiced:
 		VoiceSet: ItalyVoice
+		RequiresCondition: !italy-english-voices
+	Voiced@EN:
+		VoiceSet: ItalyVoiceEN
+		RequiresCondition: italy-english-voices
 	ProducibleWithLevel:
 		Prerequisites: vehicles.upgraded
 	WithProductionIconOverlay:
@@ -1268,8 +1289,15 @@ FORTTANK:
 		TransformSounds: placbldg.aud
 		NoTransformNotification: BuildingCannotPlaceAudio
 		NoTransformTextNotification: Cannot entrench here.
+	GrantConditionOnPrerequisite@ITALYENG:
+		Condition: italy-english-voices
+		Prerequisites: global-italy-english-voices
 	Voiced:
 		VoiceSet: ItalyVoice
+		RequiresCondition: !italy-english-voices
+	Voiced@EN:
+		VoiceSet: ItalyVoiceEN
+		RequiresCondition: italy-english-voices
 	ProducibleWithLevel:
 		Prerequisites: vehicles.upgraded
 	WithProductionIconOverlay:
@@ -1354,8 +1382,15 @@ FORTTANK.DEPLOYED:
 		RequiresSelection: false
 		ValidRelationships: Ally, Neutral, Enemy
 		RequiresCondition: is-italy
+	GrantConditionOnPrerequisite@ITALYENG:
+		Condition: italy-english-voices
+		Prerequisites: global-italy-english-voices
 	Voiced:
 		VoiceSet: ItalyVoice
+		RequiresCondition: !italy-english-voices
+	Voiced@EN:
+		VoiceSet: ItalyVoiceEN
+		RequiresCondition: italy-english-voices
 
 VESUVIUS:
 	Inherits: ^TrackedVehicle
@@ -1392,8 +1427,15 @@ VESUVIUS:
 		RecoilRecovery: 20
 	AttackFrontal:
 		FacingTolerance: 24
+	GrantConditionOnPrerequisite@ITALYENG:
+		Condition: italy-english-voices
+		Prerequisites: global-italy-english-voices
 	Voiced:
 		VoiceSet: ItalyVoice
+		RequiresCondition: !italy-english-voices
+	Voiced@EN:
+		VoiceSet: ItalyVoiceEN
+		RequiresCondition: italy-english-voices
 	ProducibleWithLevel:
 		Prerequisites: vehicles.upgraded
 	WithProductionIconOverlay:
@@ -1436,16 +1478,9 @@ SPIDERWALKER:
 		Range: 6c0
 	Turreted:
 		TurnSpeed: 12
-	Armament@LEFT:
-		Weapon: 120mm
-		LocalOffset: 900,-320,420, 900,-180,420
-		Recoil: 171
-		RecoilRecovery: 30
-		MuzzleSequence: muzzle
-	Armament@RIGHT:
-		Name: rightcannon
-		Weapon: 120mm
-		LocalOffset: 900,180,420, 900,320,420
+	Armament@PRIMARY:
+		Weapon: SpiderQuadCannon
+		LocalOffset: 900,-340,420, 900,-180,420, 900,180,420, 900,340,420
 		Recoil: 171
 		RecoilRecovery: 30
 		MuzzleSequence: muzzle
@@ -1457,14 +1492,21 @@ SPIDERWALKER:
 		Recoil: 43
 		MuzzleSequence: muzzle
 	AttackTurreted:
-		Armaments: primary, rightcannon, secondary
+		Armaments: primary, secondary
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 	Selectable:
 		Bounds: 2200, 2200
 		DecorationBounds: 2200, 2200
+	GrantConditionOnPrerequisite@ITALYENG:
+		Condition: italy-english-voices
+		Prerequisites: global-italy-english-voices
 	Voiced:
 		VoiceSet: ItalyVoice
+		RequiresCondition: !italy-english-voices
+	Voiced@EN:
+		VoiceSet: ItalyVoiceEN
+		RequiresCondition: italy-english-voices
 	ProducibleWithLevel:
 		Prerequisites: vehicles.upgraded
 	WithProductionIconOverlay:

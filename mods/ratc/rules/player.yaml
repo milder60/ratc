@@ -1,0 +1,8 @@
+Player:
+	LobbyPrerequisiteCheckbox@ITALYENGLISHVOICES:
+		ID: italyenglishvoices
+		Label: checkbox-italy-english-voices.label
+		Description: checkbox-italy-english-voices.description
+		Enabled: False
+		DisplayOrder: 12
+		Prerequisites: global-italy-english-voices

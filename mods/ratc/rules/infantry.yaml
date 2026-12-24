@@ -919,8 +919,15 @@ ANNABELLA:
 		RequiresCondition: parachute
 		Palette: player-noshadow
 		IsPlayerPalette: true
+	GrantConditionOnPrerequisite@ITALYENG:
+		Condition: italy-english-voices
+		Prerequisites: global-italy-english-voices
 	Voiced:
 		VoiceSet: AnnabellaVoice
+		RequiresCondition: !italy-english-voices
+	Voiced@EN:
+		VoiceSet: AnnabellaVoiceEN
+		RequiresCondition: italy-english-voices
 	ProducibleWithLevel:
 		Prerequisites: barracks.upgraded
 	WithProductionIconOverlay:
@@ -968,8 +975,15 @@ BERSAGLIERI:
 		RequiresCondition: parachute
 		Palette: player-noshadow
 		IsPlayerPalette: true
+	GrantConditionOnPrerequisite@ITALYENG:
+		Condition: italy-english-voices
+		Prerequisites: global-italy-english-voices
 	Voiced:
 		VoiceSet: ItalyVoice
+		RequiresCondition: !italy-english-voices
+	Voiced@EN:
+		VoiceSet: ItalyVoiceEN
+		RequiresCondition: italy-english-voices
 	ProducibleWithLevel:
 		Prerequisites: barracks.upgraded
 	WithProductionIconOverlay:
@@ -1020,8 +1034,15 @@ ALPINI:
 		RequiresCondition: parachute
 		Palette: player-noshadow
 		IsPlayerPalette: true
+	GrantConditionOnPrerequisite@ITALYENG:
+		Condition: italy-english-voices
+		Prerequisites: global-italy-english-voices
 	Voiced:
 		VoiceSet: ItalyVoice
+		RequiresCondition: !italy-english-voices
+	Voiced@EN:
+		VoiceSet: ItalyVoiceEN
+		RequiresCondition: italy-english-voices
 	ProducibleWithLevel:
 		Prerequisites: barracks.upgraded
 	WithProductionIconOverlay:
@@ -1068,8 +1089,15 @@ ALPINESNIPER:
 		RequiresCondition: parachute
 		Palette: player-noshadow
 		IsPlayerPalette: true
+	GrantConditionOnPrerequisite@ITALYENG:
+		Condition: italy-english-voices
+		Prerequisites: global-italy-english-voices
 	Voiced:
 		VoiceSet: ItalyVoice
+		RequiresCondition: !italy-english-voices
+	Voiced@EN:
+		VoiceSet: ItalyVoiceEN
+		RequiresCondition: italy-english-voices
 	ProducibleWithLevel:
 		Prerequisites: barracks.upgraded
 	WithProductionIconOverlay:
@@ -1119,8 +1147,15 @@ SABOTEUR:
 		RequiresCondition: parachute
 		Palette: player-noshadow
 		IsPlayerPalette: true
+	GrantConditionOnPrerequisite@ITALYENG:
+		Condition: italy-english-voices
+		Prerequisites: global-italy-english-voices
 	Voiced:
 		VoiceSet: ItalyVoice
+		RequiresCondition: !italy-english-voices
+	Voiced@EN:
+		VoiceSet: ItalyVoiceEN
+		RequiresCondition: italy-english-voices
 
 ITALYPARA:
 	Inherits: ^Soldier
@@ -1153,6 +1188,13 @@ ITALYPARA:
 		RequiresCondition: parachute
 		Palette: player-noshadow
 		IsPlayerPalette: true
+	GrantConditionOnPrerequisite@ITALYENG:
+		Condition: italy-english-voices
+		Prerequisites: global-italy-english-voices
 	Voiced:
 		VoiceSet: ItalyVoice
+		RequiresCondition: !italy-english-voices
+	Voiced@EN:
+		VoiceSet: ItalyVoiceEN
+		RequiresCondition: italy-english-voices
 
