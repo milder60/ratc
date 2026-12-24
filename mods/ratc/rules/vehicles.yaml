@@ -1182,19 +1182,19 @@ LEGIONTANK:
 		Queue: Vehicle
 		BuildPaletteOrder: 70
 		Prerequisites: ~vehicles.italy, ~techlevel.low
-		Description: Imperial Italy's core front-line main battle tank.\nBalanced armor, brisk speed, and a reliable 105mm cannon.\n  Strong vs Vehicles, Light Armor\n  Weak vs Aircraft, Heavy Siege Walkers
+		Description: Imperial Italy's core front-line main battle tank.\nSlightly tougher, faster, and harder-hitting than a Soviet Heavy Tank.\n  Strong vs Vehicles, Heavy Armor\n  Weak vs Aircraft, Heavy Siege Walkers
 	Valued:
-		Cost: 950
+		Cost: 1200
 	Tooltip:
 		Name: Legion Tank
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 46000
+		HP: 64000
 	Armor:
 		Type: Heavy
 	Mobile:
-		Speed: 74
+		Speed: 66
 		TurnSpeed: 20
 	RevealsShroud:
 		MinRange: 5c0
@@ -1277,24 +1277,27 @@ FORTTANK:
 		Prerequisites: vehicles.upgraded
 
 FORTTANK.DEPLOYED:
-	Inherits: ^TrackedVehicle
+	Inherits: ^BasicBuilding
 	Inherits@GAINSEXPERIENCE: ^GainsExperience
-	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@AUTOTARGET: ^AutoTargetAll
+	-RequiresBuildableArea:
+	-CommandBarBlacklist:
 	Valued:
 		Cost: 1200
 	Tooltip:
 		Name: Fortified Tank (Entrenched)
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
+	Building:
+		Footprint: x
+		Dimensions: 1,1
+		RequiresBaseProvider: false
+		TerrainTypes: Clear, Road, Rough, Ore, Gems, Beach
+		BuildSounds: placbldg.aud
 	Health:
 		HP: 90000
 	Armor:
 		Type: Heavy
-	Mobile:
-		Speed: 0
-		TurnSpeed: 64
-		Locomotor: immobile
-		PauseOnCondition: frozen || being-captured
 	RevealsShroud:
 		MinRange: 6c0
 		Range: 8c0
@@ -1302,7 +1305,7 @@ FORTTANK.DEPLOYED:
 	RevealsShroud@GAPGEN:
 		Range: 6c0
 	Turreted:
-		TurnSpeed: 12
+		TurnSpeed: 14
 	Armament@PRIMARY:
 		Weapon: 120mm
 		LocalOffset: 900,180,340, 900,-180,340
@@ -1323,14 +1326,34 @@ FORTTANK.DEPLOYED:
 		IntoActor: forttank
 		Offset: 0,0
 		Facing: 0
-		PauseOnCondition: frozen || being-captured
+		PauseOnCondition: frozen
 		TransformSounds: placbldg.aud
 		NoTransformNotification: BuildingCannotPlaceAudio
+	ExternalCondition@FROZEN:
+		Condition: frozen
+	CryoFrozen:
+		RequiresCondition: frozen
+	WithColoredOverlay@FROZEN:
+		Color: 70D8FFB8
+		RequiresCondition: frozen
 	RenderSprites:
 		Image: forttank_deployed
 	Selectable:
 		Bounds: 1600, 1600
 		DecorationBounds: 1600, 1600
+	GrantConditionOnFaction@ITALY:
+		Factions: italy
+		Condition: is-italy
+		ResetOnOwnerChange: true
+	WithDecoration@ITALYFLAG:
+		Image: itflag_unit
+		Sequence: idle
+		Palette: chrome
+		Position: TopRight
+		Margin: 1, 1
+		RequiresSelection: false
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: is-italy
 	Voiced:
 		VoiceSet: ItalyVoice
 

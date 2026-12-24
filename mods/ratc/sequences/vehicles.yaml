@@ -316,7 +316,8 @@ forttank:
 forttank_deployed:
 	idle:
 		Filename: forttank_deployed.shp
-		Facings: 32
+		Start: 20
+		Length: 1
 	turret:
 		Filename: forttank_deployed.shp
 		Start: 32

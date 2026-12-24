@@ -1783,15 +1783,15 @@ Centauro105mm:
 Legion105mm:
 	Inherits: 90mm
 	ReloadDelay: 48
-	Range: 5c512
+	Range: 5c768
 	Warhead@1Dam: SpreadDamage
-		Damage: 4800
+		Damage: 5900
 		Versus:
 			None: 40
-			Wood: 80
-			Light: 100
+			Wood: 85
+			Light: 105
 			Heavy: 115
-			Concrete: 65
+			Concrete: 70
 
 VesuviusHowitzer:
 	ReloadDelay: 105
