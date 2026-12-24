@@ -1470,6 +1470,9 @@ SPIDERWALKER:
 	SpiderWalkSound:
 		Sound: spiderwalk.wav
 		Interval: 22
+	WithMoveAnimation:
+		MoveSequence: move
+		ValidMovementTypes: Horizontal, Turn
 	RevealsShroud:
 		MinRange: 6c0
 		Range: 8c512

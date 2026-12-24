@@ -332,6 +332,12 @@ spiderwalker:
 	idle:
 		Filename: spiderwalker.shp
 		Facings: 32
+	move:
+		Filename: spiderwalker.shp
+		Start: 64
+		Length: 8
+		Facings: 32
+		Tick: 85
 	turret:
 		Filename: spiderwalker.shp
 		Start: 32
